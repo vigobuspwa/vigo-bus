@@ -56,7 +56,8 @@ Tarjeta siempre arriba (con horas). Pulsable → `#/ruta/a-pie`: pide el camino 
 (máx. 8 paradas, 5 s de límite), busca la estimación de esa línea más cercana a la hora
 programada (−3 a +25 min) y calcula `j.live = {delay, busAt, missStop, risk, arrive}`.
 Los siguientes buses se suponen a su hora. Se reordena por llegada estimada **sin mover al final**
-las opciones «muy justas» (puede que sí llegue). Avisos: a su hora,
+las opciones «muy justas» (puede que sí llegue); con «Caminar lo mínimo» se mantiene el orden por minutos a
+pie (y, a igualdad, por llegada estimada). Avisos: a su hora,
 retraso, adelantado, «Muy justo» (recuadro rojo) y «puedes perder el transbordo».
 
 ## Compartir ruta

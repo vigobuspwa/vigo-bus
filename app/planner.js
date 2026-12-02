@@ -1045,9 +1045,11 @@ async function applyLiveToResults(res) {
     j.live = { found: true, delay, busAt: best.t, missStop: best.t - j.accessWalk < nowMin, risk, arrive: t + j.egressWalk };
   }
   // Reordenar por la llegada estimada (las muy justas se avisan, pero no se mueven:
-  // quizá la persona sí llega a tiempo).
+  // quizá la persona sí llega a tiempo). Con «Caminar lo mínimo» manda lo que se anda, como en planTrips.
   const key = (j) => (j.live?.found ? j.live.arrive : j.arrive);
-  list.sort((a, b) => key(a) - key(b));
+  list.sort(res.query?.lessWalk
+    ? (a, b) => a.walk - b.walk || key(a) - key(b) || a.buses - b.buses
+    : (a, b) => key(a) - key(b));
   return true;
 }
 

@@ -19,10 +19,8 @@ Hoja de ruta del proyecto. Mantenerla al día: quitar lo que se termine (queda e
   qué línea es (¿por el destino?) y mostrar su número.
 
 ## Revisión del código (2026-12-02)
-Fallos e incoherencias encontrados en una revisión completa. Hecho: líneas sin servicio, fallos de pantalla, aviso de horario estimado, error de Horario, copia del estilo del mapa y consejo del mapa (CHANGELOG).
+Fallos e incoherencias encontrados en una revisión completa. Hecho: líneas sin servicio, fallos de pantalla, aviso de horario estimado, error de Horario, copia del estilo del mapa, consejo del mapa y orden de «Caminar lo mínimo» (CHANGELOG).
   Inicio) y queda marcado como visto. Mostrarlo la primera vez que se abre el mapa.
-- [ ] **Caminar lo mínimo + Salir ahora**: al llegar el tiempo real, `applyLiveToResults` reordena por llegada y se
-  pierde el orden por minutos a pie que anuncia el texto.
 - [ ] Leves: callejero sin conexión si no se usó antes (no está en `SHELL`); campos de texto sin estilo de foco;
   favoritas de Inicio sin refresco automático; avisos caducados visibles hasta las 01:00-02:00 (fecha en UTC);
   búsquedas recientes importadas sin validar; «uni» en el nombre de un lugar da icono de estudios; «Bienvenido».
