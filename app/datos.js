@@ -22,7 +22,9 @@ const BACKUP_KEYS = {
 function collectBackup() {
   const data = {};
   for (const [k, key] of Object.entries(BACKUP_KEYS)) {
-    const v = lsGet(key, null);
+    let v = lsGet(key, null);
+    // El estilo del mapa se guarda como texto plano (no JSON): lsGet no lo lee.
+    if (v === null && key === BACKUP_KEYS.mapStyle) { try { v = localStorage.getItem(key); } catch { /* nada */ } }
     if (v !== null) data[k] = v;
   }
   return { app: 'vigo-bus', version: 1, exported: new Date().toISOString(), data };
@@ -54,7 +56,7 @@ function parseBackup(text) {
     .map((p) => ({ name: p.name.slice(0, 40), label: String(p.label || p.name).slice(0, 120), lat: +p.lat, lon: +p.lon, code: p.code ? +p.code : null }));
   if (Array.isArray(d.recent)) out.recent = d.recent.slice(0, 6);
   if (typeof d.lessWalk === 'boolean') out.lessWalk = d.lessWalk;
-  if (typeof d.mapStyle === 'string') out.mapStyle = d.mapStyle;
+  if (typeof d.mapStyle === 'string' && (d.mapStyle in MAP_STYLES || d.mapStyle === 'basico')) out.mapStyle = d.mapStyle;
   if (typeof d.palette === 'string' && PALETTES.some((p) => p.id === d.palette)) out.palette = d.palette;
   if (['system', 'light', 'dark'].includes(d.theme)) out.theme = d.theme;
   if (d.home && typeof d.home === 'object') out.home = { order: Array.isArray(d.home.order) ? d.home.order.filter((k) => k in HOME_BLOCKS) : [],
@@ -80,7 +82,10 @@ function applyBackup(d, mode) {
   }
   if (d.recent && (mode === 'replace' || !lsGet(BACKUP_KEYS.recent, []).length)) lsSet(BACKUP_KEYS.recent, d.recent);
   if (d.lessWalk !== undefined) { lsSet(BACKUP_KEYS.lessWalk, d.lessWalk); state.plan.lessWalk = d.lessWalk; }
-  if (d.mapStyle) { try { localStorage.setItem(BACKUP_KEYS.mapStyle, d.mapStyle); } catch { /* nada */ } }
+  if (d.mapStyle) {
+    setBaseMap(d.mapStyle); // al momento, como los colores (sin WebGL se queda el básico)
+    try { localStorage.setItem(BACKUP_KEYS.mapStyle, d.mapStyle); } catch { /* nada */ }
+  }
   if (d.palette) setPalette(d.palette);
   if (d.home) lsSet(BACKUP_KEYS.home, d.home);
   if (d.theme) setTheme(d.theme);

@@ -18,7 +18,7 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
 - Botón de capas: estilo del mapa (Claro, Colorido —por defecto—, Brillante, Oscuro, Básico).
 - Botón de ubicación.
 - **Mantener pulsado** (o clic derecho) cualquier punto → se abre como dirección (ver «Lugar»).
-  Un aviso único lo explica la primera vez.
+  Un consejo lo explica una sola vez, la primera vez que se abre la pestaña Mapa.
 
 ## Buscador
 - **Direcciones** del callejero de Vigo («urzaiz 12», «calle príncipe 5»…), **paradas** por nombre

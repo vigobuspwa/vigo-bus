@@ -458,9 +458,6 @@ function initMap() {
   }
   map.on('click', (e) => { if (typeof onMapClickForPick === 'function') onMapClickForPick(e); });
   // Mantener pulsado (o clic derecho): ese punto, con la dirección más cercana y sus opciones.
-  if (!lsGet('vigobus.hintLongPress', false)) {
-    setTimeout(() => { toast('Consejo: mantén pulsado el mapa para usar cualquier punto'); lsSet('vigobus.hintLongPress', true); }, 4000);
-  }
   map.on('contextmenu', (e) => {
     if (state.plan?.pick) return;
     if (navigator.vibrate) try { navigator.vibrate(15); } catch { /* sin vibración */ }
@@ -672,6 +669,14 @@ function stopRow(s, extra = '') {
 function viewMapa() {
   setLayout('map');
   clearOverlay();
+  // Consejo, una sola vez: la primera vez que se abre el mapa (antes salía al arrancar, sin el mapa a la vista).
+  if (!lsGet('vigobus.hintLongPress', false)) {
+    setTimeout(() => {
+      if (state.view !== 'mapa') return; // se ha ido: la próxima vez
+      toast('Consejo: mantén pulsado el mapa para usar cualquier punto');
+      lsSet('vigobus.hintLongPress', true);
+    }, 1200);
+  }
   // La app abre en Inicio: la primera vez que se ve el mapa, centrarlo en ti.
   if (!state.mapSeen) {
     state.mapSeen = true;

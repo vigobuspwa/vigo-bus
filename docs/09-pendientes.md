@@ -19,10 +19,7 @@ Hoja de ruta del proyecto. Mantenerla al día: quitar lo que se termine (queda e
   qué línea es (¿por el destino?) y mostrar su número.
 
 ## Revisión del código (2026-12-02)
-Fallos e incoherencias encontrados en una revisión completa. Hecho: líneas sin servicio, fallos de pantalla, aviso de horario estimado y error de Horario (CHANGELOG).
-- [ ] **Copia de seguridad**: `vigobus.mapStyle3` se guarda como texto plano y `lsGet` no lo lee, así que no entra en
-  la copia (doc 06 dice que sí).
-- [ ] **Consejo «mantén pulsado el mapa»**: sale a los 4 s de arrancar aunque no se vea el mapa (bajo la bienvenida o en
+Fallos e incoherencias encontrados en una revisión completa. Hecho: líneas sin servicio, fallos de pantalla, aviso de horario estimado, error de Horario, copia del estilo del mapa y consejo del mapa (CHANGELOG).
   Inicio) y queda marcado como visto. Mostrarlo la primera vez que se abre el mapa.
 - [ ] **Caminar lo mínimo + Salir ahora**: al llegar el tiempo real, `applyLiveToResults` reordena por llegada y se
   pierde el orden por minutos a pie que anuncia el texto.
