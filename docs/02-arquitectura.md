@@ -94,7 +94,12 @@ Funciones: `clearOverlay()`, `hideAllStops()`/`showAllStops()`, `addDirectionArr
 
 ## Service worker (`sw.js`)
 - `VERSION` = nombre de la caché; GitHub Actions lo sustituye en cada publicación (doc 07).
-- Instala la lista `SHELL` (app, datos —también el callejero, para buscar direcciones sin conexión—, librerías). App y datos: **red primero** (sin caché HTTP)
+- Instala la lista `SHELL` (app, datos —también el callejero, para buscar direcciones sin conexión—, librerías).
+  **En cada versión nueva no se descarga todo**: `vendor/` y `fonts/` (`KEEP`) se copian de la caché anterior (no
+  cambian: la carpeta de cada librería lleva su versión; **si se cambia una letra, darle otro nombre de archivo**) y
+  lo demás se pide con `cache: 'no-cache'`, así que lo que no ha cambiado vuelve como «304, sin cambios». Medido:
+  en una actualización solo bajan el `sw.js` y lo que cambió. Esto también evita guardar copias viejas de la caché
+  HTTP (GitHub Pages las da por buenas 10 min). App y datos: **red primero** (sin caché HTTP)
   y caché si no hay conexión. Teselas (`vigobus-tiles-ofm`, máx. 600, recortada una vez por ráfaga): las de OpenFreeMap con
   versión en la dirección (`/…/20261122_124456_pt/…`), fuentes, sprites y relieve se sirven de la caché
   **sin preguntar a la red** (no cambian; con un mapa nuevo cambia la dirección); el estilo, el índice

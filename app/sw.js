@@ -17,8 +17,30 @@ const SHELL = [
 const TILE_CACHE = 'vigobus-tiles-ofm';
 const MAX_TILES = 600;
 
+/* Instalación (también en cada versión nueva). Para no descargar todo otra vez:
+   - Librerías (vendor/, con la versión en la carpeta) y letras (fonts/): no cambian, se copian de la caché
+     de la versión anterior si están. Si alguna vez se cambia una letra, darle otro nombre de archivo.
+   - Lo demás se pide con 'no-cache': el navegador pregunta al servidor y, si no ha cambiado, recibe
+     «sin cambios» (304) sin volver a bajarlo. Además evita guardar una copia vieja de la caché HTTP
+     (GitHub Pages la da por buena 10 min). */
+const KEEP = (p) => p.startsWith('vendor/') || p.startsWith('fonts/');
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const cache = await caches.open(VERSION);
+    const old = (await caches.keys()).filter((k) => k !== VERSION && k !== TILE_CACHE && k.startsWith('vigobus-'));
+    await Promise.all(SHELL.map(async (p) => {
+      if (KEEP(p)) {
+        for (const k of old) {
+          const hit = await (await caches.open(k)).match(p);
+          if (hit) return cache.put(p, hit);
+        }
+      }
+      const r = await fetch(p, { cache: 'no-cache' });
+      if (!r.ok) throw new Error(`${p}: ${r.status}`); // como addAll: si falta algo, no se instala a medias
+      await cache.put(p, r);
+    }));
+    await self.skipWaiting();
+  })());
 });
 
 // La página pregunta la versión para saber si tiene que ofrecer recargar.
