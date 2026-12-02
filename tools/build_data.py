@@ -1,0 +1,382 @@
+#!/usr/bin/env python3
+"""Descarga el GTFS de Vitrasa (datos abiertos de Vigo) y genera JSON compactos
+para la PWA en app/data/.
+
+Uso:  python3 tools/build_data.py            (descarga el GTFS)
+      python3 tools/build_data.py ruta.zip   (usa un zip local)
+"""
+import csv, io, json, math, os, sys, urllib.request, zipfile
+from collections import Counter, defaultdict
+from datetime import date
+
+GTFS_URL = "https://datos.vigo.org/data/transporte/gtfs_vigo.zip"
+CALLES_URL = "https://datos.vigo.org/data/transporte/calles.csv"
+HOLIDAYS_URL = "https://date.nager.at/api/v3/PublicHolidays/{year}/ES"
+# Festivos oficiales en Vigo por año (MM-DD), copiados del DOG. Cada año hay que añadir dos cosas:
+#  - "galicia": los 12 festivos del calendario laboral de Galicia (decreto de la Xunta, junio-julio).
+#  - "vigo": los 2 festivos locales de Vigo (resolución de festas locais, octubre). Cambian cada
+#    año: p. ej. la Reconquista (28 de marzo) pasa al lunes si cae en domingo.
+# Los años que no estén aquí usan Nager.Date, que tiene errores en los festivos gallegos
+# (en 2026 le faltaban el 19 de marzo y el 24 de junio).
+FESTIVOS = {
+    2026: {  # Decreto 46/2025 (DOG 20-06-2025) · Resolución 22-10-2025 (DOG 30-10-2025)
+        "galicia": ["01-01", "01-06", "03-19", "04-02", "04-03", "05-01",
+                    "06-24", "07-25", "08-15", "10-12", "12-08", "12-25"],
+        "vigo": ["03-28", "08-17"],
+    },
+    2027: {  # Decreto 68/2026 (DOG 02-07-2026) · Resolución 15-10-2026 (DOG 26-10-2026)
+        "galicia": ["01-01", "01-06", "03-19", "03-25", "03-26", "05-01",
+                    "05-17", "10-12", "11-01", "12-06", "12-08", "12-25"],
+        "vigo": ["03-29", "08-16"],
+    },
+}
+NUMERACION_URL = "https://datos.vigo.org/data/transporte/calles-numeracion.csv"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "app", "data")
+
+
+def load_zip():
+    if len(sys.argv) > 1:
+        return zipfile.ZipFile(sys.argv[1])
+    req = urllib.request.Request(GTFS_URL, headers={"User-Agent": "vigobus-builder"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return zipfile.ZipFile(io.BytesIO(r.read()))
+
+
+def read(z, name):
+    with z.open(name) as f:
+        text = io.TextIOWrapper(f, encoding="utf-8-sig")
+        rows = csv.DictReader(text)
+        for row in rows:
+            yield {k.strip(): (v or "").strip() for k, v in row.items() if k}
+
+
+def public_code(stop):
+    """stop_code 'P006930' -> 6930 (el número que usa Vitrasa en las marquesinas)."""
+    c = stop.get("stop_code", "")
+    digits = "".join(ch for ch in c if ch.isdigit())
+    return int(digits) if digits else None
+
+
+def to_min(t):
+    h, m, *_ = t.split(":")
+    return int(h) * 60 + int(m)
+
+
+# --- Simplificación Douglas-Peucker y codificación polyline ---------------
+def _perp(p, a, b):
+    kx = math.cos(math.radians(a[0]))
+    ax, ay, bx, by, px, py = a[1] * kx, a[0], b[1] * kx, b[0], p[1] * kx, p[0]
+    dx, dy = bx - ax, by - ay
+    if dx == 0 and dy == 0:
+        return math.hypot(px - ax, py - ay)
+    t = max(0, min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+
+
+def simplify(pts, tol=0.00004):  # ~4 m
+    if len(pts) < 3:
+        return pts
+    keep = [False] * len(pts)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(pts) - 1)]
+    while stack:
+        i, j = stack.pop()
+        dmax, idx = 0, None
+        for k in range(i + 1, j):
+            d = _perp(pts[k], pts[i], pts[j])
+            if d > dmax:
+                dmax, idx = d, k
+        if idx is not None and dmax > tol:
+            keep[idx] = True
+            stack += [(i, idx), (idx, j)]
+    return [p for p, k in zip(pts, keep) if k]
+
+
+def encode(pts):
+    out, plat, plon = [], 0, 0
+    for lat, lon in pts:
+        ilat, ilon = round(lat * 1e5), round(lon * 1e5)
+        for v in (ilat - plat, ilon - plon):
+            v = ~(v << 1) if v < 0 else v << 1
+            while v >= 0x20:
+                out.append(chr((0x20 | (v & 0x1F)) + 63))
+                v >>= 5
+            out.append(chr(v + 63))
+        plat, plon = ilat, ilon
+    return "".join(out)
+
+
+def main():
+    z = load_zip()
+    os.makedirs(OUT, exist_ok=True)
+
+    # Paradas
+    stops = {}
+    for s in read(z, "stops.txt"):
+        code = public_code(s)
+        if code is None:
+            continue
+        stops[s["stop_id"]] = {
+            "code": code,
+            "name": " ".join(s["stop_name"].split()),
+            "lat": round(float(s["stop_lat"]), 6),
+            "lon": round(float(s["stop_lon"]), 6),
+        }
+
+    # Líneas
+    routes = []
+    route_idx = {}
+    for r in read(z, "routes.txt"):
+        route_idx[r["route_id"]] = len(routes)
+        routes.append({
+            "s": r["route_short_name"].strip(),
+            "l": " ".join(r["route_long_name"].split()),
+            "c": "#" + (r.get("route_color") or "1565C0"),
+            "d": [],
+        })
+
+    # Días de servicio: el calendario publicado cubre una semana tipo, así que
+    # guardamos para cada servicio una máscara de días de la semana (lun=bit0).
+    # Además guardamos las fechas exactas: si el GTFS cubre el día de hoy, la app
+    # las usa (festivos incluidos); si no, recurre al mismo día de la semana.
+    svc_days = defaultdict(int)
+    svc_dates = defaultdict(set)
+    dates = set()
+    for cd in read(z, "calendar_dates.txt"):
+        if cd["exception_type"] != "1":
+            continue
+        d = date(int(cd["date"][:4]), int(cd["date"][4:6]), int(cd["date"][6:]))
+        svc_days[cd["service_id"]] |= 1 << d.weekday()
+        svc_dates[cd["service_id"]].add(int(cd["date"]))
+        dates.add(int(cd["date"]))
+    try:
+        for c in read(z, "calendar.txt"):
+            names = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+            if not c.get("service_id"):
+                continue
+            for i, n in enumerate(names):
+                if c.get(n) == "1":
+                    svc_days[c["service_id"]] |= 1 << i
+            # Rango de calendar.txt: expandimos a fechas concretas.
+            try:
+                d0 = date(int(c["start_date"][:4]), int(c["start_date"][4:6]), int(c["start_date"][6:]))
+                d1 = date(int(c["end_date"][:4]), int(c["end_date"][4:6]), int(c["end_date"][6:]))
+            except (KeyError, ValueError):
+                continue
+            for k in range((d1 - d0).days + 1):
+                d = date.fromordinal(d0.toordinal() + k)
+                if c.get(names[d.weekday()]) == "1":
+                    di = int(d.strftime("%Y%m%d"))
+                    svc_dates[c["service_id"]].add(di)
+                    dates.add(di)
+    except KeyError:
+        pass
+    for cd in read(z, "calendar_dates.txt"):
+        if cd["exception_type"] == "2":
+            svc_dates[cd["service_id"]].discard(int(cd["date"]))
+    services, svc_idx = [], {}
+
+    trips = {}
+    for t in read(z, "trips.txt"):
+        if t["route_id"] not in route_idx:
+            continue
+        trips[t["trip_id"]] = t
+
+    # Horarios
+    trip_stops = defaultdict(list)
+    for st in read(z, "stop_times.txt"):
+        if st["trip_id"] in trips and st["stop_id"] in stops:
+            trip_stops[st["trip_id"]].append((int(st["stop_sequence"]), st["stop_id"], to_min(st["departure_time"] or st["arrival_time"])))
+
+    headsigns, hs_idx = [], {}
+    trip_list = []  # [route, headsign, daysMask]
+    per_stop = defaultdict(list)
+    stop_routes = defaultdict(set)
+    variants = defaultdict(Counter)  # (route, dir) -> Counter(shape_id)
+    variant_trip = {}
+    patterns, pat_idx = [], {}
+    for tid, seq in trip_stops.items():
+        t = trips[tid]
+        mask = svc_days.get(t["service_id"], 0)
+        if not mask:
+            continue
+        seq.sort()
+        hs = " ".join(t["trip_headsign"].split()) or routes[route_idx[t["route_id"]]]["l"]
+        if hs not in hs_idx:
+            hs_idx[hs] = len(headsigns)
+            headsigns.append(hs)
+        ti = len(trip_list)
+        ri = route_idx[t["route_id"]]
+        sid = t["service_id"]
+        if sid not in svc_idx:
+            svc_idx[sid] = len(services)
+            services.append([mask, sorted(svc_dates[sid])])
+        trip_list.append([ri, hs_idx[hs], svc_idx[sid]])
+        for i, (_, stop_id, m) in enumerate(seq):
+            stop_routes[stops[stop_id]["code"]].add(ri)
+            if i == len(seq) - 1:
+                continue  # en la última parada no se sale
+            per_stop[stops[stop_id]["code"]].append((m, ti))
+        # Planificador: viajes agrupados por patrón (línea + secuencia de paradas).
+        codes = []
+        times = []
+        for _, stop_id, m in seq:
+            c = stops[stop_id]["code"]
+            if codes and codes[-1] == c:
+                continue  # parada repetida seguida
+            codes.append(c)
+            times.append(max(m, times[-1]) if times else m)
+        if len(codes) >= 2:
+            pkey = (ri, tuple(codes))
+            if pkey not in pat_idx:
+                pat_idx[pkey] = len(patterns)
+                patterns.append({"r": ri, "h": hs_idx[hs], "shape": t.get("shape_id", ""), "s": codes, "t": []})
+            patterns[pat_idx[pkey]]["t"].append([svc_idx[sid]] + [times[0]] + [b - a for a, b in zip(times, times[1:])])
+        key = (ri, t.get("direction_id") or "0", hs)
+        variants[key][t.get("shape_id", "")] += 1
+        prev = variant_trip.get((key, t.get("shape_id", "")))
+        if prev is None or len(trip_stops[prev]) < len(seq):
+            variant_trip[(key, t.get("shape_id", ""))] = tid
+
+    # Trazados
+    needed = {}
+    for key, cnt in variants.items():
+        shape_id = cnt.most_common(1)[0][0]
+        needed[shape_id] = None
+    for p in patterns:
+        needed[p["shape"]] = None
+    shapes = defaultdict(list)
+    for p in read(z, "shapes.txt"):
+        if p["shape_id"] in needed:
+            shapes[p["shape_id"]].append((int(p["shape_pt_sequence"]), float(p["shape_pt_lat"]), float(p["shape_pt_lon"])))
+
+    for key in sorted(variants, key=lambda k: (k[0], k[1], -sum(variants[k].values()))):
+        ri, _, hs = key
+        shape_id = variants[key].most_common(1)[0][0]
+        tid = variant_trip[(key, shape_id)]
+        pts = [(la, lo) for _, la, lo in sorted(shapes.get(shape_id, []))]
+        routes[ri]["d"].append({
+            "h": hs,
+            "n": sum(variants[key].values()),
+            "st": [stops[sid]["code"] for _, sid, _ in trip_stops[tid]],
+            "p": encode(simplify(pts)) if pts else "",
+        })
+
+    stop_out = []
+    seen = set()
+    for s in stops.values():
+        if s["code"] in seen or s["code"] not in stop_routes:
+            continue
+        seen.add(s["code"])
+        stop_out.append([s["code"], s["name"], s["lat"], s["lon"], sorted(stop_routes[s["code"]], key=lambda r: routes[r]["s"])])
+    stop_out.sort(key=lambda s: s[0])
+
+    sched = {}
+    for code, lst in per_stop.items():
+        lst.sort()
+        flat = []
+        for m, ti in lst:
+            flat += [m, ti]
+        sched[code] = flat
+
+    meta = {"first_date": min(dates), "last_date": max(dates), "holidays": fetch_holidays()}
+
+    def dump(name, obj):
+        with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
+            json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
+        print(f"{name}: {os.path.getsize(os.path.join(OUT, name)) // 1024} KB")
+
+    dump("stops.json", stop_out)
+    dump("routes.json", routes)
+    dump("schedule.json", {"meta": meta, "services": services, "headsigns": headsigns, "trips": trip_list, "stops": sched})
+
+    # Planificador: [línea, destino, trazado, [paradas], [[servicio, hora0, Δ1, Δ2…], …]]
+    shape_out, shape_idx = [], {}
+    pat_out = []
+    for p in patterns:
+        sh = p["shape"]
+        if sh not in shape_idx:
+            pts = [(la, lo) for _, la, lo in sorted(shapes.get(sh, []))]
+            shape_idx[sh] = len(shape_out)
+            shape_out.append(encode(simplify(pts)) if pts else "")
+        p["t"].sort(key=lambda x: x[1])
+        pat_out.append([p["r"], p["h"], shape_idx[sh], p["s"], p["t"]])
+    dump("planner.json", {"patterns": pat_out, "shapes": shape_out})
+
+
+def fetch_holidays():
+    """Festivos en Vigo para este año y el siguiente, como enteros AAAAMMDD. Usa la tabla
+    FESTIVOS (del DOG); si falta un año, Nager.Date (España + Galicia) y avisa."""
+    years = [date.today().year, date.today().year + 1]
+    out = set()
+    for y in years:
+        if y in FESTIVOS:
+            for md in FESTIVOS[y]["galicia"] + FESTIVOS[y]["vigo"]:
+                out.add(int(f"{y}{md.replace('-', '')}"))
+            continue
+        msg = (f"Faltan los festivos de {y} en FESTIVOS (tools/build_data.py): se usan los de "
+               "Nager.Date, sin los locales de Vigo. Añádelos desde el DOG (docs/03-datos.md).")
+        # Aviso visible en GitHub (anotación «::warning::») si es este año, o el siguiente
+        # a partir de noviembre (los locales salen en el DOG en octubre). Si no, solo en el registro.
+        urgent = y == date.today().year or date.today().month >= 11
+        print(("::warning title=Festivos::" if urgent else "Aviso: ") + msg)
+        # En GitHub Actions, el siguiente paso abre una incidencia (llega por correo).
+        if urgent and os.environ.get("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                f.write(f"festivos_faltan={y}\n")
+        try:
+            req = urllib.request.Request(HOLIDAYS_URL.format(year=y), headers={"User-Agent": "vigobus-builder"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                for h in json.load(r):
+                    if h.get("global") or "ES-GA" in (h.get("counties") or []):
+                        out.add(int(h["date"].replace("-", "")))
+        except Exception as e:
+            print(f"Aviso: no se pudieron descargar los festivos de {y} ({e}).")
+    print(f"festivos: {len(out)}")
+    return sorted(out)
+
+
+def fetch_csv(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "vigobus-builder"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return list(csv.DictReader(io.StringIO(r.read().decode("utf-8-sig"))))
+
+
+def build_addresses():
+    """Callejero de Vigo -> app/data/addresses.json
+    {"base": [lat0, lon0], "streets": [[nombre completo, [num, dlat, dlon, ...]], ...]}
+    con dlat/dlon en cienmilésimas de grado respecto a base (num 0 = punto sin número)."""
+    calles = {c["codvia"]: " ".join(c["nombre_completo"].split()) for c in fetch_csv(CALLES_URL)}
+    pts = defaultdict(list)
+    for r in fetch_csv(NUMERACION_URL):
+        try:
+            lat, lon = float(r["lat"]), float(r["lon"])
+        except (TypeError, ValueError):
+            continue
+        num = int(r["num"]) if (r.get("num") or "").isdigit() else 0
+        pts[r["codvia"]].append((num, round(lat * 1e5), round(lon * 1e5)))
+    lat0 = min(p[1] for v in pts.values() for p in v)
+    lon0 = min(p[2] for v in pts.values() for p in v)
+    streets = []
+    for cod, lst in pts.items():
+        name = calles.get(cod)
+        if not name:
+            continue
+        flat = []
+        for num, la, lo in sorted(set(lst)):
+            flat += [num, la - lat0, lo - lon0]
+        streets.append([name, flat])
+    streets.sort(key=lambda x: x[0])
+    path = os.path.join(OUT, "addresses.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"base": [lat0, lon0], "streets": streets}, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"addresses.json: {os.path.getsize(path) // 1024} KB ({len(streets)} calles)")
+
+
+if __name__ == "__main__":
+    main()
+    try:
+        build_addresses()
+    except Exception as e:  # el callejero no debe impedir actualizar los horarios
+        print(f"Aviso: no se pudo actualizar el callejero ({e}); se mantiene el anterior.")

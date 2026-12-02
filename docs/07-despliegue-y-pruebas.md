@@ -1,0 +1,62 @@
+# 07 · Despliegue, actualización y pruebas
+
+## Publicación (GitHub Pages)
+- Las incidencias automáticas (festivos) llegan al correo de la cuenta del proyecto.
+- Repo `vigobuspwa/vigo-bus`, rama `main`. Pages en modo **GitHub Actions**; se publica la carpeta `app/`.
+- Flujo `.github/workflows/pages.yml`, dos trabajos (separados porque `deploy-pages` a veces no
+  encontraba el paquete subido en el mismo trabajo):
+  1. **build**: `python3 tools/build_data.py`; si `app/data` cambió → commit del bot y push;
+     **marca la versión** (`vigobus-<run_id>-<attempt>`) en `VERSION` de `sw.js` y
+     `APP_VERSION` de `app.js`; sube el paquete. Si faltan festivos en `FESTIVOS`, abre una
+     **incidencia** por correo (permiso `issues: write`; ver doc 03; si falla, no impide publicar).
+  2. **deploy**: publica; si falla (fallos pasajeros de GitHub: paquete no encontrado, token que
+     no llega a tiempo), **reintenta una vez al minuto** (`deploy1` → `deploy2`).
+- Disparadores: `push` a `main`, **diario 04:17 UTC** (solo publica si cambian los datos) y manual
+  (`gh workflow run pages.yml -R vigobuspwa/vigo-bus`).
+- GitHub desactiva las tareas programadas tras 60 días sin actividad; reactivar en Actions.
+- Comprobar: `gh run list -R vigobuspwa/vigo-bus --limit 1` y `gh run watch <id> --exit-status`.
+
+## Versiones y actualización en el móvil
+- En el repositorio `VERSION`/`APP_VERSION` valen `vigobus-dev`; **no cambiarlos a mano**.
+- El service worker nuevo se activa solo; la app compara `APP_VERSION` con la del service worker
+  (mensaje `'version'`) y, si difieren, muestra «Hay una versión nueva · Recargar». Se comprueba
+  al volver a primer plano y cada 30 min.
+
+## Probar en local
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1 --directory app
+```
+Abrir `http://localhost:8765` (mejor en tamaño de móvil, 375×812).
+Antes de probar, borrar service worker y cachés antiguas:
+```js
+for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+for (const k of await caches.keys()) await caches.delete(k); location.reload();
+```
+Las funciones son globales: se pueden llamar desde la consola (`planTrips`, `viewRuta`,
+`searchAddresses`, `state`…). Comprobar sintaxis: `node --check app/archivo.js`.
+
+## Rendimiento y batería (medido el 2026-12-01)
+Chromium sin interfaz con `playwright-core` (instalado en una carpeta temporal y con `executablePath`
+apuntando al Chromium del sistema), simulando un Pixel 7 con la CPU ralentizada 4 veces
+(`Emulation.setCPUThrottlingRate`) y midiendo con `Performance.getMetrics` (`TaskDuration`). Son
+cifras para comparar unas situaciones con otras, no las de un móvil real.
+
+| Situación | Resultado |
+|---|---|
+| Arranque | ~0,3 s, ~10 MB de memoria JS |
+| Mapa quieto | ~0 CPU |
+| Parada con autobuses, animación a 4/s | ~1,4 s de CPU cada 30 s (casi todo, repintado) |
+| Lo mismo sin animación | ~0,15 s cada 30 s |
+| Tiempo real | ~8 KB cada 30 s |
+| Datos comprimidos (gzip) | horario 372 KB · direcciones 282 KB · planificador 81 KB · líneas 35 KB · paradas 21 KB |
+Conclusión: la animación de los autobuses era casi todo el gasto. Se bajó a 2/s y se para en segundo plano
+(se comparó en vídeo 4, 2 y 1 por segundo: a 1/s los alcances se ven a saltos). El GPS solo se pide
+puntualmente (`getCurrentPosition`, nunca `watchPosition`). Las teselas ya guardadas tampoco se vuelven a descargar (doc 02, service worker). La lógica del service
+worker se puede probar en Node con `caches` y `fetch` simulados (el Chromium de pruebas no muestra sus peticiones).
+
+## Problemas conocidos del entorno
+- **Firefox para Android** (web añadida a la pantalla de inicio): al salir con Atrás desde el mapa
+  muestra una pantalla gris vacía antes de cerrar. Es una entrada de historial de Firefox, fuera
+  de la app; con Chrome no pasa. Recomendado instalar con Chrome.
+- Los accesos directos del icono solo funcionan con la app instalada con Chrome (tardan en
+  aparecer hasta que Chrome actualiza la app).

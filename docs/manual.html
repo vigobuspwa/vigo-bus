@@ -1,0 +1,228 @@
+<title>Manual de Vigo Bus</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/* Mismo lenguaje visual que la infografía: letrero de bus, recorrido con paradas, azul Vitrasa. */
+:root {
+  --bg: #f3f6fa; --surface: #ffffff; --ink: #122033; --muted: #56677d; --line: #dbe3ee;
+  --brand: #0b5fa5; --brand-ink: #ffffff; --stripe: #e8f0f9; --amber: #ffb020;
+  --yes: #138a4b; --no: #c0392b; --part: #b46a00;
+  --c1: #ed4713; --c3: #f2b300; --a: #77298f; --h: #0060a8; --l10: #993300;
+  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1622; --surface: #162233; --ink: #e9eff7; --muted: #9fb0c4; --line: #263649;
+  --brand: #3d8fd9; --stripe: #13253a; --yes: #3ccf7f; --no: #ff7b6b; --part: #ffb04a; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0e1622; --surface: #162233; --ink: #e9eff7; --muted: #9fb0c4; --line: #263649;
+  --brand: #3d8fd9; --stripe: #13253a; --yes: #3ccf7f; --no: #ff7b6b; --part: #ffb04a; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 17px/1.6 var(--body); margin: 0; }
+.wrap { max-width: 920px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); line-height: 1.04; text-wrap: balance; margin: 0; letter-spacing: .01em; text-transform: uppercase; }
+h2 { font-size: clamp(30px, 5vw, 42px); }
+h3 { font-size: 24px; margin-top: 22px; }
+p { margin: 10px 0 0; max-width: 68ch; }
+ul, ol { margin: 10px 0 0; padding-left: 22px; max-width: 68ch; }
+li { margin: 4px 0; }
+li::marker { color: var(--brand); font-weight: 700; }
+a { color: var(--brand); }
+b, strong { font-weight: 700; }
+.eyebrow { font-family: var(--display); text-transform: uppercase; letter-spacing: .14em; font-weight: 700; font-size: 14px; color: var(--brand); }
+kbd, .ui { font-family: var(--body); font-weight: 700; background: var(--stripe); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; font-size: .92em; white-space: nowrap; }
+
+.hero { background: var(--brand); color: var(--brand-ink); padding-block: 44px 0; overflow: hidden; }
+.sign { display: inline-flex; align-items: center; gap: 12px; background: #0a0f16; color: var(--amber); font-family: var(--display); font-weight: 800; letter-spacing: .08em; padding: 8px 16px; border-radius: 8px; font-size: 18px; text-transform: uppercase; }
+.sign b { background: var(--amber); color: #0a0f16; border-radius: 4px; padding: 0 8px; }
+.hero h1 { font-size: clamp(54px, 11vw, 120px); margin-top: 16px; font-weight: 800; }
+.hero p { font-size: clamp(18px, 2.4vw, 22px); max-width: 44ch; opacity: .95; }
+.road { margin-top: 36px; height: 16px; background: repeating-linear-gradient(90deg, #fff 0 46px, transparent 46px 80px); opacity: .25; }
+
+/* Índice como paradas de una línea */
+nav.toc { background: var(--surface); border-bottom: 1px solid var(--line); }
+nav.toc ol { list-style: none; padding: 0; margin: 0; max-width: none; display: flex; flex-wrap: wrap; gap: 6px 8px; padding-block: 18px; }
+nav.toc a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px 4px 6px; font-weight: 600; font-size: 15px; background: var(--bg); }
+nav.toc a span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 12px; font-family: var(--display); }
+
+section { padding-block: 44px; border-bottom: 1px solid var(--line); scroll-margin-top: 10px; }
+section:nth-of-type(even) { background: var(--surface); }
+.stopnum { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 6px solid var(--brand); background: var(--surface); font-family: var(--display); font-weight: 800; font-size: 18px; margin-bottom: 10px; }
+
+/* Pasos */
+.steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 8px; }
+.steps li { counter-increment: s; position: relative; padding: 10px 14px 10px 50px; background: var(--stripe); border-radius: 12px; margin: 0; }
+.steps li::before { content: counter(s); position: absolute; left: 12px; top: 10px; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-family: var(--display); font-weight: 800; }
+
+.tip { margin-top: 14px; border-left: 5px solid var(--amber); background: var(--stripe); border-radius: 0 12px 12px 0; padding: 10px 14px; max-width: 72ch; }
+.tip b:first-child { font-family: var(--display); text-transform: uppercase; letter-spacing: .06em; }
+
+/* Etiquetas de los resultados */
+.labels { display: grid; gap: 8px; margin-top: 12px; }
+.label { display: grid; grid-template-columns: minmax(0, 260px) 1fr; gap: 12px; align-items: center; }
+.label code { font-family: var(--body); font-weight: 700; font-size: 14px; border-radius: 8px; padding: 4px 8px; background: var(--stripe); }
+@media (max-width: 560px) { .label { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Tabla de navegadores */
+.tablewrap { overflow-x: auto; margin-top: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 15px; }
+th, td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+thead th { font-family: var(--display); text-transform: uppercase; letter-spacing: .04em; font-size: 15px; background: var(--stripe); }
+tbody th { font-weight: 700; }
+.y { color: var(--yes); font-weight: 700; } .n { color: var(--no); font-weight: 700; } .p { color: var(--part); font-weight: 700; }
+.tested { font-size: 12px; color: var(--muted); display: block; font-weight: 500; text-transform: none; letter-spacing: 0; }
+
+.faq dt { font-weight: 700; margin-top: 16px; }
+.faq dd { margin: 4px 0 0; color: var(--muted); max-width: 70ch; }
+footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
+.ic { width: 1.1em; height: 1.1em; vertical-align: -.18em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pic { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; vertical-align: middle; color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); }
+.pic .ic { width: .95em; height: .95em; vertical-align: 0; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="sign"><b>MANUAL</b> Vigo Bus</span>
+    <h1>Cómo usar Vigo Bus</h1>
+    <p>Todo lo que hace la app, paso a paso: instalarla, ver cuándo llega tu bus, calcular rutas y guardar tus sitios.</p>
+  </div>
+  <div class="road" aria-hidden="true"></div>
+</header>
+
+<nav class="toc" aria-label="Índice">
+  <div class="wrap"><ol>
+    <li><a href="#instalar"><span>1</span>Instalar</a></li>
+    <li><a href="#favoritas"><span>2</span>Inicio, favoritas y lugares</a></li>
+    <li><a href="#pantalla"><span>3</span>Pantalla y mapa</a></li>
+    <li><a href="#parada"><span>4</span>Paradas y horarios</a></li>
+    <li><a href="#ruta"><span>5</span>Cómo llegar</a></li>
+    <li><a href="#cerca"><span>6</span>Cerca, líneas y avisos</a></li>
+    <li><a href="#datos"><span>7</span>Tus datos</a></li>
+    <li><a href="#dudas"><span>8</span>Dudas</a></li>
+  </ol></div>
+</nav>
+
+<main>
+  <section id="instalar"><div class="wrap">
+    <div class="stopnum">1</div>
+    <h2>Instalar la app</h2>
+    <p>Vigo Bus no está en Google Play ni en la App Store: se instala desde el navegador en unos segundos y queda en la pantalla de inicio como cualquier app. Dirección: <b>vigobuspwa.github.io/vigo-bus</b></p>
+    <h3>Android con Chrome (recomendado)</h3>
+    <ol class="steps"><li>Abre la dirección en <b>Chrome</b>.</li><li>Toca el menú <span class="ui">⋮</span> y elige <span class="ui">Instalar aplicación</span> (no «Añadir a pantalla de inicio», que solo crea un acceso).</li><li>Abre Vigo Bus desde su icono verde con el autobús.</li></ol>
+    <h3>Otros navegadores</h3>
+    <ul>
+      <li><b>Firefox (Android)</b>: menú <span class="ui">⋮</span> → <span class="ui">Añadir a pantalla de inicio</span>.</li>
+      <li><b>iPhone</b> (Safari, Chrome o Firefox): <span class="ui">Compartir</span> → <span class="ui">Añadir a pantalla de inicio</span>. Desde Chrome o Firefox necesita iOS 16.4 o posterior.</li>
+      <li><b>Ordenador</b>: en Chrome o Edge, botón de instalar en la barra de direcciones.</li>
+    </ul>
+    <div class="tip"><b>Primera vez</b> Acepta el permiso de ubicación: sin él la app funciona, pero no puede mostrar las paradas cercanas ni salir desde donde estás.</div>
+    <div class="tip"><b>Importante</b> Cada navegador guarda por separado tus paradas «favoritas» y tus «lugares». Si cambias de navegador, pásalos con la copia de seguridad (apartado 7).</div>
+  </div></section>
+
+  <section id="favoritas"><div class="wrap">
+    <div class="stopnum">2</div>
+    <h2>Inicio, favoritas y lugares</h2>
+    <p>La <b>primera vez</b> verás una bienvenida corta y, en Inicio, unos <b>primeros pasos</b> opcionales: permitir la ubicación, guardar tu casa o tu trabajo y añadir una parada favorita. Puedes volver a verla en <span class="ui">Ajustes</span> → <span class="ui">Ver la bienvenida otra vez</span>.</p>
+    <p>La app abre en <span class="ui">Inicio</span>, tu pantalla principal. Tiene, de arriba abajo:</p>
+    <ul>
+      <li><b>Tu última ruta</b>: <span class="ui"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13"/><path d="m13 6 6 6-6 6"/></svg> Ir</span> la repite con la hora de ahora y <span class="ui"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/></svg> Vuelta</span> calcula el camino al revés.</li>
+      <li><b>Ir a…</b>: tus lugares. Toca uno para ver cómo llegar desde donde estás.</li>
+      <li><b>Seis botones grandes</b>: Mapa, Cómo llegar, Paradas cerca, Líneas, Horarios y Avisos.</li>
+      <li><b>Tus paradas</b>: tus favoritas con sus próximas llegadas en tiempo real.</li>
+    </ul>
+    <p>Junto al saludo, el botón <span class="ui"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H4"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg></span> abre <span class="ui">Mis datos</span> y <span class="ui">Ajustes</span>. En Ajustes eliges el tema (claro u oscuro), los colores de la app (hay uno de <b>alto contraste</b>), el estilo del mapa, «Caminar lo mínimo» y qué sale en Inicio.</p>
+    <h3>Guardar paradas y lugares</h3>
+    <ul>
+      <li><b>Paradas favoritas</b>: pulsa la ☆ de una parada. Con <span class="ui"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.17 6.81a2.82 2.82 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></svg> Editar</span> puedes ponerles nombre propio («Parada de casa»), ordenarlas o quitarlas.</li>
+      <li><b>Lugares</b>: busca una dirección (o mantén pulsado el mapa), pulsa la ☆ y elige <span class="ui"><span class="pic" style="--c:#e8590c"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9v12h14V9"/><path d="M10 21v-6h4v6"/></svg></span> Casa</span>, <span class="ui"><span class="pic" style="--c:#9c6b30"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span> Trabajo</span> u <span class="ui"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.17 6.81a2.82 2.82 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></svg> Otro nombre</span>. Salen en Inicio, como atajos en <span class="ui">Ruta</span> y en el mapa. Para ordenarlos, renombrarlos o borrarlos: <span class="ui">Mis datos</span> → <span class="ui">Editar</span>.</li>
+      <li>En Chrome para Android, <b>mantén pulsado el icono de la app</b> para ir directamente a «Ir a casa», «Cerca», «Ruta» o «Mapa».</li>
+    </ul>
+  </div></section>
+
+  <section id="pantalla"><div class="wrap">
+    <div class="stopnum">3</div>
+    <h2>La pantalla y el mapa</h2>
+    <ul>
+      <li>Fuera de <span class="ui">Inicio</span>, <b>abajo</b> tienes seis pestañas: <span class="ui">Inicio</span> <span class="ui">Mapa</span> <span class="ui">Ruta</span> <span class="ui">Cerca</span> <span class="ui">Líneas</span> <span class="ui">Avisos</span>.</li>
+      <li><b>Arriba</b>, el buscador: escribe una dirección («urzaiz 12»), un nombre o número de parada («8750») o una línea («C1»).</li>
+      <li>En el mapa, los <b>círculos</b> son paradas: tócalas para ver sus llegadas. La <b>★ dorada</b> marca tus paradas favoritas y las <b>chinchetas</b> de colores, tus lugares. Con el botón de <b>capas</b> cambias el estilo del mapa y con el de <b>ubicación</b> lo centras en ti.</li>
+      <li><b>Mantén pulsado</b> cualquier punto del mapa para ver su dirección y guardarla, ir allí, salir desde allí, ver paradas cercanas o compartirla.</li>
+      <li>Al abrir una parada, línea o ruta, el mapa queda arriba y la información abajo. Arrastra la <b>rayita gris</b> hacia arriba para leer a pantalla completa o hacia abajo para ver más mapa.</li>
+    </ul>
+  </div></section>
+
+  <section id="parada"><div class="wrap">
+    <div class="stopnum">4</div>
+    <h2>Paradas y horarios</h2>
+    <p>Al abrir una parada verás:</p>
+    <ul>
+      <li>Su nombre, número y las líneas que pasan. La <b>☆</b> la añade a favoritas.</li>
+      <li>Tres botones: <span class="ui"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Horario</span> <span class="ui"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg> Cómo llegar aquí</span> <span class="ui"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 21 3l-8 18-2-8z"/></svg> Salir desde aquí</span>.</li>
+      <li>Los <b>avisos</b> que la afectan, si los hay, en una franja amarilla: tócala para verlos.</li>
+      <li><b>Llegadas en tiempo real</b>: los minutos que faltan para cada bus. En el mapa verás <b>el más próximo de cada línea</b> (🚌) acercándose.</li>
+      <li>El <b>horario programado</b> de las próximas 2 horas.</li>
+    </ul>
+    <h3>Horario completo</h3>
+    <p>Desde <span class="ui"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Horario</span>: todas las salidas del día, con hora y línea. Cambia de día con ‹ › o el calendario y filtra por línea. Los festivos usan el horario de domingo.</p>
+    <p>Si eliges un día que Vitrasa aún no ha publicado, verás <span class="ui">ℹ️ Horario estimado</span>: es el horario habitual de ese día y puede cambiar.</p>
+  </div></section>
+
+  <section id="ruta"><div class="wrap">
+    <div class="stopnum">5</div>
+    <h2>Cómo llegar</h2>
+    <ol class="steps">
+      <li>Abre la pestaña <span class="ui">Ruta</span>. El origen es <b>Tu ubicación</b>; cámbialo si quieres.</li>
+      <li>Escribe el destino: una dirección, una parada o uno de tus lugares. También puedes <b>elegirlo en el mapa</b>, o tocar <span class="pic" style="--c:#e8590c"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9v12h14V9"/><path d="M10 21v-6h4v6"/></svg></span> Casa / <span class="pic" style="--c:#9c6b30"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span> Trabajo si los tienes guardados.</li>
+      <li>Elige cuándo: <span class="ui">Salir ahora</span>, <span class="ui">Salir a las…</span> o <span class="ui">Llegar a las…</span></li>
+      <li>Si te cuesta caminar, activa <span class="ui"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4" r="1.5"/><path d="m18 19 1-7-6 1"/><path d="m5 8 3-3 5.5 3-2.36 3.5"/><path d="M4.24 14.5a5 5 0 0 0 6.88 6"/><path d="M13.76 17.5a5 5 0 0 0-6.88-6"/></svg> Caminar lo mínimo</span>: solo paradas a menos de 300 m y transbordos sin apenas andar.</li>
+      <li>Toca una opción para ver el recorrido en el mapa, los pasos, el tiempo real del primer autobús y <b>dónde viene tu autobús</b> (destacado en el mapa). Con <span class="ui">Compartir</span> lo envías a quien quieras.</li>
+    </ol>
+    <p>Tus <b>búsquedas recientes</b> aparecen debajo para repetirlas con un toque.</p>
+    <h3>Cómo leer los resultados</h3>
+    <div class="labels">
+      <div class="label"><code><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="1.6"/><path d="m9 21 3-7 3 7"/><path d="m6 9 6 2 6-2"/><path d="M12 11v3"/></svg> Ir andando</code><span>Siempre arriba. Tócalo para ver el camino por las calles.</span></div>
+      <div class="label"><code><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22h14M5 2h14"/><path d="M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22"/><path d="M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/></svg> Más lento que ir andando</code><span>El bus no ahorra tiempo, pero puede venirte bien si no quieres o no puedes caminar.</span></div>
+      <div class="label"><code><span style="color:var(--yes)">● C1 a su hora</span> · <span style="color:var(--part)">con 4 min de retraso</span></code><span>Tiempo real del primer bus (solo con «Salir ahora»). Si va con retraso, la llegada se recalcula.</span></div>
+      <div class="label"><code style="color:var(--no)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> Muy justo… · Puedes perder el transbordo</code><span>Quizá no llegues a tiempo a la parada o al siguiente bus.</span></div>
+    </div>
+  </div></section>
+
+  <section id="cerca"><div class="wrap">
+    <div class="stopnum">6</div>
+    <h2>Cerca, líneas y avisos</h2>
+    <ul>
+      <li><span class="ui">Cerca</span>: las paradas más próximas a ti, con sus próximos buses.</li>
+      <li><span class="ui">Líneas</span>: las 59 líneas, cada una con su recorrido, sus paradas, su horario y <b>sus autobuses moviéndose por el mapa</b>.</li>
+      <li><span class="ui">Avisos</span>: cortes, desvíos y servicios especiales del Concello. El número rojo indica avisos nuevos. Si el resumen viene cortado, <span class="ui">Ver el aviso completo en vitrasa.es</span> lo abre entero.</li>
+    </ul>
+  </div></section>
+
+  <section id="datos"><div class="wrap">
+    <div class="stopnum">7</div>
+    <h2>Tus datos</h2>
+    <p>Todo se guarda <b>solo en tu móvil</b>: no hay cuentas ni servidor, y tu ubicación no se guarda. Solo sale del móvil si abres «Ir andando», para calcular el camino a pie. Desde <span class="ui">Inicio</span> → <span class="ui"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H4"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg></span> → <span class="ui"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Mis datos</span>:</p>
+    <ul>
+      <li><span class="ui"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg> Exportar copia</span>: descarga un archivo con tus favoritas, lugares y preferencias. Haz una de vez en cuando: si borras los datos del navegador, se pierden.</li>
+      <li><span class="ui"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg> Importar copia</span>: en otro móvil o navegador, elige el archivo y decide si <b>combinar</b> con lo que tienes o <b>sustituir</b> todo.</li>
+      <li><span class="ui"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Borrar todos mis datos</span>.</li>
+    </ul>
+  </div></section>
+
+  <section id="dudas"><div class="wrap">
+    <div class="stopnum">8</div>
+    <h2>Dudas frecuentes</h2>
+    <dl class="faq">
+      <dt>No sale el tiempo real de una parada.</dt><dd>A veces el servicio del Concello no tiene estimaciones para esa parada en ese momento. Prueba con <span class="ui">Actualizar</span> o consulta el horario programado.</dd>
+      <dt>No me encuentra las paradas cercanas.</dt><dd>Revisa que la app tenga permiso de ubicación en los ajustes del móvil y toca <span class="ui">Actualizar</span> en <span class="ui">Cerca</span>.</dd>
+      <dt>El mapa se ve sencillo y sale «se usa el mapa básico».</dt><dd>Tu navegador no puede mostrar el mapa detallado. Todo lo demás funciona igual.</dd>
+      <dt>¿Los autobuses del mapa están exactamente ahí?</dt><dd>No exactamente: Vitrasa no publica el GPS, así que la posición se calcula con el tiempo real de las paradas. Es aproximada (unos 200 metros).</dd>
+      <dt>¿Funciona sin cobertura?</dt><dd>Sí: mapa ya visto, paradas, horarios y rutas. El tiempo real y los avisos nuevos necesitan conexión.</dd>
+      <dt>Algo no funciona o tengo una idea.</dt><dd>Escríbenos desde <span class="ui">Ajustes</span> → <span class="ui">Escríbenos</span>, o a <b>vigobus.pwa@gmail.com</b>.</dd>
+    </dl>
+  </div></section>
+</main>
+
+<footer><div class="wrap">Vigo Bus · vigobuspwa.github.io/vigo-bus · Datos: Concello de Vigo · Mapas: © colaboradores de OpenStreetMap, OpenFreeMap</div></footer>

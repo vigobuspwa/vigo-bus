@@ -1,0 +1,114 @@
+name: Actualizar datos y publicar
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * *"   # cada día a las 04:17 UTC (05:17 en Vigo en invierno)
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # 1) Descarga el GTFS de Vitrasa, regenera app/data y, si cambia, guarda el commit.
+  #    Después empaqueta la web.
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      publish: ${{ steps.data.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Actualizar horarios desde datos.vigo.org
+        id: data
+        run: |
+          python3 tools/build_data.py
+          if git diff --quiet -- app/data; then
+            echo "Sin cambios en los horarios."
+            changed=false
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add app/data
+            git commit -m "Actualizar horarios de Vitrasa ($(date -u +%F))"
+            git push
+            changed=true
+          fi
+          # En las ejecuciones programadas solo se publica si hay horarios nuevos.
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "$changed" = "true" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Si faltan los festivos de un año (tabla FESTIVOS de build_data.py), abre una incidencia
+      # para que llegue un correo. Solo una: si ya hay una abierta con ese título, no hace nada.
+      - name: Avisar si faltan festivos
+        if: steps.data.outputs.festivos_faltan != ''
+        continue-on-error: true   # un fallo aquí no debe impedir publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANIO: ${{ steps.data.outputs.festivos_faltan }}
+        run: |
+          titulo="Añadir los festivos de $ANIO"
+          if gh issue list --state open --search "\"$titulo\" in:title" --json title -q '.[].title' | grep -qxF "$titulo"; then
+            echo "Ya hay una incidencia abierta: $titulo"
+          else
+            gh issue create --title "$titulo" --body "Faltan los festivos de $ANIO en la tabla \`FESTIVOS\` de \`tools/build_data.py\`. Mientras tanto se usan los de Nager.Date, que fallan con los de Galicia, y sin los dos locales de Vigo.
+
+          Cómo añadirlos (detalles en \`docs/03-datos.md\`):
+          - **Galicia**: decreto del calendario laboral de $ANIO en el DOG (junio-julio del año anterior).
+          - **Vigo**: «Resolución … festas laborais de carácter local para o ano $ANIO» en el DOG (octubre), línea «Vigo:» del anexo IV.
+
+          Cierra esta incidencia al publicarlos."
+          fi
+
+      # Cada publicación lleva su propia versión en el service worker: así los móviles
+      # detectan que hay algo nuevo y la app ofrece recargar.
+      - name: Marcar versión
+        if: steps.data.outputs.publish == 'true'
+        run: |
+          v="vigobus-${{ github.run_id }}-${{ github.run_attempt }}"
+          sed -i "s/^const VERSION = '[^']*';/const VERSION = '$v';/" app/sw.js
+          sed -i "s/^const APP_VERSION = '[^']*';/const APP_VERSION = '$v';/" app/app.js
+          grep -q "const VERSION = '$v';" app/sw.js
+          grep -q "const APP_VERSION = '$v';" app/app.js
+          echo "Versión: $v"
+
+      - if: steps.data.outputs.publish == 'true'
+        uses: actions/configure-pages@v5
+      - if: steps.data.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: app
+
+  # 2) Publica en GitHub Pages. Va en un trabajo aparte para que el paquete ya esté
+  #    registrado cuando se publica (en el mismo trabajo a veces no lo encontraba).
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # GitHub falla a veces por causas pasajeras (no encuentra el paquete, no da el token a
+      # tiempo…). Se reintenta una vez al minuto para no mandar correos de error por eso.
+      - id: deploy1
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deploy1.outcome == 'failure'
+        run: sleep 60
+      - id: deploy2
+        if: steps.deploy1.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+      - id: deployment
+        run: echo "page_url=${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url }}" >> "$GITHUB_OUTPUT"

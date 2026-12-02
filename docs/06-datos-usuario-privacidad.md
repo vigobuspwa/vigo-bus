@@ -1,0 +1,54 @@
+# 06 · Datos de usuario y privacidad
+
+**No hay servidor ni cuentas.** Todo lo del usuario está en `localStorage` del navegador, para el
+origen `vigobuspwa.github.io`. Cada navegador (Chrome, Firefox) tiene sus propios datos.
+Lectura/escritura siempre con `lsGet`/`lsSet` (app.js), que toleran fallos.
+
+## Claves de `localStorage`
+| Clave | Contenido | En la copia |
+|---|---|---|
+| `vigobus.favs` | `[código, …]` paradas favoritas, en el orden del usuario | Sí |
+| `vigobus.favNames` | `{código: "Parada de casa"}` nombres propios | Sí |
+| `vigobus.places` | `[{name, label, lat, lon, code}]` lugares guardados | Sí |
+| `vigobus.recent` | `[{from, to, t, atPlace, hid}]` 6 últimas búsquedas («Tu ubicación» sin coordenadas). `t` = cuándo (Inicio muestra la última 12 h); `atPlace` = nombre del lugar guardado junto al que estabas, solo si lo había (para la vuelta); `hid` = no mostrarla en Inicio (tras borrar la última con ✕). **No se guarda la ubicación** | Sí |
+| `vigobus.lessWalk` | `true/false` «Caminar lo mínimo» | Sí |
+| `vigobus.mapStyle3` | estilo de mapa elegido (texto plano) | Sí |
+| `vigobus.palette` | paleta de colores de la app (`vitrasa`, `azul`, `ria`…) | Sí |
+| `vigobus.welcome` | `{seen, card, skip}` si ya se vio la bienvenida, si se muestra «Primeros pasos» y las tareas saltadas | No |
+| `vigobus.theme` | tema: `system`, `light` o `dark` | Sí |
+| `vigobus.home` | `{order, hidden, hiddenActs}` qué sale en Inicio: orden de los bloques, bloques y accesos ocultos | Sí |
+| `vigobus.avisosCache` | últimos avisos descargados (para sin conexión) | No |
+| `vigobus.avisosVistos` | ids de avisos ya vistos | No |
+| `vigobus.hintLongPress` | si ya se mostró el consejo de mantener pulsado | No |
+
+En `sessionStorage` (se borra al cerrar la app): `vigobus.nav`, la pila de pantallas para el botón
+Atrás (`{i, stack:[{h, s}]}`), para que una recarga no la pierda. No es del usuario ni va en la copia.
+
+**Si se añade una clave nueva:** añadirla aquí y, si es del usuario, a `BACKUP_KEYS` (datos.js).
+La ubicación **no** se guarda. Solo sale del móvil, **exacta** (sin redondear), al abrir «Ir andando» con
+«Tu ubicación» como origen o destino (a FOSSGIS, ver abajo) y en lo que el usuario comparte. Los textos
+de la app (bienvenida, Mis datos), el manual y la infografía lo dicen así; si cambia, cambiarlos todos.
+
+## Copia de seguridad (`app/datos.js`, pantalla `#/datos`)
+Archivo `vigobus-copia-AAAA-MM-DD.json`:
+```json
+{ "app": "vigo-bus", "version": 1, "exported": "ISO", "data": { "favs": [], "favNames": {}, "places": [], "recent": [], "lessWalk": false, "mapStyle": "colorido" } }
+```
+`parseBackup` valida y sanea (paradas existentes, longitudes máximas). Importar: **Combinar**
+(suma favoritas; lugar con el mismo nombre se sustituye) o **Sustituir todo**. «Borrar todos mis
+datos» quita todas las claves `vigobus.*`.
+
+## Qué sale del móvil
+| A quién | Qué | Cuándo |
+|---|---|---|
+| Concello de Vigo (`datos.vigo.org`) | nº de parada; petición de avisos | Tiempo real / avisos |
+| OpenFreeMap / OpenStreetMap | zonas del mapa vistas | Al usar el mapa |
+| FOSSGIS (`routing.openstreetmap.de`) | coordenadas exactas de origen y destino (a menudo, tu ubicación) | Solo al abrir «Ir andando» |
+| GitHub (`vigobuspwa.github.io`) | descarga de la app (aloja la web; ve la IP como cualquier web) | Al abrir la app o actualizarla |
+| Vitrasa (`www.vitrasa.es`) | visita a su página de avisos (fuera de la app) | Solo al pulsar «Ver el aviso completo» |
+| Quien reciba un enlace compartido | coordenadas de la ruta/ubicación | Al compartir |
+
+Las letras (Barlow) y las librerías del mapa (Leaflet, MapLibre) van dentro de la app: no se piden a
+Google Fonts ni a ningún CDN. Todos los servicios de la tabla reciben la IP, como en cualquier web.
+
+Sin cookies, analítica, publicidad ni rastreo.

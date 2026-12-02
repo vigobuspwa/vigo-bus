@@ -1,0 +1,169 @@
+<title>Vigo Bus en verde</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Versión verde (color de Vitrasa). Concepto: la infografía es una línea de autobús; cada función es una parada del recorrido. */
+:root {
+  --bg: #f2f7f3; --surface: #ffffff; --ink: #11261a; --muted: #52695a; --line: #d6e6da;
+  --brand: #0a7d3e; --brand-ink: #ffffff; --stripe: #e4f3e9;
+  --c1: #ed4713; --c3: #f2b300; --a: #77298f; --h: #0060a8; --l10: #993300; --l15: #d8a8ce;
+  --ok: #138a4b;
+  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0c1a12; --surface: #142619; --ink: #e7f3ea; --muted: #9db8a5; --line: #22392a;
+  --brand: #38b86c; --brand-ink: #ffffff; --stripe: #13291b; --ok: #3ccf7f; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0c1a12; --surface: #142619; --ink: #e7f3ea; --muted: #9db8a5; --line: #22392a;
+  --brand: #38b86c; --brand-ink: #ffffff; --stripe: #13291b; --ok: #3ccf7f; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 17px/1.55 var(--body); margin: 0; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); line-height: 1.02; text-wrap: balance; margin: 0; letter-spacing: .01em; }
+h2 { font-size: clamp(30px, 5vw, 44px); text-transform: uppercase; }
+.eyebrow { font-family: var(--display); text-transform: uppercase; letter-spacing: .14em; font-weight: 700; font-size: 14px; color: var(--brand); }
+p { margin: 0; }
+section { padding-block: 56px; }
+.lead { color: var(--muted); max-width: 62ch; margin-top: 12px; }
+
+/* Cabecera: el letrero del bus */
+.hero { background: var(--brand); color: var(--brand-ink); padding-block: 48px 0; overflow: hidden; }
+.sign { display: inline-flex; align-items: center; gap: 12px; background: #0a0f16; color: #ffb020; font-family: var(--display); font-weight: 800; letter-spacing: .08em; padding: 8px 16px; border-radius: 8px; font-size: 18px; text-transform: uppercase; }
+.sign b { background: #ffb020; color: #0a0f16; border-radius: 4px; padding: 0 8px; }
+.hero h1 { font-size: clamp(64px, 13vw, 150px); margin-top: 18px; text-transform: uppercase; font-weight: 800; }
+.hero p { font-size: clamp(18px, 2.4vw, 23px); max-width: 40ch; margin-top: 10px; opacity: .95; }
+.hero .url { display: inline-block; margin-top: 22px; font-family: var(--display); font-size: 22px; font-weight: 700; color: var(--brand-ink); text-decoration: none; border-bottom: 3px solid #ffb020; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 28px; }
+.chip { font-family: var(--display); font-weight: 700; font-size: 16px; color: #fff; border-radius: 6px; padding: 2px 10px; text-shadow: 0 0 2px rgba(0,0,0,.35); }
+.road { margin-top: 40px; height: 18px; background: repeating-linear-gradient(90deg, #ffffff 0 46px, transparent 46px 80px); opacity: .25; }
+
+/* Cifras */
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 28px; }
+.fig { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.fig b { display: block; font-family: var(--display); font-size: 46px; line-height: 1; color: var(--brand); font-variant-numeric: tabular-nums; }
+.fig span { color: var(--muted); font-size: 15px; }
+
+/* Recorrido: funciones como paradas */
+.route { position: relative; margin-top: 34px; display: grid; gap: 14px; padding-left: 44px; }
+.route::before { content: ""; position: absolute; left: 15px; top: 8px; bottom: 8px; width: 8px; border-radius: 4px; background: linear-gradient(var(--c1), var(--c3), var(--a), var(--h), var(--l10)); }
+.stop { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: baseline; }
+.stop::before { content: ""; position: absolute; left: -37px; top: 20px; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); border: 5px solid var(--brand); }
+.stop h3 { font-size: 27px; text-transform: uppercase; }
+.stop .km { font-family: var(--display); font-weight: 700; color: var(--muted); font-size: 15px; letter-spacing: .06em; white-space: nowrap; }
+.stop p { grid-column: 1 / -1; color: var(--muted); }
+
+/* Cómo funciona */
+.flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 28px; counter-reset: paso; }
+.node { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; position: relative; }
+.node h3 { font-size: 22px; text-transform: uppercase; margin-bottom: 6px; }
+.node p { color: var(--muted); font-size: 15px; }
+.node .tag { display: inline-block; font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); margin-bottom: 6px; }
+.note { margin-top: 14px; color: var(--muted); font-size: 15px; }
+
+/* Bloques en dos columnas */
+.duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 28px; }
+.panel { background: var(--stripe); border-radius: 16px; padding: 22px; }
+.panel h3 { font-size: 26px; text-transform: uppercase; margin-bottom: 10px; }
+.panel ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.panel li::marker { color: var(--brand); }
+
+.tech { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.tech span { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: 15px; }
+footer { border-top: 1px solid var(--line); padding-block: 28px; color: var(--muted); font-size: 14px; }
+a { color: var(--brand); }
+:focus-visible { outline: 3px solid #ffb020; outline-offset: 2px; }
+@media (max-width: 520px) { section { padding-block: 40px; } .stop { grid-template-columns: 1fr; } }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="sign"><b>VIGO BUS</b> Toda a rede</span>
+    <h1>Vigo Bus</h1>
+    <p>Los autobuses urbanos de Vigo en el bolsillo: mapa, llegadas en tiempo real y rutas de un punto a otro, hechos con datos abiertos del Concello.</p>
+    <a class="url" href="https://vigobuspwa.github.io/vigo-bus/">vigobuspwa.github.io/vigo-bus</a>
+    <div class="chips" aria-label="Algunas líneas">
+      <span class="chip" style="background:#ED4713">C1</span><span class="chip" style="background:#FFCC00">C3d</span><span class="chip" style="background:#77298F">A</span><span class="chip" style="background:#993300">10</span><span class="chip" style="background:#D9556D">11</span><span class="chip" style="background:#D8A8CE">15C</span><span class="chip" style="background:#0060A8">H1</span><span class="chip" style="background:#AC6404">U1</span><span class="chip" style="background:#610F76">N4</span><span class="chip" style="background:#009900">4A</span>
+    </div>
+  </div>
+  <div class="road" aria-hidden="true"></div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">En cifras</div>
+      <h2>Toda la red de Vitrasa</h2>
+      <div class="figs">
+        <div class="fig"><b>1.157</b><span>paradas en el mapa</span></div>
+        <div class="fig"><b>59</b><span>líneas con su recorrido y sentido</span></div>
+        <div class="fig"><b>3.810</b><span>viajes en la semana de horario</span></div>
+        <div class="fig"><b>45.840</b><span>portales del callejero para buscar direcciones</span></div>
+        <div class="fig"><b>0,25 s</b><span>como mucho para calcular una ruta, en el propio móvil</span></div>
+        <div class="fig"><b>0</b><span>servidores propios, cuentas o cookies</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="background:var(--surface)">
+    <div class="wrap">
+      <div class="eyebrow">El recorrido</div>
+      <h2>Qué hace, parada a parada</h2>
+      <div class="route">
+        <article class="stop"><h3>Mapa de paradas</h3><span class="km">Pestaña Mapa</span><p>Todas las paradas, tus favoritas con estrella y tus lugares con chincheta. Mantén pulsado cualquier punto para usarlo como origen o destino.</p></article>
+        <article class="stop"><h3>Llegadas en tiempo real</h3><span class="km">Parada · Cerca · Inicio</span><p>Minutos que faltan para cada bus y los autobuses moviéndose por el mapa en cada línea, ruta y parada (posición aproximada).</p></article>
+        <article class="stop"><h3>Cómo llegar</h3><span class="km">Pestaña Ruta</span><p>Rutas con y sin transbordos para salir ahora, salir a una hora o llegar a una hora, con retrasos en directo y la opción de caminar lo mínimo.</p></article>
+        <article class="stop"><h3>Horarios completos</h3><span class="km">Parada · Línea</span><p>Todas las salidas del día por franjas; los festivos usan el horario de domingo.</p></article>
+        <article class="stop"><h3>Direcciones</h3><span class="km">Buscador</span><p>Escribe «urzaiz 12» o «calle príncipe 5» y la app encuentra el portal en el callejero de Vigo.</p></article>
+        <article class="stop"><h3>Avisos de servicio</h3><span class="km">Pestaña Avisos</span><p>Cortes, desvíos y servicios especiales del Concello, marcados en cada línea y parada afectada.</p></article>
+        <article class="stop"><h3>Tu Inicio</h3><span class="km">Pantalla de Inicio</span><p>Tu última ruta con ida y vuelta, tus lugares como Casa o Trabajo, botones grandes a cada sección y tus paradas favoritas con sus llegadas.</p></article>
+        <article class="stop"><h3>Sin conexión</h3><span class="km">Final de trayecto</span><p>Se instala como una app y los horarios funcionan sin cobertura.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">Por dentro</div>
+      <h2>Cómo funciona</h2>
+      <div class="flow">
+        <div class="node"><span class="tag">Datos abiertos</span><h3>Concello de Vigo</h3><p>Horarios (GTFS), callejero, avisos y tiempo real de Vitrasa.</p></div>
+        <div class="node"><span class="tag">Cada día, 05:17</span><h3>GitHub Actions</h3><p>Descarga horarios, callejero y festivos y los convierte en datos compactos.</p></div>
+        <div class="node"><span class="tag">Publicación</span><h3>GitHub Pages</h3><p>Una web estática que se instala como app (PWA) y avisa cuando hay versión nueva.</p></div>
+        <div class="node"><span class="tag">En tu móvil</span><h3>La app</h3><p>Calcula las rutas con el algoritmo RAPTOR y pide el tiempo real directamente al Concello.</p></div>
+      </div>
+      <p class="note">No hay servidor intermedio: el móvil habla directamente con los datos abiertos.</p>
+    </div>
+  </section>
+
+  <section style="background:var(--surface)">
+    <div class="wrap">
+      <div class="eyebrow">Pensada para todas las personas</div>
+      <h2>Privacidad y accesibilidad</h2>
+      <div class="duo">
+        <div class="panel"><h3>Tus datos, en tu móvil</h3><ul>
+          <li>Favoritas, lugares y búsquedas se guardan solo en el dispositivo.</li>
+          <li>Tu ubicación no se guarda; solo sale del móvil para calcular el camino a pie («Ir andando»).</li>
+          <li>Sin cuentas, sin analítica y sin publicidad.</li>
+          <li>Pantalla «Mis datos» para ver, exportar o borrar todo.</li>
+        </ul></div>
+        <div class="panel"><h3>Para cualquier movilidad</h3><ul>
+          <li>Opción «Caminar lo mínimo»: paradas cercanas y transbordos sin andar.</li>
+          <li>El autobús se ofrece siempre, aunque andando se llegue antes.</li>
+          <li>Ir andando muestra el camino real por las calles.</li>
+          <li>Ocho paletas de colores a elegir, incluida una de alto contraste, y modo oscuro.</li>
+          <li>Panel ampliable a pantalla completa.</li>
+        </ul></div>
+      </div>
+      <div class="tech" aria-label="Tecnologías">
+        <span>PWA</span><span>GTFS</span><span>RAPTOR</span><span>Leaflet</span><span>MapLibre</span><span>OpenFreeMap</span><span>OpenStreetMap</span><span>GitHub Pages</span><span>GitHub Actions</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Datos: Concello de Vigo (datos.vigo.org) · Mapas: © colaboradores de OpenStreetMap, OpenFreeMap · Rutas a pie: FOSSGIS · App: <a href="https://vigobuspwa.github.io/vigo-bus/">vigobuspwa.github.io/vigo-bus</a></div>
+</footer>

@@ -1,0 +1,150 @@
+# 01 · Funciones de la app
+
+Barra superior: buscador (direcciones, paradas, líneas) y botón Atrás.
+
+**Botón Atrás (como en una app, no como un historial)**: cambiar de pestaña no deja pasos; dentro de una
+sección, Atrás sube un nivel (p. ej. Horario → parada → línea → Líneas); al principio de una sección,
+vuelve a Inicio; en Inicio avisa «Pulsa Atrás otra vez para salir». Las paradas o puntos tocados en el
+mapa se sustituyen entre sí; no se repiten pantallas (ir a una que ya está abierta más abajo vuelve a
+ella). Panel ampliado o encogido: Atrás primero lo devuelve a media pantalla. **Con algo escrito en el
+buscador, Atrás vacía el campo y quita los resultados** sin cambiar de pantalla (el siguiente Atrás ya
+va a la anterior); tras tocar un resultado, Atrás vuelve a donde estabas antes de buscar. Si se abre la
+app directamente en una pantalla (acceso directo, enlace compartido), Atrás lleva a Inicio.
+La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañas inferiores: **Inicio · Mapa · Ruta · Cerca · Líneas · Avisos**.
+
+## Mapa (`#/mapa`)
+- Todas las paradas (~1160) como círculos azules; las **favoritas** como ★ dorada y los
+  **lugares guardados** como chincheta con su icono y su color (casa, trabajo, estudios, gimnasio, otros).
+- Botón de capas: estilo del mapa (Claro, Colorido —por defecto—, Brillante, Oscuro, Básico).
+- Botón de ubicación.
+- **Mantener pulsado** (o clic derecho) cualquier punto → se abre como dirección (ver «Lugar»).
+  Un aviso único lo explica la primera vez.
+
+## Buscador
+- **Direcciones** del callejero de Vigo («urzaiz 12», «calle príncipe 5»…), **paradas** por nombre
+  o número, y **líneas**. Lugares guardados: apartado «Tus lugares» y direcciones guardadas con ★.
+
+## Parada (`#/parada/CÓDIGO`)
+- Nombre, nº, estrella de favorita, nombre propio si lo tiene («★ Parada de casa»), líneas.
+- Botones con icono encima del texto: **Horario · Cómo llegar aquí · Salir desde aquí**.
+- Avisos que la afectan en un **desplegable** discreto («5 avisos de servicio · Ver cuáles»), cerrado al
+  entrar; al abrirlo, todos los títulos (cada uno lleva a Avisos) y «Ver los avisos completos». También en la línea.
+- **Llegadas en tiempo real** (cada 10 s y botón Actualizar), horario
+  programado de las próximas 2 h. En el mapa, el **bus más próximo de cada línea** (posición aproximada).
+- Cada llegada: número de línea grande, destino, «a 830 m · pasa a las 16:32» y los minutos («3 min») a la
+  derecha. En ≤ 3 min, en el color de tiempo real con un punto que late; a 0 min, **«Llegando»**.
+
+## Horario completo (`#/horario/parada/CÓDIGO`, `#/horario/linea/LÍNEA/SENTIDO`)
+- Selector de día (‹ › calendario, Hoy); indica tipo de día (festivo = horario de domingo).
+- Salidas con hora completa y línea, agrupadas en Madrugada / Mañana / Tarde / Noche.
+- Hoy empieza en la siguiente salida (recuadrada en verde); las anteriores, plegadas.
+- En parada: filtro por línea. En línea: salidas desde la cabecera de ese sentido, con **botones para cambiar
+  de sentido** (sustituyen la pantalla: Atrás no pasa por el otro sentido).
+- Si el día no está en la semana que publica Vitrasa: aviso **«ℹ️ Horario estimado»** (se usa el horario
+  habitual de ese día de la semana, o el de domingo si es festivo; si es hoy, invita a mirar el tiempo real).
+  `scheduleNote()` en `horario.js`, estilo `.sched-note`.
+
+## Horarios (`#/horarios`, desde Inicio)
+- Pantalla de atajos al horario completo sin escribir: **Tus paradas** (favoritas), **Cerca de ti** (las 3
+  paradas más cercanas, si hay ubicación; se pide sin avisar si falla) y **Por línea** (todas, con su
+  recorrido, porque hay variantes de nombre casi igual; abren el primer sentido).
+- Aquí el buscador de arriba busca paradas y líneas y abre su horario («Busca una parada o línea»).
+- Atrás vuelve a Inicio.
+
+## Líneas (`#/lineas`, `#/linea/IDX[/SENTIDO]`)
+- Lista de 59 líneas. En una línea: **sus autobuses en el mapa** (posición aproximada, cada 10 s, con movimiento suave), recorrido con **flechas de sentido**, solo sus paradas,
+  selector de sentido/variante, avisos y enlace al horario.
+- **Desde una parada**, cada línea se abre en el sentido que pasa por ella (si pasa en los dos, el que tiene
+  más recorrido por delante: no el sentido en el que es la última parada). `dirAtStop()` en app.js.
+
+## Ruta — calculador (`#/ruta`)
+- Origen/destino: Tu ubicación, paradas, direcciones, lugares guardados, elegir en el mapa
+  (`#/ruta/elegir`), recientes y atajos de lugares (Casa…).
+- **Recientes** (hasta 6, destino y «desde…» en dos líneas): con el formulario a medias, abierta; con origen y
+  destino puestos (y con resultados), **plegada** en «Recientes (N) ▾» para que las rutas se vean sin desplazar.
+  No se guardan búsquedas con el mismo origen y destino (las que hubiera se borran solas).
+- Formulario compacto: campos de origen y destino de 44 px de alto y menos espacio entre bloques.
+- Modos: **Salir ahora** · **Salir a las…** · **Llegar a las…** (±15 min).
+- **🦽 Caminar lo mínimo** (se recuerda).
+- Resultados: **Ir andando** siempre arriba (pulsable → `#/ruta/a-pie`, camino real por calles);
+  opciones en autobús con y sin transbordos, etiqueta «🐢 Más lento que ir andando» si procede,
+  y en «Salir ahora» estado en **tiempo real** del primer bus (a su hora / retraso / adelantado /
+  transbordo en riesgo / «Muy justo»). Detalle en `#/ruta/N` con mapa, pasos, **Compartir** y
+  **los autobuses que vienen a tu parada** (el tuyo, destacado).
+- Detalles del motor en [04-calculador-rutas.md](04-calculador-rutas.md).
+
+## Lugar / dirección (`#/lugar/LAT,LON/ETIQUETA`)
+- Estrella para guardar (atajos Casa / Trabajo / Otro nombre), Cómo llegar aquí, Salir
+  desde aquí, **📤 Compartir** ubicación, paradas cercanas (≤ 600 m).
+
+## Cerca (`#/cerca`)
+- 25 paradas más cercanas; las 12 primeras con **llegadas en tiempo real** (cada 30 s;
+  Actualizar vuelve a pedir la ubicación), en versión **compacta y discreta** («C1 3'», minutos en gris
+  salvo ≤ 3 min) para que mande el nombre de la parada.
+
+## Avisos (`#/avisos`, `#/avisos/LÍNEA`, `#/avisos/parada-CÓDIGO`)
+- Avisos de transporte del Concello en directo, con contador de no leídos y etiqueta NUEVO.
+- Los datos abiertos solo traen un **resumen cortado** a longitud fija: si no acaba en punto se le añade «…», y
+  cada aviso lleva **«Ver el aviso completo en vitrasa.es»** (abre `https://www.vitrasa.es/avisos` fuera de la app).
+
+## Bienvenida (solo la primera vez)
+- Pantalla a toda la página (`showWelcome`): logo, «Bienvenido a Vigo Bus», tres tarjetas (tiempo real, cómo llegar,
+  lo tuyo a mano), nota de privacidad y dos botones igual de grandes: **Empezar** (deja en Inicio la tarjeta
+  «Primeros pasos») y **Saltar todo** (sin tarjeta). No sale a quien ya tenía favoritas o lugares.
+- **Primeros pasos** (arriba de Inicio, opcional): Permite tu ubicación (al tocarla, explica para qué sirve y que no se
+  guarda; «Permitir» / «Ahora no»), Guarda tu casa o tu trabajo (abre el buscador de lugares), Añade una parada
+  favorita (lleva a Cerca). Cada tarea con **Saltar**; se marcan solas al hacerlas; **Ocultar** quita la tarjeta.
+  Cuando no queda ninguna (p. ej. al repetir la bienvenida con todo hecho) sale **una vez** como «¡Todo listo!»
+  con todo marcado, hasta salir de Inicio (`state.fsDoneShow`).
+- **Ajustes → Ayuda → «Ver la bienvenida otra vez»**: la repite aunque ya haya datos (no se borra nada; solo cambia
+  `vigobus.welcome`); con «Empezar» vuelve la tarjeta con todos los pasos (los ya hechos, marcados) y se va a Inicio.
+- La primera vez **no se pide la ubicación al abrir**; tras «Ahora no» tampoco se pide al abrir mientras no haya
+  permiso (se puede dar desde el botón de ubicación del mapa o Cerca).
+
+## Inicio (`#/inicio`; `#/favoritos` antiguo lleva aquí)
+- Pantalla principal, **sin barra inferior**. Atrás desde cualquier pestaña vuelve aquí; aquí avisa
+  «Pulsa Atrás otra vez para salir».
+- Saludo según la hora («Buenos días / tardes / noches»), en una línea, con un **botón de ajustes** a la derecha que
+  abre un menú con **Mis datos** y **Ajustes** (Atrás o tocar fuera lo cierran; tocar fuera no pulsa lo de debajo).
+- **Última ruta** (si se buscó hace menos de **12 h**): franja con el destino, la hora y el origen, y dos
+  botones iguales: **Ir** (repite la ruta con la hora actual) y **Vuelta** (al revés). **✕** la quita y la
+  borra de las recientes, con «Deshacer» unos segundos; la tarjeta no vuelve a salir (no «asciende» la
+  anterior) hasta que busques una ruta nueva. Las demás siguen en «Recientes» de Cómo llegar. Si el origen era «Tu ubicación», la vuelta va al
+  lugar guardado junto al que estabas (si lo había); si no, deja el destino por elegir.
+- **Ir a…**: tus lugares en círculos de color (tocar = ruta desde donde estás) y **Añadir** (abre el
+  buscador solo con direcciones: se guarda con la ☆).
+- **6 accesos** en caja, en una rejilla que se adapta al número (6 → 3 + 3): Mapa, Cómo llegar, Paradas cerca,
+  Líneas, **Horarios** (abre la pantalla Horarios: tus paradas, las cercanas y las líneas, cada una a su horario
+  completo) y Avisos (con el número de no leídos). Mis datos y Ajustes, en el menú del saludo.
+- Qué bloques salen, en qué orden y qué accesos: en Ajustes → Pantalla de Inicio.
+- **Tus paradas**: favoritas con llegadas en tiempo real como **piezas línea + minutos** («C1 | 3 min»);
+  **Editar**: nombre propio, ▲▼ ordenar, ✕ quitar; **Hecho** guarda y **Atrás deshace los cambios** («Cambios
+  descartados») y vuelve a Inicio (antes Atrás cerraba la app).
+- Los lugares se **ordenan (▲▼), renombran (✏️, el icono sigue al nombre) y borran (✕) en Mis datos** (`#/datos`),
+  tras pulsar **Editar** (para no cambiarlos sin querer): **Hecho** guarda y **Atrás** sale deshaciendo los cambios.
+  el orden es el de «Ir a…» y el de los botones de Cómo llegar. Al renombrar se actualiza el `atPlace` de las
+  recientes (la «Vuelta»). Mis datos también permite ver, exportar/importar y borrar todo (doc 06). No hay botón
+  de editar en Inicio, para no recargarlo.
+
+## Ajustes (`#/ajustes`, desde Inicio)
+- **Pantalla de Inicio** (la primera sección): casillas para mostrar u ocultar Última ruta, Ir a… y Tus paradas, y
+  ▲▼ para ordenar los 4 bloques (también Accesos; el saludo va siempre arriba). **Accesos en Inicio**: una casilla
+  por acceso. Se guarda al momento (`vigobus.home`). Los accesos ocultos siguen en Inicio → ⚙ → **Todos los
+  accesos** (`#/accesos`, solo en el menú si hay alguno oculto); si están todos ocultos, Inicio muestra además un
+  enlace pequeño «Todos los accesos ›» (Inicio no tiene barra inferior).
+- **Tema**: Claro · Oscuro · **Como el sistema** (por defecto; cambia solo con el modo del móvil). El mapa conserva
+  su estilo aparte.
+- **Colores de la app**: 8 paletas (Vitrasa —verde, por defecto—, Azul, Ría, Uva, Atardecer, Chicle,
+  Noche y Alto contraste). Cambian barra, botones, barra de estado y paradas del mapa; los colores de
+  las líneas no. Detalle y contraste en [05-interfaz-y-mapa.md](05-interfaz-y-mapa.md).
+- Estilo del mapa y «Caminar lo mínimo».
+- **Ayuda**: «Ver la bienvenida otra vez» y **«Escríbenos»**, que abre el correo (`mailto:`) a
+  `vigobus.pwa@gmail.com` con el asunto «Vigo Bus: sugerencia o error»; la dirección también se ve escrita
+  (para quien no tenga app de correo). Está en la constante `CONTACT_EMAIL` de `datos.js`.
+
+## Otros
+- **Compartir ruta**: enlace `#/compartida?o=…&d=…&m=…&t=…&k=…` que abre la misma opción.
+- **Accesos directos del icono** (Android/Chrome): Ir a casa (`#/casa`), Cerca, Ruta, Mapa.
+- **Aviso de versión nueva** con botón Recargar.
+- **Panel deslizable**: asa para pantalla completa; Atrás lo reduce.
+- Funciona sin conexión (salvo tiempo real, avisos nuevos y zonas de mapa no vistas).
