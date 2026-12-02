@@ -7,7 +7,7 @@
   encontraba el paquete subido en el mismo trabajo):
   1. **build**: `python3 tools/build_data.py`; si `app/data` cambió → commit del bot y push;
      **marca la versión** (`vigobus-<run_id>-<attempt>`) en `VERSION` de `sw.js` y
-     `APP_VERSION` de `app.js`; sube el paquete. Si faltan festivos en `FESTIVOS`, abre una
+     `APP_VERSION` y `APP_BUILD` (fecha y hora) de `app.js`; sube el paquete. Si faltan festivos en `FESTIVOS`, abre una
      **incidencia** por correo (permiso `issues: write`; ver doc 03; si falla, no impide publicar).
   2. **deploy**: publica; si falla (fallos pasajeros de GitHub: paquete no encontrado, token que
      no llega a tiempo), **reintenta una vez al minuto** (`deploy1` → `deploy2`).
@@ -17,7 +17,9 @@
 - Comprobar: `gh run list -R vigobuspwa/vigo-bus --limit 1` y `gh run watch <id> --exit-status`.
 
 ## Versiones y actualización en el móvil
-- En el repositorio `VERSION`/`APP_VERSION` valen `vigobus-dev`; **no cambiarlos a mano**.
+- En el repositorio `VERSION`/`APP_VERSION` valen `vigobus-dev` y `APP_BUILD` está vacío; **no cambiarlos a mano**.
+  Al publicar, «Marcar versión» pone además en `APP_BUILD` la fecha y hora de Vigo (`TZ=Europe/Madrid`), que
+  se ve en Ajustes → Ayuda («Versión del …»). Para comprobar la de la web: `curl -s …/app.js | grep APP_BUILD`.
 - El service worker nuevo se activa solo; la app compara `APP_VERSION` con la del service worker
   (mensaje `'version'`) y, si difieren, muestra «Hay una versión nueva · Recargar». Se comprueba
   al volver a primer plano y cada 30 min.

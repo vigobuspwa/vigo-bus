@@ -76,9 +76,13 @@ jobs:
           v="vigobus-${{ github.run_id }}-${{ github.run_attempt }}"
           sed -i "s/^const VERSION = '[^']*';/const VERSION = '$v';/" app/sw.js
           sed -i "s/^const APP_VERSION = '[^']*';/const APP_VERSION = '$v';/" app/app.js
+          # Fecha y hora de Vigo de esta publicación (se ve en Ajustes → Ayuda)
+          b="$(TZ=Europe/Madrid date +%Y-%m-%dT%H:%M)"
+          sed -i "s/^const APP_BUILD = '[^']*';/const APP_BUILD = '$b';/" app/app.js
           grep -q "const VERSION = '$v';" app/sw.js
           grep -q "const APP_VERSION = '$v';" app/app.js
-          echo "Versión: $v"
+          grep -q "const APP_BUILD = '$b';" app/app.js
+          echo "Versión: $v ($b)"
 
       - if: steps.data.outputs.publish == 'true'
         uses: actions/configure-pages@v5

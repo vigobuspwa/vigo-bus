@@ -147,6 +147,8 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
 - **Ayuda**: «Ver la bienvenida otra vez» y **«Escríbenos»**, que abre el correo (`mailto:`) a
   `vigobus.pwa@gmail.com` con el asunto «Vigo Bus: sugerencia o error»; la dirección también se ve escrita
   (para quien no tenga app de correo). Está en la constante `CONTACT_EMAIL` de `datos.js`.
+- Al final, la **versión** («Versión del 2 de diciembre de 2026, 23:09»; en local, «Versión de desarrollo»):
+  fecha y hora de Vigo de la publicación (`APP_BUILD`), para saber si se tiene la última.
 
 ## Otros
 - **Compartir ruta**: enlace `#/compartida?o=…&d=…&m=…&t=…&k=…` que abre la misma opción.

@@ -261,7 +261,8 @@ function viewAjustes() {
     <button class="btn-secondary" id="setWelcome">Ver la bienvenida otra vez</button>
     <p class="hint">Vuelve a mostrar la pantalla de bienvenida y los primeros pasos. No se borra nada de lo que tienes guardado.</p>
     <a class="btn-secondary btn-mail" href="mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Vigo Bus: sugerencia o error')}">${icon('mail')} Escríbenos</a>
-    <p class="hint">¿Una idea, un error o algo que no se entiende? Escribe a <b>${CONTACT_EMAIL}</b>.</p>`);
+    <p class="hint">¿Una idea, un error o algo que no se entiende? Escribe a <b>${CONTACT_EMAIL}</b>.</p>
+    <p class="hint app-version">${esc(appVersionText())}</p>`);
   bindHomeSettings(p);
   $('#setWelcome', p).onclick = showWelcome;
   p.querySelectorAll('[data-theme-opt]').forEach((b) => (b.onclick = () => {

@@ -1715,6 +1715,14 @@ async function main() {
    Se busca versión nueva al volver a la app y cada 30 min con la app a la vista. */
 // Versión de esta página. Al publicar, GitHub Actions pone la misma que en sw.js.
 const APP_VERSION = 'vigobus-dev';
+// Fecha y hora (de Vigo) de la publicación, 'AAAA-MM-DDTHH:MM'; la pone GitHub Actions. Se ve en Ajustes → Ayuda.
+const APP_BUILD = '';
+function appVersionText() {
+  const m = APP_BUILD.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+  if (!m) return 'Versión de desarrollo';
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return `Versión del ${d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}, ${m[4]}:${m[5]}`;
+}
 
 /* Pregunta al service worker que controla la página qué versión trae. */
 function swVersion() {
