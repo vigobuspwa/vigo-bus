@@ -94,7 +94,7 @@ Funciones: `clearOverlay()`, `hideAllStops()`/`showAllStops()`, `addDirectionArr
 
 ## Service worker (`sw.js`)
 - `VERSION` = nombre de la caché; GitHub Actions lo sustituye en cada publicación (doc 07).
-- Instala la lista `SHELL` (app, datos, librerías). App y datos: **red primero** (sin caché HTTP)
+- Instala la lista `SHELL` (app, datos —también el callejero, para buscar direcciones sin conexión—, librerías). App y datos: **red primero** (sin caché HTTP)
   y caché si no hay conexión. Teselas (`vigobus-tiles-ofm`, máx. 600, recortada una vez por ráfaga): las de OpenFreeMap con
   versión en la dirección (`/…/20261122_124456_pt/…`), fuentes, sprites y relieve se sirven de la caché
   **sin preguntar a la red** (no cambian; con un mapa nuevo cambia la dirección); el estilo, el índice

@@ -8,7 +8,7 @@ const SHELL = [
   'icons/sc-casa.png', 'icons/sc-cerca.png', 'icons/sc-ruta.png', 'icons/sc-mapa.png',
   'fonts/barlow-400.woff2', 'fonts/barlow-500.woff2', 'fonts/barlow-600.woff2', 'fonts/barlow-700.woff2',
   'fonts/barlow-condensed-600.woff2', 'fonts/barlow-condensed-700.woff2',
-  'data/stops.json', 'data/routes.json', 'data/schedule.json', 'data/planner.json',
+  'data/stops.json', 'data/routes.json', 'data/schedule.json', 'data/planner.json', 'data/addresses.json',
   // Librerías servidas desde el propio repositorio (sin CDN de terceros; ver vendor/README.md).
   'vendor/leaflet-1.9.4/leaflet.css', 'vendor/leaflet-1.9.4/leaflet.js',
   'vendor/maplibre-gl-4.7.1/maplibre-gl.css', 'vendor/maplibre-gl-4.7.1/maplibre-gl.js',

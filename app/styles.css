@@ -293,6 +293,10 @@ body.home #toast { bottom: calc(16px + env(safe-area-inset-bottom)); }
 .plan-form { position: relative; padding: 2px 48px 2px 0; }
 .pf-row { display: flex; align-items: center; gap: 10px; padding: 4px 0 4px 14px; }
 .pf-row + .pf-row { border-top: 1px solid var(--line); }
+/* Foco visible en los campos de texto (quitan el contorno del navegador): para teclado y lectores de pantalla. */
+.pf-row:focus-within { box-shadow: inset 3px 0 0 var(--brand); }
+#searchInput:focus { box-shadow: 0 0 0 3px #ffb020; } /* ámbar: se ve sobre la barra de color y sobre el mapa; por id, para ganar a las sombras del buscador flotante */
+input:focus-visible:not(.search input):not(.pf-row input) { outline: 3px solid color-mix(in srgb, var(--brand) 60%, transparent); outline-offset: 2px; }
 .pf-row input {
   flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: inherit; padding: 7px 0; outline: none; min-height: 44px; box-sizing: border-box;
 }

@@ -18,15 +18,6 @@ Hoja de ruta del proyecto. Mantenerla al día: quitar lo que se termine (queda e
   «TORRECEDEIRA - J. DE LA FUENTE» cuyo número de línea llega como «-» desde la API del Concello. Averiguar
   qué línea es (¿por el destino?) y mostrar su número.
 
-## Revisión del código (2026-12-02)
-Fallos e incoherencias encontrados en una revisión completa. Hecho: líneas sin servicio, fallos de pantalla, aviso de horario estimado, error de Horario, copia del estilo del mapa, consejo del mapa y orden de «Caminar lo mínimo» (CHANGELOG).
-  Inicio) y queda marcado como visto. Mostrarlo la primera vez que se abre el mapa.
-- [ ] Leves: callejero sin conexión si no se usó antes (no está en `SHELL`); campos de texto sin estilo de foco;
-  favoritas de Inicio sin refresco automático; avisos caducados visibles hasta las 01:00-02:00 (fecha en UTC);
-  búsquedas recientes importadas sin validar; «uni» en el nombre de un lugar da icono de estudios; «Bienvenido».
-- [ ] Documentación: doc 08 (filas «Botón Atrás» y «Pantalla de Inicio» desfasadas); infografía «1.157 paradas»
-  (hoy 1.161); comentarios de `app.js` («20 s», «8 accesos») y una línea sin efecto en `liveNoteHtml`.
-
 ## Por estudiar
 - [ ] **Analítica de uso**. Si se plantea Google Tag Manager / Google Analytics 4, tener en cuenta:
   - La app dice que casi nada sale del móvil (Mis datos, doc 06, manual): habría que cambiar esos textos y la

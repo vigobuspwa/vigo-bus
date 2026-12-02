@@ -34,7 +34,7 @@ Archivo `vigobus-copia-AAAA-MM-DD.json`:
 ```json
 { "app": "vigo-bus", "version": 1, "exported": "ISO", "data": { "favs": [], "favNames": {}, "places": [], "recent": [], "lessWalk": false, "mapStyle": "colorido" } }
 ```
-`parseBackup` valida y sanea (paradas existentes, longitudes máximas). Importar: **Combinar**
+`parseBackup` valida y sanea (paradas existentes, estilos de mapa conocidos, búsquedas recientes bien formadas, longitudes máximas). Importar: **Combinar**
 (suma favoritas; lugar con el mismo nombre se sustituye) o **Sustituir todo**. «Borrar todos mis
 datos» quita todas las claves `vigobus.*`.
 

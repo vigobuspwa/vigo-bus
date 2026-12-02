@@ -54,7 +54,16 @@ function parseBackup(text) {
   if (d.favNames && typeof d.favNames === 'object') out.favNames = Object.fromEntries(Object.entries(d.favNames).filter(([, v]) => typeof v === 'string').map(([k, v]) => [k, v.slice(0, 60)]));
   if (Array.isArray(d.places)) out.places = d.places.filter((p) => p && typeof p.name === 'string' && isFinite(p.lat) && isFinite(p.lon))
     .map((p) => ({ name: p.name.slice(0, 40), label: String(p.label || p.name).slice(0, 120), lat: +p.lat, lon: +p.lon, code: p.code ? +p.code : null }));
-  if (Array.isArray(d.recent)) out.recent = d.recent.slice(0, 6);
+  if (Array.isArray(d.recent)) {
+    // Solo búsquedas bien formadas: una entrada rota dejaría Inicio («Última ruta») sin pintar.
+    const okPt = (p) => p && typeof p.label === 'string' && (p.type === 'loc' || (isFinite(p.lat) && isFinite(p.lon)));
+    const pt = (p) => (p.type === 'loc' ? { type: 'loc', label: 'Tu ubicación' }
+      : { type: p.type === 'stop' ? 'stop' : 'point', code: p.code ? +p.code : null, lat: +p.lat, lon: +p.lon, label: p.label.slice(0, 120) });
+    out.recent = d.recent.filter((r) => r && okPt(r.from) && okPt(r.to)).slice(0, 6).map((r) => ({
+      from: pt(r.from), to: pt(r.to), t: +r.t || 0,
+      ...(typeof r.atPlace === 'string' ? { atPlace: r.atPlace.slice(0, 40) } : {}), ...(r.hid ? { hid: 1 } : {}),
+    }));
+  }
   if (typeof d.lessWalk === 'boolean') out.lessWalk = d.lessWalk;
   if (typeof d.mapStyle === 'string' && (d.mapStyle in MAP_STYLES || d.mapStyle === 'basico')) out.mapStyle = d.mapStyle;
   if (typeof d.palette === 'string' && PALETTES.some((p) => p.id === d.palette)) out.palette = d.palette;

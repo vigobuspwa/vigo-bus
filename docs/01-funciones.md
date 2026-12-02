@@ -94,7 +94,7 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
   cada aviso lleva **«Ver el aviso completo en vitrasa.es»** (abre `https://www.vitrasa.es/avisos` fuera de la app).
 
 ## Bienvenida (solo la primera vez)
-- Pantalla a toda la página (`showWelcome`): logo, «Bienvenido a Vigo Bus», tres tarjetas (tiempo real, cómo llegar,
+- Pantalla a toda la página (`showWelcome`): logo, «Te damos la bienvenida a Vigo Bus», tres tarjetas (tiempo real, cómo llegar,
   lo tuyo a mano), nota de privacidad y dos botones igual de grandes: **Empezar** (deja en Inicio la tarjeta
   «Primeros pasos») y **Saltar todo** (sin tarjeta). No sale a quien ya tenía favoritas o lugares.
 - **Primeros pasos** (arriba de Inicio, opcional): Permite tu ubicación (al tocarla, explica para qué sirve y que no se
@@ -123,7 +123,7 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
   Líneas, **Horarios** (abre la pantalla Horarios: tus paradas, las cercanas y las líneas, cada una a su horario
   completo) y Avisos (con el número de no leídos). Mis datos y Ajustes, en el menú del saludo.
 - Qué bloques salen, en qué orden y qué accesos: en Ajustes → Pantalla de Inicio.
-- **Tus paradas**: favoritas con llegadas en tiempo real como **piezas línea + minutos** («C1 | 3 min»);
+- **Tus paradas**: favoritas con llegadas en tiempo real (cada 30 s, como Cerca) como **piezas línea + minutos** («C1 | 3 min»);
   **Editar**: nombre propio, ▲▼ ordenar, ✕ quitar; **Hecho** guarda y **Atrás deshace los cambios** («Cambios
   descartados») y vuelve a Inicio (antes Atrás cerraba la app).
 - Los lugares se **ordenan (▲▼), renombran (✏️, el icono sigue al nombre) y borran (✕) en Mis datos** (`#/datos`),
@@ -153,4 +153,5 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
 - **Accesos directos del icono** (Android/Chrome): Ir a casa (`#/casa`), Cerca, Ruta, Mapa.
 - **Aviso de versión nueva** con botón Recargar.
 - **Panel deslizable**: asa para pantalla completa; Atrás lo reduce.
-- Funciona sin conexión (salvo tiempo real, avisos nuevos y zonas de mapa no vistas).
+- Funciona sin conexión (salvo tiempo real, avisos nuevos, camino a pie y zonas de mapa no vistas); el callejero
+  se guarda al instalar, así que las direcciones también se buscan sin conexión.

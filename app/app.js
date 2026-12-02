@@ -190,7 +190,8 @@ function htmlToText(html) {
 const splitList = (s) => (s ? String(s).split(/[,;]/).map((x) => x.trim().toUpperCase()).filter(Boolean) : []);
 
 function parseAvisos(raw) {
-  const today = new Date().toISOString().slice(0, 10);
+  const n = new Date(); // fecha local (con toISOString sería la de UTC: de 00:00 a 01:00/02:00, el día anterior)
+  const today = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
   return (Array.isArray(raw) ? raw : [])
     .map((a) => ({
       id: a.id,
@@ -882,7 +883,7 @@ async function viewParada(code) {
     const btn = $('#refreshBtn');
     if (!btn || btn.classList.contains('busy')) return;
     btn.classList.add('busy');
-    startTimer(); // los 20 s vuelven a contar desde ahora
+    startTimer(); // los 10 s vuelven a contar desde ahora
     // Mínimo medio segundo de giro, para que se note que ha actualizado.
     await Promise.allSettled([refreshLive(), renderSched(), renderAlerts(true), new Promise((r) => setTimeout(r, 600))]);
     if ($('#refreshBtn')) btn.classList.remove('busy');
@@ -985,12 +986,12 @@ function viewHorarios() {
 
 /* ---------- Inicio ----------
    Pantalla principal (sin barra inferior): saludo, última ruta (12 h), «Ir a…» con los lugares,
-   8 accesos con icono y las paradas favoritas con sus llegadas. */
+   los accesos con icono y las paradas favoritas con sus llegadas (se actualizan cada 30 s). */
 const LAST_ROUTE_MS = 12 * 3600e3;
 function lastRoute() {
   const r = lsGet(RECENT_KEY, [])[0];
   // r.hid: el usuario quitó la última de Inicio; la siguiente no «asciende» hasta una búsqueda nueva.
-  return r && r.t && !r.hid && Date.now() - r.t < LAST_ROUTE_MS ? r : null;
+  return r && r.t && !r.hid && validRecent(r) && r.to.label && Date.now() - r.t < LAST_ROUTE_MS ? r : null;
 }
 // Origen de una ruta reciente para la vuelta. «Tu ubicación» no se guarda: solo el lugar guardado
 // junto al que estabas (r.atPlace); si no lo hay, la vuelta deja el destino por elegir.
@@ -1090,7 +1091,7 @@ function showWelcome() {
   el.setAttribute('aria-labelledby', 'wlTitle');
   el.innerHTML = `<div class="wl-in">
     <img class="wl-logo" src="icons/icon-any-192.png" alt="">
-    <h1 id="wlTitle" tabindex="-1">Bienvenido a Vigo Bus</h1>
+    <h1 id="wlTitle" tabindex="-1">Te damos la bienvenida a Vigo Bus</h1>
     <p class="wl-lead">Los autobuses urbanos de Vigo, en tu móvil</p>
     <ul class="wl-list">
       <li><span class="pic" style="--c:#2f9e44">${icon('clock')}</span><div><b>Llegadas en tiempo real</b><span>Cuánto falta para tu bus en cada parada</span></div></li>
@@ -1266,6 +1267,8 @@ async function viewInicio() {
     if ($('#refreshBtn')) btn.classList.remove('busy');
   };
   $('#refreshBtn').onclick = () => state.refreshView();
+  clearInterval(state.liveTimer); // route() lo para al cambiar de pantalla
+  state.liveTimer = setInterval(() => { if (!document.hidden && state.view === view) loadAll(); }, 30000);
   await loadAll();
 }
 

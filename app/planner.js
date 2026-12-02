@@ -851,7 +851,7 @@ function placeKind(name) {
   const n = norm(name);
   if (/^(casa|home|mi casa)/.test(n)) return 'home';
   if (/trabajo|oficina|traballo|curro/.test(n)) return 'work';
-  if (/(cole|colegio|instituto|uni|facultad|escola)/.test(n)) return 'study';
+  if (/\b(cole|colegio|instituto|uni|universidad|facultad|escola|escuela)\b/.test(n)) return 'study'; // palabras enteras: «Comunidad» no
   if (/(gimnasio|gym)/.test(n)) return 'gym';
   return 'star';
 }
@@ -1060,8 +1060,7 @@ function liveNoteHtml(j) {
   const line = state.routes[j.legs[0].route].s;
   const parts = [];
   if (L.missStop) parts.push(`<div class="live-note tight">${icon('alert')} Muy justo: el ${esc(line)} pasa a las ${fmtTime(L.busAt)} y hasta la parada hay ${j.accessWalk} min andando</div>`);
-  if (L.missStop) { /* ya avisado */ }
-  else if (L.delay > 1) parts.push(`<div class="live-note warn"><span class="live-dot"></span>${esc(line)} con ${L.delay} min de retraso · llegada ~${fmtTime(L.arrive)}</div>`);
+  if (L.missStop) { /* ya avisado arriba */ } else if (L.delay > 1) parts.push(`<div class="live-note warn"><span class="live-dot"></span>${esc(line)} con ${L.delay} min de retraso · llegada ~${fmtTime(L.arrive)}</div>`);
   else if (L.delay < -1) parts.push(`<div class="live-note warn"><span class="live-dot"></span>${esc(line)} ${-L.delay} min adelantado: pasa a las ${fmtTime(L.busAt)}</div>`);
   else parts.push(`<div class="live-note ok"><span class="live-dot"></span>${esc(line)} a su hora</div>`);
   if (L.risk && !L.missStop) parts.push(`<div class="live-note bad">${icon('alert')} Con el retraso puedes perder el transbordo</div>`);
