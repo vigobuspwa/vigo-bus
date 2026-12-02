@@ -535,7 +535,7 @@ async function runPlan() {
     if (query.mode === 'now') applyLiveToResults(res).then((changed) => { if (changed && state.view === view && P.result === res) renderResults(res); });
   } catch (e) {
     console.error(e);
-    box.innerHTML = `<div class="card"><div class="empty">No se pudieron calcular las rutas.</div></div>`;
+    box.innerHTML = `<div class="card"><div class="empty">No se pudieron calcular las rutas${navigator.onLine ? '' : ' (sin conexión: la primera vez hace falta descargar el horario)'}.</div></div>`;
   }
 }
 
@@ -575,6 +575,7 @@ function renderResults(res) {
   }
   if (res.walkDist < PLAN.ALREADY_THERE_M) { box.innerHTML = html; return; }
   html += `<h3>${esc(head)}${esc(dayNote)}</h3>`;
+  html += estimateNote(q.time, ' Las horas de las rutas son aproximadas.');
   if (q.lessWalk) html += `<p class="hint">${icon('wheel')} Caminar lo mínimo: paradas a menos de ${PLAN.LESS_WALK_ACCESS_M} m y transbordos sin apenas andar; ordenadas por minutos a pie.</p>`;
   if (res.journeys.length) {
     html += `<div class="card list">${res.journeys.map((j, i) => {

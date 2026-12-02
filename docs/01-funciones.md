@@ -30,7 +30,7 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
 - Avisos que la afectan en un **desplegable** discreto («5 avisos de servicio · Ver cuáles»), cerrado al
   entrar; al abrirlo, todos los títulos (cada uno lleva a Avisos) y «Ver los avisos completos». También en la línea.
 - **Llegadas en tiempo real** (cada 10 s y botón Actualizar), horario
-  programado de las próximas 2 h. En el mapa, el **bus más próximo de cada línea** (posición aproximada).
+  programado de las próximas 2 h (con el aviso «ℹ️ Horario estimado» si Vitrasa no ha publicado el de hoy). En el mapa, el **bus más próximo de cada línea** (posición aproximada).
 - Cada llegada: número de línea grande, destino, «a 830 m · pasa a las 16:32» y los minutos («3 min») a la
   derecha. En ≤ 3 min, en el color de tiempo real con un punto que late; a 0 min, **«Llegando»**.
 
@@ -42,7 +42,8 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
   de sentido** (sustituyen la pantalla: Atrás no pasa por el otro sentido).
 - Si el día no está en la semana que publica Vitrasa: aviso **«ℹ️ Horario estimado»** (se usa el horario
   habitual de ese día de la semana, o el de domingo si es festivo; si es hoy, invita a mirar el tiempo real).
-  `scheduleNote()` en `horario.js`, estilo `.sched-note`.
+  `estimateNote()` en `app.js` (lo usan `scheduleNote()` del horario, la parada y las rutas), estilo `.sched-note`.
+- Si el horario no se puede cargar (primera vez sin conexión), mensaje de error con **Reintentar**.
 
 ## Horarios (`#/horarios`, desde Inicio)
 - Pantalla de atajos al horario completo sin escribir: **Tus paradas** (favoritas), **Cerca de ti** (las 3
@@ -72,6 +73,7 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
 - **🦽 Caminar lo mínimo** (se recuerda).
 - Resultados: **Ir andando** siempre arriba (pulsable → `#/ruta/a-pie`, camino real por calles);
   opciones en autobús con y sin transbordos, etiqueta «🐢 Más lento que ir andando» si procede,
+  aviso «ℹ️ Horario estimado» si el día no está publicado,
   y en «Salir ahora» estado en **tiempo real** del primer bus (a su hora / retraso / adelantado /
   transbordo en riesgo / «Muy justo»). Detalle en `#/ruta/N` con mapa, pasos, **Compartir** y
   **los autobuses que vienen a tu parada** (el tuyo, destacado).

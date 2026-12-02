@@ -289,6 +289,21 @@ function serviceDay(d) {
   return (si) => (svcs[si][0] & bit) !== 0;
 }
 
+/* Si Vitrasa no ha publicado el horario de ese día, de qué días es el que se usa ('' si está publicado):
+   «de los lunes», «de los domingos, por ser festivo»… */
+const WEEKDAYS_PL = ['domingos', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados'];
+function estimatedFrom(d) {
+  if (!state.schedule || scheduleCovers(d)) return '';
+  return (state.schedule.meta.holidays || []).includes(ymd(d)) ? 'de los domingos, por ser festivo' : `de los ${WEEKDAYS_PL[d.getDay()]}`;
+}
+/* Aviso «Horario estimado» (parada, horario completo y rutas). where: qué se está mirando. */
+function estimateNote(d, where = '') {
+  const which = estimatedFrom(d);
+  if (!which) return '';
+  const future = ymd(d) > state.schedule.meta.last_date;
+  return `<p class="sched-note" role="note"><b>ℹ️ Horario estimado</b>${future ? `Vitrasa aún no ha publicado el horario de ${ymd(d) === ymd(new Date()) ? 'hoy' : 'este día'}. ` : ''}Se muestra el habitual ${which}; puede haber cambios.${where}</p>`;
+}
+
 /* Horario programado: próximas salidas en la parada. */
 function nextScheduled(code, windowMin = 120, max = 24) {
   const sch = state.schedule;
@@ -802,8 +817,9 @@ async function viewParada(code) {
     <div class="card list" id="live">${skel(3)}</div>
     <p class="hint" id="liveInfo"></p>
     <h3>Horario programado (próximas 2 h)</h3>
+    <div id="schedNote"></div>
     <div class="card" id="sched">${skel(2)}</div>
-    <p class="hint">Horario teórico según el GTFS publicado. Los festivos se tratan como domingo.</p>`);
+    <p class="hint" id="schedHint"></p>`);
   $('#favBtn', p).onclick = (e) => {
     const on = toggleFav(code);
     e.currentTarget.classList.toggle('on', on);
@@ -836,6 +852,9 @@ async function viewParada(code) {
       await loadSchedule();
       if (state.view !== `parada/${code}`) return;
       const next = nextScheduled(code); // calculado con la hora de ahora
+      const est = estimateNote(new Date(), ' Fíjate en las llegadas en tiempo real.');
+      $('#schedNote').innerHTML = est;
+      $('#schedHint').textContent = est ? '' : 'Horario publicado por Vitrasa. Los festivos van con el horario de domingo.';
       $('#sched').innerHTML = next.length
         ? `<div class="sched">${next.map((n) => `<div title="${esc(n.headsign)}">${chip(n.route, false, false)}${fmtTime(n.min)}</div>`).join('')}</div>`
         : `<div class="empty">Sin salidas programadas en las próximas 2 horas.</div>`;

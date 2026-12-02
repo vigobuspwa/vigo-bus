@@ -34,12 +34,7 @@ function dayKind(d) {
 /* Aviso si el día elegido no está en la semana que publica Vitrasa: entonces se usa el
    horario habitual de ese día de la semana (o el de domingo si es festivo). */
 function scheduleNote(d) {
-  if (scheduleCovers(d)) return '';
-  const holiday = (state.schedule.meta.holidays || []).includes(ymd(d));
-  const which = holiday ? 'de los domingos, por ser festivo'
-    : `de los ${['domingos', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados'][d.getDay()]}`;
-  const future = ymd(d) > state.schedule.meta.last_date;
-  return `<p class="sched-note" role="note"><b>ℹ️ Horario estimado</b>${future ? 'Vitrasa aún no ha publicado el horario de este día. ' : ''}Se muestra el horario habitual ${which}; puede haber cambios.${ymd(d) === ymd(new Date()) ? ' Consulta también el tiempo real en la parada.' : ''}</p>`;
+  return estimateNote(d, ymd(d) === ymd(new Date()) ? ' Consulta también el tiempo real en la parada.' : '');
 }
 
 /* Salidas con la hora completa, agrupadas por franjas del día. Hoy se empieza por la
@@ -74,8 +69,17 @@ async function viewHorario(kind, a, b) {
   clearOverlay();
   if (!horarioState.date) horarioState.date = new Date();
   const p = setPanel(SKEL_CARD(6));
-  await loadSchedule();
   const view = state.view;
+  try {
+    await loadSchedule();
+  } catch {
+    // Primera vez sin conexión (el horario aún no está guardado en el móvil) o fallo de la red.
+    if (state.view !== view) return;
+    setPanel(`<h2>Horario</h2><div class="card"><div class="empty">No se pudo cargar el horario${navigator.onLine ? '' : ' (sin conexión)'}.<br>Se guarda en el móvil la primera vez que se descarga.<br><br><button class="btn-secondary" id="hRetry">Reintentar</button></div></div>`);
+    $('#hRetry').onclick = () => route();
+    return;
+  }
+  if (state.view !== view) return;
   let title, sub, code, filter, linesHere = [];
   if (kind === 'parada') {
     const s = state.stopByCode.get(+a);

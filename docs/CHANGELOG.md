@@ -4,6 +4,7 @@ Formato: fecha · qué cambia (y por qué si no es obvio). **Añadir una entrada
 Lo más reciente, arriba.
 
 ## 2026-12-02
+- **Horario estimado, a la vista**: la parada decía «Horario teórico según el GTFS publicado» aunque Vitrasa no hubiera publicado el horario de hoy (ahora cubre del 20 al 26 de noviembre). La parada y las rutas muestran ahora el aviso «ℹ️ Horario estimado», como el horario completo. Si el horario no se puede cargar (primera vez sin conexión), Horario muestra un error con «Reintentar» en vez de quedarse cargando. Manual actualizado.
 - **Líneas sin servicio**: el GTFS trae 15 líneas sin ningún viaje (LZD. PSA, TUR, MARISQUIÑO, variantes como «4A.» o «5B.» y una segunda «N1»). Salían en Líneas, Horarios y el buscador, y al tocarlas la app fallaba. Ahora no se muestran (quedan 44) y un enlace a una de ellas avisa y lleva a Líneas; la N1 apunta a la que tiene servicio. Además, si una pantalla falla, la app avisa y vuelve a Inicio, sin interrumpir el arranque (antes un enlace roto impedía la bienvenida, los avisos y el funcionamiento sin conexión). Manual e infografía: 44 líneas.
 - **Documentación del proyecto en tono neutro**: `docs/` describe solo el proyecto (hoja de ruta en doc 09, razones de diseño en doc 08). El historial del repositorio se reúne en un único commit inicial.
 - **Contacto**: botón «Escríbenos» en Ajustes → Ayuda, que abre el correo a `vigobus.pwa@gmail.com` con el asunto puesto (punto 3 de la auditoría). Correo propio del proyecto, no personal; sin enlace a GitHub. Manual actualizado (Dudas).

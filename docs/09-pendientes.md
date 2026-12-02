@@ -19,10 +19,7 @@ Hoja de ruta del proyecto. Mantenerla al día: quitar lo que se termine (queda e
   qué línea es (¿por el destino?) y mostrar su número.
 
 ## Revisión del código (2026-12-02)
-Fallos e incoherencias encontrados en una revisión completa. Hecho: líneas sin servicio y fallos de pantalla (CHANGELOG).
-- [ ] **Horario estimado en la parada**: el GTFS cubre del 20 al 26 de noviembre; la parada dice «Horario teórico
-  según el GTFS publicado» aunque sea estimado. Avisar como en el horario completo.
-- [ ] **Horario sin datos**: si `schedule.json` no se puede cargar (primera vez sin conexión), Horario no muestra error.
+Fallos e incoherencias encontrados en una revisión completa. Hecho: líneas sin servicio, fallos de pantalla, aviso de horario estimado y error de Horario (CHANGELOG).
 - [ ] **Copia de seguridad**: `vigobus.mapStyle3` se guarda como texto plano y `lsGet` no lo lee, así que no entra en
   la copia (doc 06 dice que sí).
 - [ ] **Consejo «mantén pulsado el mapa»**: sale a los 4 s de arrancar aunque no se vea el mapa (bajo la bienvenida o en
