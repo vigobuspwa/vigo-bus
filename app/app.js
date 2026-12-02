@@ -109,9 +109,20 @@ function dirAtStop(ri, code) {
   return best;
 }
 function chipByName(name) {
-  const ri = state.routes.findIndex((r) => r.s === name);
+  const ri = lineByName(name);
   if (ri >= 0) return chip(ri, false, false);
   return `<span class="chip">${esc(name)}</span>`;
+}
+
+/* Líneas con servicio: el GTFS trae algunas sin ningún viaje (especiales, de temporada o variantes antiguas).
+   No se muestran en las listas ni en el buscador; si vuelven a tener viajes, aparecen solas. */
+const hasService = (r) => r.d.length > 0;
+const activeLines = () => state.routes.map((r, i) => ({ r, i })).filter(({ r }) => hasService(r))
+  .sort((a, b) => a.r.s.localeCompare(b.r.s, 'es', { numeric: true }));
+// Índice de una línea por su número; si hay dos con el mismo (pasa con la N1), la que tiene servicio.
+function lineByName(name) {
+  const ri = state.routes.findIndex((r) => r.s === name && hasService(r));
+  return ri >= 0 ? ri : state.routes.findIndex((r) => r.s === name);
 }
 
 function distM(a, b) {
@@ -707,16 +718,18 @@ async function viewCerca(relocate = false) {
 
 function viewLineas() {
   setLayout('panel');
-  const sorted = state.routes.map((r, i) => ({ r, i })).sort((a, b) => a.r.s.localeCompare(b.r.s, 'es', { numeric: true }));
-  setPanel(`<h2>Líneas</h2><div class="card list">${sorted
+  setPanel(`<h2>Líneas</h2><div class="card list">${activeLines()
     .map(({ r, i }) => `<a class="row" href="#/linea/${i}">${chip(i, true, false)}<div class="grow"><div class="title" style="white-space:normal">${esc(r.l)}</div></div></a>`)
     .join('')}</div>`);
 }
 
 function viewLinea(ri, dirIdx = 0) {
   const r = state.routes[ri];
-  if (!r) return go('#/lineas', { replace: true });
-  dirIdx = Math.min(dirIdx, r.d.length - 1);
+  if (!r || !hasService(r)) {
+    if (r) toast(`La línea ${r.s} no tiene servicio esta semana`);
+    return go('#/lineas', { replace: true });
+  }
+  dirIdx = Math.max(0, Math.min(dirIdx, r.d.length - 1));
   setLayout('split');
   const d = r.d[dirIdx];
   clearOverlay();
@@ -931,7 +944,7 @@ function viewHorarios() {
   setLayout('panel');
   const row = (s, sub) => `<a class="row" href="#/horario/parada/${s.code}"><span class="pic" style="--c:#7048e8">${icon('clock')}</span><div class="grow"><div class="title">${esc(favName(s.code) || s.name)}</div><div class="sub">${sub}</div></div><span class="chev" aria-hidden="true">›</span></a>`;
   const favs = getFavs().map((c) => state.stopByCode.get(c)).filter(Boolean);
-  const lines = state.routes.map((r, i) => ({ r, i })).sort((a, b) => a.r.s.localeCompare(b.r.s, 'es', { numeric: true }));
+  const lines = activeLines();
   const p = setPanel(`<h2>Horarios</h2><p class="hint">Elige una parada o una línea para ver a qué hora pasa, o búscala arriba.</p>
     ${favs.length ? `<h3>Tus paradas</h3><div class="card list">${favs.map((s) => row(s, `Nº ${s.code}`)).join('')}</div>` : ''}
     <div id="hNear"></div>
@@ -1303,7 +1316,7 @@ function runSearch(q) {
   if (!q) { box.hidden = true; return; }
   const mode = state.searchMode;
   const nq = norm(q);
-  const routes = state.routes.map((r, i) => ({ r, i }))
+  const routes = activeLines()
     .filter(({ r }) => norm(r.s) === nq || norm(r.s).startsWith(nq) || norm(r.l).includes(nq))
     .slice(0, 8);
   const isNum = /^\d+$/.test(q);
@@ -1485,8 +1498,25 @@ function initNav() {
   navSave();
 }
 
-/* ---------- Router ---------- */
+/* ---------- Router ----------
+   Si una pantalla falla (dato inesperado, error de programación), se avisa y se vuelve a Inicio, en vez
+   de dejar la pantalla a medias; al arrancar, así tampoco se interrumpe el resto (bienvenida, sin conexión…). */
 function route() {
+  let view = null;
+  const fail = (e) => {
+    console.error(e);
+    if (view !== null && state.view !== view) return; // ya se ha ido a otra pantalla: no molestar
+    toast('No se pudo abrir esta pantalla');
+    if (hashName(location.hash) !== 'inicio') go(HOME, { replace: true });
+    else setPanel('<div class="card"><div class="empty">No se pudo mostrar Inicio. Prueba a recargar la app.</div></div>');
+  };
+  try {
+    const res = routeView();
+    view = state.view;
+    if (res && typeof res.catch === 'function') res.catch(fail);
+  } catch (e) { fail(e); }
+}
+function routeView() {
   nav.routed = location.hash;
   clearInterval(state.liveTimer);
   state.refreshView = null;

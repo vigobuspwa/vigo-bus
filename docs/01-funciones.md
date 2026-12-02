@@ -13,7 +13,7 @@ app directamente en una pantalla (acceso directo, enlace compartido), Atrás lle
 La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañas inferiores: **Inicio · Mapa · Ruta · Cerca · Líneas · Avisos**.
 
 ## Mapa (`#/mapa`)
-- Todas las paradas (~1160) como círculos azules; las **favoritas** como ★ dorada y los
+- Todas las paradas (~1160) como círculos del color de la paleta (verde por defecto); las **favoritas** como ★ dorada y los
   **lugares guardados** como chincheta con su icono y su color (casa, trabajo, estudios, gimnasio, otros).
 - Botón de capas: estilo del mapa (Claro, Colorido —por defecto—, Brillante, Oscuro, Básico).
 - Botón de ubicación.
@@ -52,7 +52,11 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
 - Atrás vuelve a Inicio.
 
 ## Líneas (`#/lineas`, `#/linea/IDX[/SENTIDO]`)
-- Lista de 59 líneas. En una línea: **sus autobuses en el mapa** (posición aproximada, cada 10 s, con movimiento suave), recorrido con **flechas de sentido**, solo sus paradas,
+- Lista de las **líneas con servicio** (`activeLines()`; hoy 44). El GTFS trae además líneas sin ningún viaje
+  (especiales, de temporada o variantes antiguas como «4A.» o una segunda «N1»): no salen en Líneas, Horarios ni el
+  buscador; un enlace a una de ellas avisa («La línea … no tiene servicio esta semana») y lleva a Líneas. Si vuelven
+  a tener viajes, aparecen solas. Con dos líneas del mismo número, `lineByName()` elige la que tiene servicio.
+- En una línea: **sus autobuses en el mapa** (posición aproximada, cada 10 s, con movimiento suave), recorrido con **flechas de sentido**, solo sus paradas,
   selector de sentido/variante, avisos y enlace al horario.
 - **Desde una parada**, cada línea se abre en el sentido que pasa por ella (si pasa en los dos, el que tiene
   más recorrido por delante: no el sentido en el que es la última parada). `dirAtStop()` en app.js.

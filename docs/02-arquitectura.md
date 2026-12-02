@@ -38,6 +38,9 @@ La primera vez (`welcomeFirstRun()`), `main()` muestra la bienvenida en vez de p
 pantalla Horarios, `'place'` desde «Añadir» de Inicio; `endSearchMode()` lo devuelve al de la pantalla), `mapSeen` (el mapa se centra en ti la primera vez).
 
 ## Router (hash)
+**Errores**: `route()` llama a la vista dentro de `routeView()` y recoge sus fallos (también los de las vistas
+asíncronas): si la pantalla sigue a la vista, aviso «No se pudo abrir esta pantalla» y vuelta a Inicio. Así un
+fallo en una pantalla no deja la app a medias ni, al arrancar, interrumpe el resto de `main()`.
 **Navegación (botón Atrás como en una app)**: no se asigna `location.hash`; todo cambio de pantalla pasa
 por `go(hash, {replace, sibling})` (los enlaces `<a href="#/…">` se interceptan en `initNav`). El
 historial es la pila de la app: cada entrada lleva `{i}` y `nav.stack[i] = {h, s}` (`s`: `true` = paso del panel
