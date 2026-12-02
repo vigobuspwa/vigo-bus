@@ -24,6 +24,11 @@
   (mensaje `'version'`) y, si difieren, muestra «Hay una versión nueva · Recargar». Se comprueba
   al volver a primer plano y cada 30 min.
 
+**Comprobar una actualización en el móvil**: la versión instalada se ve al final de Ajustes. El aviso «Hay una
+versión nueva · Recargar» solo sale si la app estaba **abierta o en segundo plano** al publicar; si se abre después,
+ya carga la versión nueva (red primero) y no hace falta avisar. Prueba: dejar la app en segundo plano, publicar,
+esperar a que la ejecución termine y volver a la app (comprueba al volver a primer plano y cada 30 min).
+
 ## Probar en local
 ```bash
 python3 -m http.server 8765 --bind 127.0.0.1 --directory app
