@@ -17,6 +17,12 @@
   identifican por ese número.
 - La API de tiempo real responde en **ISO-8859-1**: se decodifica con `TextDecoder('iso-8859-1')`
   (`fetchLive` en app.js). Devuelve `{estimaciones:[{linea, ruta, minutos, metros}]}`. CORS abierto.
+- **Línea «-»** en el tiempo real: buses sin número de línea, que no están en el GTFS (servicios especiales,
+  refuerzos o idas y vueltas a cocheras; Vitrasa no lo documenta). Visto en la parada 14264 hacia
+  «TORRECEDEIRA - J. DE LA FUENTE» («J. de la Fuente» = rúa de Jenaro de la Fuente). Ningún viaje del GTFS tiene ese
+  destino; en ese orden (Torrecedeira → Urzáiz–Príncipe → Jenaro de la Fuente) pasan la A, la 15C, la 9B y la N4.
+  El 2026-12-03 a las 9:15 no aparecía en ninguna de las 1.161 paradas. El campo `ruta` a veces trae el nombre de
+  una parada en vez del destino de la línea (p. ej. 5A «Rúa da Travesía de Vigo, 220»).
 - **Calendario del GTFS**: Vitrasa publica solo **una semana** de `calendar_dates`. La app usa las
   fechas exactas si el día está dentro de esa semana; si no, el mismo día de la semana; los
   **festivos** (fuera de esa semana) usan el horario de **domingo** (`serviceDay` en app.js). La

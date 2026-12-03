@@ -14,9 +14,10 @@ Hoja de ruta del proyecto. Mantenerla al día: quitar lo que se termine (queda e
   de noviembre falta, GitHub Actions abre una incidencia.
 - [ ] **Vigilar el horario de Vitrasa (GTFS)**: el 2026-12-01 seguía con la semana del 20 al 26 de noviembre
   (modificado el 19-11). Cuando haya historial, decidir si abrir una incidencia cuando pase X días sin cambiar.
-- [ ] **Línea «-»** en el tiempo real: en la parada 14264 (Urzáiz – Príncipe) aparece un bus hacia
-  «TORRECEDEIRA - J. DE LA FUENTE» cuyo número de línea llega como «-» desde la API del Concello. Averiguar
-  qué línea es (¿por el destino?) y mostrar su número.
+- [ ] **Línea «-»: averiguar qué servicio es.** La app ya lo muestra como «-» y «Fuera del horario publicado»
+  (lo investigado, en doc 03). Para saber más: dejar un equipo consultando cada minuto, durante un día o más, la
+  parada 14264 y alguna de Torrecedeira, y guardar cuándo aparece, con qué destino y por qué paradas pasa.
+  También se puede preguntar al portal de datos abiertos del Concello.
 
 ## Por estudiar
 - [ ] **Analítica de uso**. Si se plantea Google Tag Manager / Google Analytics 4, tener en cuenta:

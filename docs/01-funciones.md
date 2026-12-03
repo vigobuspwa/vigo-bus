@@ -33,6 +33,9 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
   programado de las próximas 2 h (con el aviso «ℹ️ Horario estimado» si Vitrasa no ha publicado el de hoy). En el mapa, el **bus más próximo de cada línea** (posición aproximada).
 - Cada llegada: número de línea grande, destino, «a 830 m · pasa a las 16:32» y los minutos («3 min») a la
   derecha. En ≤ 3 min, en el color de tiempo real con un punto que late; a 0 min, **«Llegando»**.
+- Buses **fuera del horario publicado** (línea que no está en el GTFS; la API manda «-» en los que no llevan
+  número): pastilla gris con el número tal cual («-», leído «Sin número de línea») y «Fuera del horario publicado ·»
+  delante de la distancia. No se dibujan en el mapa (no hay recorrido que seguir).
 
 ## Horario completo (`#/horario/parada/CÓDIGO`, `#/horario/linea/LÍNEA/SENTIDO`)
 - Selector de día (‹ › calendario, Hoy); indica tipo de día (festivo = horario de domingo).

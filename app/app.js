@@ -108,10 +108,16 @@ function dirAtStop(ri, code) {
   });
   return best;
 }
+/* Línea del tiempo real que no está en el horario publicado. La API manda «-» (o nada) en buses sin número:
+   servicios especiales, refuerzos o buses que van o vuelven de cocheras. Se muestra «-» tal cual. */
+const offSchedule = (name) => lineByName(String(name ?? '').trim()) < 0;
 function chipByName(name) {
-  const ri = lineByName(name);
+  const n = String(name ?? '').trim() || '-';
+  const ri = lineByName(n);
   if (ri >= 0) return chip(ri, false, false);
-  return `<span class="chip">${esc(name)}</span>`;
+  return n === '-'
+    ? `<span class="chip" title="Sin número de línea" aria-label="Sin número de línea">-</span>`
+    : `<span class="chip">${esc(n)}</span>`;
 }
 
 /* Líneas con servicio: el GTFS trae algunas sin ningún viaje (especiales, de temporada o variantes antiguas).
@@ -844,7 +850,7 @@ async function viewParada(code) {
         ? est.map((e) => {
             const at = fmtTime(new Date().getHours() * 60 + new Date().getMinutes() + e.minutos);
             const cls = e.minutos <= 0 ? 'now' : e.minutos <= 3 ? 'soon' : '';
-            return `<div class="row live-row">${chipByName(e.linea)}<div class="grow"><div class="title">${esc(e.ruta)}</div><div class="sub">${e.metros ? `a ${fmtDist(e.metros)} · ` : ''}pasa a las ${at}</div></div>
+            return `<div class="row live-row">${chipByName(e.linea)}<div class="grow"><div class="title">${esc(e.ruta)}</div><div class="sub">${offSchedule(e.linea) ? 'Fuera del horario publicado · ' : ''}${e.metros ? `a ${fmtDist(e.metros)} · ` : ''}pasa a las ${at}</div></div>
             <div class="eta ${cls}">${cls ? '<span class="wave"></span>' : ''}<span class="min">${e.minutos <= 0 ? 'Llegando' : e.minutos + ' min'}</span></div></div>`;
           }).join('')
         : `<div class="empty">No hay autobuses previstos en este momento.</div>`;

@@ -3,6 +3,9 @@
 Formato: fecha · qué cambia (y por qué si no es obvio). **Añadir una entrada por cada cambio publicado.**
 Lo más reciente, arriba.
 
+## 2026-12-03
+- **Línea «-» en el tiempo real**: la API del Concello manda «-» como número de línea en algunos buses que no están en el horario publicado (visto en Urzáiz–Príncipe hacia «TORRECEDEIRA - J. DE LA FUENTE»). Se sigue mostrando «-», ahora con «Sin número de línea» para lectores de pantalla, y la fila dice «Fuera del horario publicado». Lo mismo con cualquier línea que no esté en el GTFS; una línea vacía se muestra como «-». Investigación en doc 03; averiguar qué servicio es queda pendiente (doc 09). Manual: nueva duda frecuente.
+
 ## 2026-12-02
 - Doc 07: cómo comprobar en el móvil una actualización y el aviso de versión nueva.
 - **Versión visible**: al final de Ajustes → Ayuda, «Versión del 2 de diciembre de 2026, 23:09» (fecha y hora de Vigo de la publicación, que pone GitHub Actions en `APP_BUILD`). Sirve para saber si se tiene la última y para indicarla al escribir por un fallo. Manual (Dudas) actualizado.
