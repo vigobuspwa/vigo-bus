@@ -255,6 +255,7 @@ function startRouteBuses(j) {
     const t = new Date(), mins = t.getHours() * 60 + t.getMinutes();
     const boarding = mins >= leg.dep - 2; // ya es la hora de subir: interesa el bus que acaba de pasar
     const obs = [];
+    let early = false; // el tiempo real lo sitúa antes del principio de este viaje: está acabando el anterior
     await Promise.all([...before, ...(boarding ? after : [])].map(async (i) => {
       try {
         const est = await fetchLive(codes[i]);
@@ -262,6 +263,7 @@ function startRouteBuses(j) {
           if (!sameLine(e.linea, r.s) || e.metros == null) continue;
           const pos = along[i] - e.metros;
           if (pos >= 0 && pos <= (boarding ? alightAlong : boardAlong)) obs.push({ pos, min: e.minutos, metros: e.metros });
+          else if (pos < 0) early = true;
         }
       } catch { /* sin datos */ }
     }));
@@ -284,6 +286,7 @@ function startRouteBuses(j) {
       document.querySelectorAll('#liveHead .live-note.muted').forEach((n) => n.remove());
     } else if (note) note.innerHTML = mine
       ? `${icon('bus')} Tu ${esc(r.s)} (destacado) está a unos ${Math.max(0, Math.round((boardAlong - mine.pos) / 10) * 10)} m de la parada · posición aproximada<button class="link-btn" data-showbus>${icon('pin')} Ver en el mapa</button>`
+      : early ? `${icon('bus')} Tu ${esc(r.s)} está acabando su recorrido anterior; aparecerá en el mapa cuando empiece el tuyo.`
       : '';
   });
 }

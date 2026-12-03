@@ -77,6 +77,10 @@ final y el principio son contiguos.
   la nota sin datos de `#liveHead`). Necesario cuando el bus **empieza su recorrido en tu parada**: el tiempo real no
   lo da en esa parada ni antes de salir (medido con la 28 en Urzáiz–Príncipe el 2026-12-03: salió 3 min tarde y
   apareció a las 10:21 en las paradas siguientes, nunca en la de salida).
+  Una posición **antes del principio del recorrido** (`pos < 0`: el bus aún hace su viaje anterior, a menudo en el
+  sentido contrario) no se dibuja; si no hay otro bus que dibujar, `#busNote` dice «Tu 4A está acabando su recorrido
+  anterior; aparecerá en el mapa cuando empiece el tuyo.» (sin «Ver en el mapa»). Dibujarlo en el sentido contrario se
+  descartó: con varias variantes no siempre se sabe cuál es el viaje anterior.
 - **Parada** (`updateStopBuses`): el bus más próximo de **cada línea**, con el refresco de la parada (10 s).
 - Marcador: píldora del color de la línea con 🚌 y su número. Se quitan al salir de la vista (`stopLiveBuses` en `route()`).
 

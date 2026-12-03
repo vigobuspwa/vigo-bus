@@ -92,6 +92,10 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
   hasta que sale. Se explica en vez de «Sin tiempo real…»: «El 28 empieza en tu parada: sale a las 10:18» (resumen) y
   «La 28 empieza su recorrido en esta parada. Aparecerá en el tiempo real cuando salga.» (paso). Las circulares (C1)
   sí suelen tener dato en su primera parada, porque llegan de la vuelta anterior.
+- **Bus que aún está acabando su recorrido anterior**: si tu parada está cerca del principio de la línea, el tiempo
+  real lo sitúa antes del principio de tu recorrido (p. ej. el 4A a 2 km de Travesía de Vigo 7, que está a 1,7 km del
+  inicio) y no se puede dibujar sobre él. La nota lo explica: «Tu 4A está acabando su recorrido anterior; aparecerá
+  en el mapa cuando empiece el tuyo.» Desaparece en cuanto entra en el recorrido y se dibuja.
 - Detalles del motor en [04-calculador-rutas.md](04-calculador-rutas.md).
 
 ## Lugar / dirección (`#/lugar/LAT,LON/ETIQUETA`)
