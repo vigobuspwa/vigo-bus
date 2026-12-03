@@ -47,4 +47,5 @@ Hoja de ruta del proyecto. Mantenerla al día: quitar lo que se termine (queda e
   detalle, yendo en el primero, sí se ve el del transbordo). Con tres o más buses, solo se siguen los dos primeros.
 - Tu ubicación en el mapa: probada solo con una posición simulada; queda comprobarla andando (precisión del halo,
   «Seguirme», punto gris sin señal y gasto de batería).
+- Ajustes → Ubicación: la indicación para Firefox (candado → permiso de ubicación) no está comprobada en Android.
 - La posición de los autobuses es **estimada** (±250 m aprox.); dos buses muy seguidos pueden verse como uno.

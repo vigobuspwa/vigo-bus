@@ -14,6 +14,7 @@ Lectura/escritura siempre con `lsGet`/`lsSet` (app.js), que toleran fallos.
 | `vigobus.lessWalk` | `true/false` «Caminar lo mínimo» | Sí |
 | `vigobus.mapStyle3` | estilo de mapa elegido (texto plano, no JSON: `collectBackup` lo lee aparte; al importar se aplica al momento) | Sí |
 | `vigobus.palette` | paleta de colores de la app (`vitrasa`, `azul`, `ria`…) | Sí |
+| `vigobus.locOff` | `true` si en Ajustes se apagó «Usar mi ubicación» (la app no la pide aunque haya permiso). Es de cada móvil, como el permiso | No |
 | `vigobus.welcome` | `{seen, card, skip}` si ya se vio la bienvenida, si se muestra «Primeros pasos» y las tareas saltadas | No |
 | `vigobus.theme` | tema: `system`, `light` o `dark` | Sí |
 | `vigobus.home` | `{order, hidden, hiddenActs}` qué sale en Inicio: orden de los bloques, bloques y accesos ocultos | Sí |

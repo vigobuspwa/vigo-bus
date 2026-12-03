@@ -50,6 +50,7 @@ const ICON_PATHS = {
   walk: '<circle cx="12" cy="4.5" r="1.6"/><path d="m9 21 3-7 3 7"/><path d="m6 9 6 2 6-2"/><path d="M12 11v3"/>',
   bus: '<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16"/><path d="M8 18v3M16 18v3"/><circle cx="8" cy="14.5" r=".6"/><circle cx="16" cy="14.5" r=".6"/>',
   pencil: '<path d="M21.17 6.81a2.82 2.82 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/>',
+  locate: '<circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/>',
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
   alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -618,6 +619,21 @@ function initStyleMenu() {
    «Seguirme»: el botón de ubicación centra el mapa y lo mantiene en ti hasta que lo arrastras
    o la app lo lleva a otro sitio (focusMap/fitMap). */
 const LOC_STALE_MS = 60000;
+/* «Usar mi ubicación» (Ajustes): apagado, la app no la pide aunque el navegador tenga el permiso. Solo en este
+   móvil (el permiso también es de cada móvil): no va en la copia de seguridad. */
+const LOC_OFF_KEY = 'vigobus.locOff';
+const locOff = () => lsGet(LOC_OFF_KEY, false) === true;
+function setLocOff(off) {
+  lsSet(LOC_OFF_KEY, off);
+  if (off) {
+    stopLoc();
+    setFollow(false);
+    userMarker?.remove(); accCircle?.remove();
+    userMarker = accCircle = null;
+    state.userPos = null;
+    locFix = 0;
+  } else locate({ center: false, quiet: true });
+}
 const ACC_STYLE = { color: '#1a73e8', weight: 1.5, opacity: 0.45, fillColor: '#1a73e8', fillOpacity: 0.15 };
 const ACC_STALE = { color: '#8a949e', fillColor: '#8a949e' };
 let accCircle, locWatch = null, locTimer = null, locFix = 0, locFollow = false;
@@ -649,7 +665,7 @@ const mapOnScreen = () => {
   return !document.hidden && !c.contains('no-map') && !(c.contains('map-split') && c.contains('sheet-full'));
 };
 function watchLoc() {
-  if (locWatch !== null || !mapOnScreen() || !navigator.geolocation) return;
+  if (locWatch !== null || !mapOnScreen() || locOff() || !navigator.geolocation) return;
   locWatch = navigator.geolocation.watchPosition(
     (p) => {
       showUserPos(p);
@@ -678,6 +694,7 @@ new MutationObserver(syncLoc).observe(document.body, { attributes: true, attribu
 function locate({ center = true, quiet = false } = {}) {
   return new Promise((resolve) => {
     if (!navigator.geolocation) { if (!quiet) toast('Tu navegador no permite geolocalización'); return resolve(null); }
+    if (locOff()) { if (!quiet) toast('Ubicación desactivada en Ajustes'); return resolve(null); }
     navigator.geolocation.getCurrentPosition(
       (p) => {
         showUserPos(p);
@@ -789,9 +806,10 @@ async function viewCerca(relocate = false) {
   const pos = state.userPos || (await locate({ center: false }));
   if (state.view !== 'cerca') return;
   if (!pos) {
-    setPanel(`<h2>Paradas cercanas</h2><div class="card"><div class="empty">Activa la ubicación para ver las paradas más cercanas.<br><br>
-      <button class="seg-btn" id="retryLoc" style="padding:8px 14px;border-radius:999px;border:0;background:var(--brand);color:#fff;font:inherit">Usar mi ubicación</button></div></div>`);
-    $('#retryLoc').onclick = () => { state.userPos = null; viewCerca(); };
+    const off = locOff(); // la apagó en Ajustes: se le lleva allí en vez de preguntar
+    setPanel(`<h2>Paradas cercanas</h2><div class="card"><div class="empty">${off ? 'Has desactivado tu ubicación en Ajustes.' : 'Activa la ubicación para ver las paradas más cercanas.'}<br><br>
+      <button class="seg-btn" id="retryLoc" style="padding:8px 14px;border-radius:999px;border:0;background:var(--brand);color:#fff;font:inherit">${off ? 'Ir a Ajustes' : 'Usar mi ubicación'}</button></div></div>`);
+    $('#retryLoc').onclick = () => { if (off) return go('#/ajustes'); state.userPos = null; viewCerca(); };
     return;
   }
   const near = state.stops

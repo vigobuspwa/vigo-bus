@@ -148,7 +148,8 @@ function viewDatos() {
       <button class="btn-danger" id="delAll">${icon('trash')} Borrar todos mis datos</button>
       <p class="hint">Quita favoritas, lugares, búsquedas y preferencias de este dispositivo. No se puede deshacer (salvo que tengas una copia).</p>
     </div>
-    <p class="hint">Qué sale de tu móvil (además de tu dirección IP, como en cualquier web): la descarga de la app desde GitHub, que la aloja; el número de parada al consultar el tiempo real (Concello de Vigo), las zonas del mapa que miras (OpenFreeMap / OpenStreetMap) y, solo al abrir «Ir andando», el origen y el destino exactos, que pueden ser tu ubicación (FOSSGIS). Si pulsas «Ver el aviso completo», abres la web de Vitrasa. Tu ubicación no se guarda y no se envía en ningún otro caso.</p>`);
+    <p class="hint">Qué sale de tu móvil (además de tu dirección IP, como en cualquier web): la descarga de la app desde GitHub, que la aloja; el número de parada al consultar el tiempo real (Concello de Vigo), las zonas del mapa que miras (OpenFreeMap / OpenStreetMap) y, solo al abrir «Ir andando», el origen y el destino exactos, que pueden ser tu ubicación (FOSSGIS). Si pulsas «Ver el aviso completo», abres la web de Vitrasa. Tu ubicación no se guarda y no se envía en ningún otro caso.</p>
+    <a class="link-btn" href="#/ajustes">${icon('locate')} Permiso de ubicación: cambiar en Ajustes</a>`);
 
   $('#clearRecent')?.addEventListener('click', () => { lsSet(BACKUP_KEYS.recent, []); viewDatos(); });
   // Lugares (con «Editar»): el orden de aquí es el de Inicio («Ir a…») y el de los botones de Cómo llegar.
@@ -235,6 +236,45 @@ function bindHomeSettings(p) {
   p.querySelectorAll('[data-hup]').forEach((b) => (b.onclick = () => move(+b.dataset.hup, -1)));
   p.querySelectorAll('[data-hdown]').forEach((b) => (b.onclick = () => move(+b.dataset.hdown, 1)));
 }
+/* Ajustes → Ubicación. Una web no puede quitarse el permiso ni volver a pedirlo si se bloqueó: según el estado
+   del permiso se ofrece «Permitir» (sin decidir), el interruptor «Usar mi ubicación» (permitida; ver locOff en
+   app.js) o los pasos para cambiarlo en Chrome (bloqueada). Se repinta si el permiso cambia (p. ej. al volver
+   de los ajustes de Chrome). */
+function renderLocSettings(box) {
+  const host = esc(location.host);
+  const steps = (list) => `<ol class="loc-steps">
+      <li>En <b>Chrome</b>: <b>⋮</b> → <b>Configuración</b> → <b>Ajustes de los sitios web</b> → <b>Ubicación</b></li>
+      <li>En «${list}», junto a <b>${host}</b>, toca <b>⋮</b> → <b>Quitar</b></li></ol>`;
+  const paint = (st) => {
+    if (!box.isConnected) return;
+    if (!st && state.userPos) st = 'granted'; // el navegador no dice el estado, pero ya hay ubicación
+    const dot = (c, t) => `<div class="loc-state"><span class="loc-dot" style="background:${c}"></span>${t}</div>`;
+    if (st === 'granted') {
+      const on = !locOff();
+      box.innerHTML = `${dot(on ? 'var(--ok)' : 'var(--muted)', on ? '<b>Permitida</b>' : '<b>Permitida</b>, pero desactivada en la app')}
+        <label class="pf-toggle"><input type="checkbox" id="setLocOn" ${on ? 'checked' : ''}><span>${icon('locate')} Usar mi ubicación</span><small>Desactívalo y la app no la pedirá: sin punto azul, ni Cerca, ni «Tu ubicación»</small></label>
+        <details class="loc-more"><summary>Quitar el permiso del todo</summary>${steps('Permitido')}</details>`;
+      $('#setLocOn', box).onchange = (e) => { setLocOff(!e.target.checked); paint('granted'); };
+    } else if (st === 'denied') {
+      box.innerHTML = `${dot('var(--warn)', '<b>Bloqueada</b> en el navegador')}
+        <p class="hint">La app no puede volver a preguntarte. Para usarla:</p>${steps('Bloqueado')}
+        <p class="hint">Después vuelve aquí y toca <b>Permitir</b>. En Firefox: toca el candado junto a la dirección y cambia el permiso de ubicación.</p>`;
+    } else { // sin decidir, o el navegador no lo dice
+      box.innerHTML = `${dot('var(--muted)', '<b>Sin permiso todavía</b>')}
+        <p class="hint">Sirve para ver las paradas cercanas, salir desde donde estás y verte en el mapa. No se guarda.</p>
+        <button class="btn-primary loc-allow" id="setLocGo">${icon('locate')} Permitir</button>
+        <p class="hint">Después el móvil te preguntará si das permiso.</p>`;
+      $('#setLocGo', box).onclick = async () => {
+        lsSet(LOC_OFF_KEY, false);
+        await locate({ center: false });
+        locPermission().then(paint);
+      };
+    }
+  };
+  locPermission().then(paint);
+  navigator.permissions?.query({ name: 'geolocation' }).then((r) => { r.onchange = () => paint(r.state); }).catch(() => {});
+}
+
 function viewAjustes() {
   setLayout('panel');
   const cur = document.documentElement.dataset.palette || 'vitrasa';
@@ -256,6 +296,8 @@ function viewAjustes() {
     <div class="seg" id="setMap">${styles.map(([k, label]) => `<button data-style="${k}" class="${state.mapStyle === k ? 'on' : ''}" ${k !== 'basico' && !state.vectorOk ? 'disabled' : ''}>${esc(label)}</button>`).join('')}</div>
     <h3>Rutas</h3>
     <label class="pf-toggle"><input type="checkbox" id="setLess" ${state.plan.lessWalk ? 'checked' : ''}><span>${icon('wheel')} Caminar lo mínimo</span><small>Paradas cerca y transbordos sin andar</small></label>
+    <h3>Ubicación</h3>
+    <div id="setLoc"></div>
     <a class="link-btn datos-link" href="#/datos">${icon('lock')} Mis datos y copia de seguridad</a>
     <h3>Ayuda</h3>
     <button class="btn-secondary" id="setWelcome">Ver la bienvenida otra vez</button>
@@ -264,6 +306,7 @@ function viewAjustes() {
     <p class="hint">¿Una idea, un error o algo que no se entiende? Escribe a <b>${CONTACT_EMAIL}</b>.</p>
     <p class="hint app-version">${esc(appVersionText())}</p>`);
   bindHomeSettings(p);
+  renderLocSettings($('#setLoc', p));
   $('#setWelcome', p).onclick = showWelcome;
   p.querySelectorAll('[data-theme-opt]').forEach((b) => (b.onclick = () => {
     setTheme(b.dataset.themeOpt);

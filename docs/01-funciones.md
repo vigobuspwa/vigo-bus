@@ -172,6 +172,14 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
   Noche y Alto contraste). Cambian barra, botones, barra de estado y paradas del mapa; los colores de
   las líneas no. Detalle y contraste en [05-interfaz-y-mapa.md](05-interfaz-y-mapa.md).
 - Estilo del mapa y «Caminar lo mínimo».
+- **Ubicación**: estado del permiso (punto de color) y lo que se puede hacer en cada caso. **Sin decidir** (o el
+  navegador no lo dice): para qué sirve y botón **Permitir** (hace salir la pregunta del móvil). **Permitida**:
+  interruptor **«Usar mi ubicación»**; apagado (`vigobus.locOff`), la app no pide la ubicación aunque haya permiso:
+  sin punto azul, Cerca lleva a Ajustes y «Tu ubicación» no se resuelve. Desplegable cerrado «Quitar el permiso del
+  todo». **Bloqueada**: la web no puede volver a preguntar; pasos para cambiarlo. Pasos de Chrome (Android): ⋮ →
+  Configuración → Ajustes de los sitios web → Ubicación → en «Permitido»/«Bloqueado», junto a la dirección de la
+  app, ⋮ → Quitar (vuelve a «Preguntar antes», y entonces sirve «Permitir»). Se repinta con el `onchange` del
+  permiso. Mis datos enlaza aquí («Permiso de ubicación: cambiar en Ajustes»).
 - **Ayuda**: «Ver la bienvenida otra vez» y **«Escríbenos»**, que abre el correo (`mailto:`) a
   `vigobus.pwa@gmail.com` con el asunto «Vigo Bus: sugerencia o error»; la dirección también se ve escrita
   (para quien no tenga app de correo). Está en la constante `CONTACT_EMAIL` de `datos.js`.
