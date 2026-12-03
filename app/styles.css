@@ -518,7 +518,6 @@ a.btn-secondary { text-align: center; text-decoration: none; }
 .imp-preview { padding: 10px; border-radius: 10px; background: var(--bg); font-size: 14px; }
 .imp-preview.bad { color: #e53935; }
 .imp-btns { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-.datos-link { margin-top: 14px; }
 :where([data-theme="dark"]) .btn-secondary { color: var(--accent); border-color: var(--accent); }
 
 /* ======================================================================

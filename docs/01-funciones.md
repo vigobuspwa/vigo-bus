@@ -179,7 +179,7 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
   todo». **Bloqueada**: la web no puede volver a preguntar; pasos para cambiarlo. Pasos de Chrome (Android): ⋮ →
   Configuración → Ajustes de los sitios web → Ubicación → en «Permitido»/«Bloqueado», junto a la dirección de la
   app, ⋮ → Quitar (vuelve a «Preguntar antes», y entonces sirve «Permitir»). Se repinta con el `onchange` del
-  permiso. Mis datos enlaza aquí («Permiso de ubicación: cambiar en Ajustes»).
+  permiso.
 - **Ayuda**: «Ver la bienvenida otra vez» y **«Escríbenos»**, que abre el correo (`mailto:`) a
   `vigobus.pwa@gmail.com` con el asunto «Vigo Bus: sugerencia o error»; la dirección también se ve escrita
   (para quien no tenga app de correo). Está en la constante `CONTACT_EMAIL` de `datos.js`.

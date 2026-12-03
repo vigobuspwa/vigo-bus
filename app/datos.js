@@ -148,8 +148,7 @@ function viewDatos() {
       <button class="btn-danger" id="delAll">${icon('trash')} Borrar todos mis datos</button>
       <p class="hint">Quita favoritas, lugares, búsquedas y preferencias de este dispositivo. No se puede deshacer (salvo que tengas una copia).</p>
     </div>
-    <p class="hint">Qué sale de tu móvil (además de tu dirección IP, como en cualquier web): la descarga de la app desde GitHub, que la aloja; el número de parada al consultar el tiempo real (Concello de Vigo), las zonas del mapa que miras (OpenFreeMap / OpenStreetMap) y, solo al abrir «Ir andando», el origen y el destino exactos, que pueden ser tu ubicación (FOSSGIS). Si pulsas «Ver el aviso completo», abres la web de Vitrasa. Tu ubicación no se guarda y no se envía en ningún otro caso.</p>
-    <a class="link-btn" href="#/ajustes">${icon('locate')} Permiso de ubicación: cambiar en Ajustes</a>`);
+    <p class="hint">Qué sale de tu móvil (además de tu dirección IP, como en cualquier web): la descarga de la app desde GitHub, que la aloja; el número de parada al consultar el tiempo real (Concello de Vigo), las zonas del mapa que miras (OpenFreeMap / OpenStreetMap) y, solo al abrir «Ir andando», el origen y el destino exactos, que pueden ser tu ubicación (FOSSGIS). Si pulsas «Ver el aviso completo», abres la web de Vitrasa. Tu ubicación no se guarda y no se envía en ningún otro caso.</p>`);
 
   $('#clearRecent')?.addEventListener('click', () => { lsSet(BACKUP_KEYS.recent, []); viewDatos(); });
   // Lugares (con «Editar»): el orden de aquí es el de Inicio («Ir a…») y el de los botones de Cómo llegar.
@@ -248,7 +247,7 @@ function renderLocSettings(box) {
   const paint = (st) => {
     if (!box.isConnected) return;
     if (!st && state.userPos) st = 'granted'; // el navegador no dice el estado, pero ya hay ubicación
-    const dot = (c, t) => `<div class="loc-state"><span class="loc-dot" style="background:${c}"></span>${t}</div>`;
+    const dot = (c, t) => `<div class="loc-state"><span class="loc-dot" style="background:${c}"></span><span>${t}</span></div>`; // un solo bloque de texto: el hueco del flex no parte la frase
     if (st === 'granted') {
       const on = !locOff();
       box.innerHTML = `${dot(on ? 'var(--ok)' : 'var(--muted)', on ? '<b>Permitida</b>' : '<b>Permitida</b>, pero desactivada en la app')}
@@ -298,7 +297,6 @@ function viewAjustes() {
     <label class="pf-toggle"><input type="checkbox" id="setLess" ${state.plan.lessWalk ? 'checked' : ''}><span>${icon('wheel')} Caminar lo mínimo</span><small>Paradas cerca y transbordos sin andar</small></label>
     <h3>Ubicación</h3>
     <div id="setLoc"></div>
-    <a class="link-btn datos-link" href="#/datos">${icon('lock')} Mis datos y copia de seguridad</a>
     <h3>Ayuda</h3>
     <button class="btn-secondary" id="setWelcome">Ver la bienvenida otra vez</button>
     <p class="hint">Vuelve a mostrar la pantalla de bienvenida y los primeros pasos. No se borra nada de lo que tienes guardado.</p>
