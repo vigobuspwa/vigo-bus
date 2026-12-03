@@ -111,6 +111,17 @@ function dirAtStop(ri, code) {
 /* Línea del tiempo real que no está en el horario publicado. La API manda «-» (o nada) en buses sin número:
    servicios especiales, refuerzos o buses que van o vuelven de cocheras. Se muestra «-» tal cual. */
 const offSchedule = (name) => lineByName(String(name ?? '').trim()) < 0;
+/* Sentido de la línea en el que viene un bus del tiempo real: el que pasa por la parada y cuyo destino coincide
+   con el que manda la API; si no coincide (a veces manda el nombre de una parada), el de dirAtStop. */
+function dirForArrival(ri, code, ruta) {
+  const want = norm(String(ruta ?? '').trim());
+  const dirs = state.routes[ri].d.map((d, i) => ({ h: norm(String(d.h ?? '').trim()), i, ok: d.st.includes(code) })).filter((x) => x.ok);
+  if (want) {
+    const hit = dirs.find((x) => x.h === want) || dirs.find((x) => x.h && (x.h.includes(want) || want.includes(x.h)));
+    if (hit) return hit.i;
+  }
+  return dirAtStop(ri, code);
+}
 function chipByName(name) {
   const n = String(name ?? '').trim() || '-';
   const ri = lineByName(n);
@@ -365,6 +376,7 @@ function setPalette(id) {
 /* ---------- Mapa ---------- */
 let map, stopLayer, lineLayer, arrowLayer, favLayer, userMarker, baseLayer;
 let arrowLines = []; // [{ pts, color }] líneas que llevan flechas de sentido
+let arrowAvoid = null; // L.latLng de la parada de la que vienes: ninguna flecha encima
 
 // Estilos de OpenFreeMap (gratuitos, sin clave). Requieren WebGL.
 const MAP_STYLES = {
@@ -486,6 +498,7 @@ function clearOverlay() {
   lineLayer.clearLayers();
   arrowLayer.clearLayers();
   arrowLines = [];
+  arrowAvoid = null;
 }
 // Al dibujar una línea o una ruta se ocultan el resto de paradas (route() las restaura).
 function hideAllStops() {
@@ -557,7 +570,7 @@ function renderArrows() {
       while (acc + seg >= next && count < MAX) {
         const t = (next - acc) / seg;
         const p = L.point(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
-        if (view.contains(p)) {
+        if (view.contains(p) && !(arrowAvoid && map.project(arrowAvoid, z).distanceTo(p) < 22)) {
           const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
           L.marker(map.unproject(p, z), {
             icon: L.divIcon({
@@ -750,7 +763,8 @@ function viewLineas() {
     .join('')}</div>`);
 }
 
-function viewLinea(ri, dirIdx = 0) {
+/* from: parada de la que se viene (al tocar una llegada); se marca en el mapa y en la lista. */
+function viewLinea(ri, dirIdx = 0, from = null) {
   const r = state.routes[ri];
   if (!r || !hasService(r)) {
     if (r) toast(`La línea ${r.s} no tiene servicio esta semana`);
@@ -773,6 +787,14 @@ function viewLinea(ri, dirIdx = 0) {
         .on('click', (e) => { L.DomEvent.stopPropagation(e); go(`#/parada/${s.code}`); })
         .addTo(lineLayer);
     });
+    const here = lineStops.find((s) => s.code === from);
+    if (here) {
+      arrowAvoid = L.latLng(here.lat, here.lon);
+      renderArrows();
+      L.circleMarker([here.lat, here.lon], { radius: 11, weight: 5, color: paletteVar('--brand', '#0a7d3e'), fillColor: '#fff', fillOpacity: 1 })
+        .on('click', (e) => { L.DomEvent.stopPropagation(e); go(`#/parada/${here.code}`); })
+        .addTo(lineLayer);
+    }
     fitMap(pl.getBounds());
   }
   const p = setPanel(`
@@ -784,14 +806,15 @@ function viewLinea(ri, dirIdx = 0) {
     <div class="card list timeline" style="--lc:${esc(r.c)}">${d.st
       .map((c) => state.stopByCode.get(c))
       .filter(Boolean)
-      .map((s) => `<a class="row" href="#/parada/${s.code}"><div class="grow"><div class="title">${esc(s.name)}</div><div class="sub"><span class="code">Nº ${s.code}</span></div></div></a>`)
+      .map((s) => `<a class="row${s.code === from ? ' here' : ''}" href="#/parada/${s.code}"><div class="grow"><div class="title">${esc(s.name)}</div><div class="sub"><span class="code">Nº ${s.code}</span></div></div>${s.code === from ? '<span class="here-tag">Vienes de aquí</span>' : ''}</a>`)
       .join('')}</div>`);
   if (d.p) startLineBuses(ri, d, pts);
+  p.querySelector('.timeline .here')?.scrollIntoView({ block: 'center' }); // la lista baja sola hasta tu parada
   // Cambiar de sentido sin que el selector vuelva al principio ni el panel se reduzca.
   p.querySelectorAll('[data-dir]').forEach((b) => (b.onclick = () => {
     const scroll = p.querySelector('.seg')?.scrollLeft || 0;
     const keep = sheetState(); // mismo tamaño de panel (ampliado o encogido) al cambiar de sentido
-    viewLinea(ri, +b.dataset.dir);
+    viewLinea(ri, +b.dataset.dir, from);
     if (keep !== 'half') document.body.classList.add(keep === 'full' ? 'sheet-full' : 'sheet-peek');
     const seg = $('#panel .seg');
     if (seg) {
@@ -850,8 +873,11 @@ async function viewParada(code) {
         ? est.map((e) => {
             const at = fmtTime(new Date().getHours() * 60 + new Date().getMinutes() + e.minutos);
             const cls = e.minutos <= 0 ? 'now' : e.minutos <= 3 ? 'soon' : '';
-            return `<div class="row live-row">${chipByName(e.linea)}<div class="grow"><div class="title">${esc(e.ruta)}</div><div class="sub">${offSchedule(e.linea) ? 'Fuera del horario publicado · ' : ''}${e.metros ? `a ${fmtDist(e.metros)} · ` : ''}pasa a las ${at}</div></div>
-            <div class="eta ${cls}">${cls ? '<span class="wave"></span>' : ''}<span class="min">${e.minutos <= 0 ? 'Llegando' : e.minutos + ' min'}</span></div></div>`;
+            // Con línea conocida, la fila lleva a la línea en el sentido del bus, marcando esta parada.
+            const ri = offSchedule(e.linea) ? -1 : lineByName(String(e.linea).trim());
+            const open = ri >= 0 && hasService(state.routes[ri]) ? `a class="row live-row" href="#/linea/${ri}/${dirForArrival(ri, code, e.ruta)}/${code}"` : 'div class="row live-row"';
+            return `<${open}>${chipByName(e.linea)}<div class="grow"><div class="title">${esc(e.ruta)}</div><div class="sub">${offSchedule(e.linea) ? 'Fuera del horario publicado · ' : ''}${e.metros ? `a ${fmtDist(e.metros)} · ` : ''}pasa a las ${at}</div></div>
+            <div class="eta ${cls}">${cls ? '<span class="wave"></span>' : ''}<span class="min">${e.minutos <= 0 ? 'Llegando' : e.minutos + ' min'}</span></div></${open.split(' ')[0]}>`;
           }).join('')
         : `<div class="empty">No hay autobuses previstos en este momento.</div>`;
       $('#liveInfo').textContent = `Actualizado a las ${new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' })} · se actualiza cada 10 s · en el mapa, el autobús más próximo de cada línea (posición aproximada)`;
@@ -1597,7 +1623,7 @@ function routeView() {
       return viewRuta();
     case 'cerca': return viewCerca();
     case 'lineas': return viewLineas();
-    case 'linea': return viewLinea(+arg, +h.split('/')[2] || 0);
+    case 'linea': return viewLinea(+arg, +h.split('/')[2] || 0, +h.split('/')[3] || null);
     case 'horarios': return viewHorarios();
     case 'accesos': return viewAccesos();
     case 'parada': return viewParada(+arg);

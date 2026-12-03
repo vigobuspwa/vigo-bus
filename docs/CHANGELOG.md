@@ -4,6 +4,7 @@ Formato: fecha · qué cambia (y por qué si no es obvio). **Añadir una entrada
 Lo más reciente, arriba.
 
 ## 2026-12-03
+- **Las llegadas de una parada se pueden tocar**: abren la línea en el sentido de ese bus (por su destino; si el tiempo real manda el nombre de una parada, el sentido que pasa por ella). La parada de la que vienes sale marcada con «Vienes de aquí» en la lista, que baja sola hasta ella, y más grande y del color de la app en el mapa, sin flecha de sentido encima. Atrás vuelve a la parada. Sin flecha «›» en las filas (maqueta vista). Los buses «-» no se pueden tocar. Ruta nueva `#/linea/I/S/P` (doc 02). Corregido en doc 01: la pastilla «-» es del color de la app, no gris. Manual actualizado.
 - **Línea «-» en el tiempo real**: la API del Concello manda «-» como número de línea en algunos buses que no están en el horario publicado (visto en Urzáiz–Príncipe hacia «TORRECEDEIRA - J. DE LA FUENTE»). Se sigue mostrando «-», ahora con «Sin número de línea» para lectores de pantalla, y la fila dice «Fuera del horario publicado». Lo mismo con cualquier línea que no esté en el GTFS; una línea vacía se muestra como «-». Investigación en doc 03; averiguar qué servicio es queda pendiente (doc 09). Manual: nueva duda frecuente.
 
 ## 2026-12-02

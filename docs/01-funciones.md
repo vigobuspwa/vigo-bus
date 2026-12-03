@@ -34,8 +34,11 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
 - Cada llegada: número de línea grande, destino, «a 830 m · pasa a las 16:32» y los minutos («3 min») a la
   derecha. En ≤ 3 min, en el color de tiempo real con un punto que late; a 0 min, **«Llegando»**.
 - Buses **fuera del horario publicado** (línea que no está en el GTFS; la API manda «-» en los que no llevan
-  número): pastilla gris con el número tal cual («-», leído «Sin número de línea») y «Fuera del horario publicado ·»
+  número): pastilla del color de la app con el número tal cual («-», leído «Sin número de línea») y «Fuera del horario publicado ·»
   delante de la distancia. No se dibujan en el mapa (no hay recorrido que seguir).
+- **Tocar una llegada** abre su línea en el sentido de ese bus (`#/linea/IDX/SENTIDO/PARADA`, `dirForArrival()`:
+  el sentido que pasa por la parada cuyo destino coincide con el del tiempo real; si no, el de `dirAtStop()`).
+  Sin flecha «›»: la fila se oscurece al pulsarla, como el resto de listas. Los buses «-» no se pueden tocar.
 
 ## Horario completo (`#/horario/parada/CÓDIGO`, `#/horario/linea/LÍNEA/SENTIDO`)
 - Selector de día (‹ › calendario, Hoy); indica tipo de día (festivo = horario de domingo).
@@ -55,7 +58,7 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
 - Aquí el buscador de arriba busca paradas y líneas y abre su horario («Busca una parada o línea»).
 - Atrás vuelve a Inicio.
 
-## Líneas (`#/lineas`, `#/linea/IDX[/SENTIDO]`)
+## Líneas (`#/lineas`, `#/linea/IDX[/SENTIDO[/PARADA]]`)
 - Lista de las **líneas con servicio** (`activeLines()`; hoy 44). El GTFS trae además líneas sin ningún viaje
   (especiales, de temporada o variantes antiguas como «4A.» o una segunda «N1»): no salen en Líneas, Horarios ni el
   buscador; un enlace a una de ellas avisa («La línea … no tiene servicio esta semana») y lleva a Líneas. Si vuelven
@@ -64,6 +67,9 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
   selector de sentido/variante, avisos y enlace al horario.
 - **Desde una parada**, cada línea se abre en el sentido que pasa por ella (si pasa en los dos, el que tiene
   más recorrido por delante: no el sentido en el que es la última parada). `dirAtStop()` en app.js.
+- **Viniendo de una llegada** (`PARADA` en la ruta), esa parada se marca: en el mapa, círculo más grande del color
+  de la app y sin flecha de sentido encima (`arrowAvoid`); en la lista, fondo suave, círculo grande y «Vienes de aquí»,
+  y la lista baja sola hasta ella. Se mantiene al cambiar de sentido si la parada está en el otro. Atrás vuelve a la parada.
 
 ## Ruta — calculador (`#/ruta`)
 - Origen/destino: Tu ubicación, paradas, direcciones, lugares guardados, elegir en el mapa

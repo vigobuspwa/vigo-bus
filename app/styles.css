@@ -180,6 +180,7 @@ a.chip { text-decoration: none; }
 .live-row .chip { min-width: 52px; height: 36px; font-size: 21px; border-radius: 9px; }
 .live-row .title { font-size: 16.5px; }
 .live-row .eta { display: flex; align-items: center; gap: 7px; margin-left: 12px; white-space: nowrap; }
+div.live-row { cursor: default; } div.live-row:active { background: none; } /* bus sin línea que abrir («-») */
 .eta.soon .min, .eta.now .min { color: var(--ok); }
 .eta .wave { width: 8px; height: 8px; }
 .lpills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
@@ -213,6 +214,11 @@ a.chip { text-decoration: none; }
 .timeline .row::after { content: ""; position: absolute; left: 13px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--surface); border: 3px solid var(--lc, var(--brand)); box-sizing: border-box; }
 .timeline .row:first-child::before { top: 50%; }
 .timeline .row:last-child::before { bottom: 50%; }
+/* Parada de la que vienes (al tocar una llegada de una parada): fondo suave y círculo grande del color de la app */
+.timeline .row.here { background: color-mix(in srgb, var(--brand) 10%, var(--surface)); }
+.timeline .row.here .title { font-weight: 700; }
+.timeline .row.here::after { width: 20px; height: 20px; left: 9px; margin-top: -10px; border: 5px solid var(--brand); }
+.here-tag { flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--brand-ink); background: var(--brand); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
 
 .sched { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; padding: 10px; }
 .sched div { background: var(--bg); border-radius: 8px; padding: 6px 8px; display: flex; gap: 6px; align-items: center; font-variant-numeric: tabular-nums; }

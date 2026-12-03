@@ -65,7 +65,7 @@ el hash. La pila se guarda en `sessionStorage` (`vigobus.nav`) para sobrevivir a
 | `#/inicio` (o vacío → se sustituye por `#/inicio`; `#/favoritos` redirige) | `viewInicio` (app); `body.home` oculta la barra inferior |
 | `#/mapa` | `viewMapa` (app) |
 | `#/parada/C` | `viewParada` (app) |
-| `#/linea/I[/S]` | `viewLinea` (app); `S` = sentido (desde una parada, el que pasa por ella) |
+| `#/linea/I[/S[/P]]` | `viewLinea` (app); `S` = sentido (desde una parada, el que pasa por ella); `P` = parada de la que se viene al tocar una llegada (se marca «Vienes de aquí») |
 | `#/accesos` | `viewAccesos` (app): los 6 accesos (`HOME_ACTS`), aunque estén ocultos en Inicio |
 | `#/horarios` | `viewHorarios` (app): atajos al horario; el buscador queda en modo `'horario'` |
 | `#/lineas` · `#/cerca` | app |
