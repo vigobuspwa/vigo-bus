@@ -283,7 +283,7 @@ function startRouteBuses(j) {
       document.getElementById('liveFirst')?.replaceChildren();
       document.querySelectorAll('#liveHead .live-note.muted').forEach((n) => n.remove());
     } else if (note) note.innerHTML = mine
-      ? `${icon('bus')} Tu ${esc(r.s)} (destacado) está a unos ${Math.max(0, Math.round((boardAlong - mine.pos) / 10) * 10)} m de la parada · posición aproximada`
+      ? `${icon('bus')} Tu ${esc(r.s)} (destacado) está a unos ${Math.max(0, Math.round((boardAlong - mine.pos) / 10) * 10)} m de la parada · posición aproximada<button class="link-btn" data-showbus>${icon('pin')} Ver en el mapa</button>`
       : '';
   });
 }

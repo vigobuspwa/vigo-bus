@@ -680,6 +680,15 @@ function viewRutaDetalle(i) {
     <p class="hint">Horario programado. Los tiempos reales pueden variar.</p>`);
 
   $('#shareBtn').onclick = () => shareJourney(res.query, j);
+  // «Ver en el mapa» de la nota del bus (se reescribe cada 10 s; el clic se recoge en la nota): centra el mapa
+  // en tu bus, que puede quedar fuera de la vista del recorrido. Con el panel ampliado, se reduce para verlo.
+  $('#busNote').onclick = (e) => {
+    if (!e.target.closest('[data-showbus]')) return;
+    const ll = busSession?.buses.find((b) => b.hl)?.marker?.getLatLng();
+    if (!ll) return;
+    if (sheetState() === 'full') setSheet('half');
+    setTimeout(() => focusMap(ll, Math.max(map.getZoom(), 15)), 50);
+  };
   if (ymd(q.time) === ymd(new Date())) startRouteBuses(j);
 
   // Tiempo real del primer autobús, si sale en la próxima hora y media.

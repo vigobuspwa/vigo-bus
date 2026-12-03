@@ -69,7 +69,8 @@ final y el principio son contiguos.
 - **Línea** (`startLineBuses`): sus buses en el sentido visto; consulta ≤ 14 paradas repartidas.
 - **Detalle de ruta** (`startRouteBuses`): buses de la línea del primer tramo que vienen hacia tu parada
   de subida (desde 60 min antes de subir hasta 5 min después de la hora de bajada); el más cercano, **destacado**
-  («tu bus»). **Desde 2 min antes de la hora de subir** se consultan también hasta 6 paradas entre la de subida y la
+  («tu bus»); la nota lleva **«Ver en el mapa»**, que centra el mapa en él (reduce el panel si está ampliado): el mapa
+  se encaja al recorrido y un bus lejano queda fuera. **Desde 2 min antes de la hora de subir** se consultan también hasta 6 paradas entre la de subida y la
   de bajada (siempre esta), y se dibuja el bus que ya ha pasado tu parada hasta la de bajada (`stopAt` = bajada).
   Solo cuenta como tuyo si está a ≤ 500 m por minuto transcurrido desde la hora de subir (más adelante sería el viaje
   anterior); si lo hay, es el destacado y se quitan los textos de tiempo real del detalle (`#busNote`, `#liveFirst` y

@@ -85,7 +85,8 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
   aviso «ℹ️ Horario estimado» si el día no está publicado,
   y en «Salir ahora» estado en **tiempo real** del primer bus (a su hora / retraso / adelantado /
   transbordo en riesgo / «Muy justo»). Detalle en `#/ruta/N` con mapa, pasos, **Compartir** y
-  **los autobuses que vienen a tu parada** (el tuyo, destacado). Desde la hora de subir, **tu bus se sigue
+  **los autobuses que vienen a tu parada** (el tuyo, destacado; «Ver en el mapa» en la nota lo centra, porque lejos
+  queda fuera de la vista del recorrido). Desde la hora de subir, **tu bus se sigue
   dibujando después de tu parada, hasta la de bajada**, sin textos (si vas montado, sobran).
 - **Bus que empieza su recorrido en tu parada** (`fromPos === 0`) y sin dato de tiempo real: el tiempo real no lo da
   hasta que sale. Se explica en vez de «Sin tiempo real…»: «El 28 empieza en tu parada: sale a las 10:18» (resumen) y
