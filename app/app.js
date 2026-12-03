@@ -462,6 +462,7 @@ function initMap() {
   arrowLayer = L.layerGroup().addTo(map);
   favLayer = L.layerGroup().addTo(map);
   map.on('zoomend moveend', renderArrows);
+  map.on('dragstart', () => setFollow(false)); // lo mueves tú: deja de seguirte
   for (const s of state.stops) {
     L.circleMarker([s.lat, s.lon], { radius: 5, weight: 2, color: paletteVar('--stop', '#075a2c'), fillColor: paletteVar('--stop-fill', '#fff'), fillOpacity: 1 })
       .on('click', (e) => {
@@ -609,16 +610,70 @@ function initStyleMenu() {
   document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) menu.hidden = true; });
 }
 
+/* ---------- Tu ubicación ----------
+   locate() pide una posición (y el permiso, si hace falta). Con el permiso dado, watchLoc() sigue tu posición
+   mientras la app está en pantalla, para que el punto azul no se quede donde estabas. El halo es la precisión
+   que da el navegador (radio en metros). Sin posición nueva en LOC_STALE_MS, el punto se pone gris.
+   «Seguirme»: el botón de ubicación centra el mapa y lo mantiene en ti hasta que lo arrastras
+   o la app lo lleva a otro sitio (focusMap/fitMap). */
+const LOC_STALE_MS = 60000;
+const ACC_STYLE = { color: '#1a73e8', weight: 1.5, opacity: 0.45, fillColor: '#1a73e8', fillOpacity: 0.15 };
+const ACC_STALE = { color: '#8a949e', fillColor: '#8a949e' };
+let accCircle, locWatch = null, locTimer = null, locFix = 0, locFollow = false;
+function showUserPos(p) {
+  state.userPos = [p.coords.latitude, p.coords.longitude];
+  locFix = Date.now();
+  const acc = Math.max(0, p.coords.accuracy || 0);
+  if (!userMarker) {
+    accCircle = L.circle(state.userPos, { ...ACC_STYLE, radius: acc, interactive: false }).addTo(map);
+    userMarker = L.marker(state.userPos, { icon: L.divIcon({ className: '', html: '<div class="user-dot"></div>', iconSize: [18, 18] }), interactive: false, zIndexOffset: 1000 }).addTo(map);
+  } else {
+    userMarker.setLatLng(state.userPos);
+    accCircle.setLatLng(state.userPos).setRadius(acc);
+  }
+  setLocStale(false);
+}
+function setLocStale(on) {
+  userMarker?.getElement()?.firstElementChild?.classList.toggle('stale', on);
+  accCircle?.setStyle(on ? ACC_STALE : ACC_STYLE); // el mapa dibuja en canvas: colores, no clases
+}
+function setFollow(on) {
+  locFollow = on;
+  $('#locateBtn')?.classList.toggle('follow', on);
+  $('#locateBtn')?.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+function watchLoc() {
+  if (locWatch !== null || document.hidden || !navigator.geolocation) return;
+  locWatch = navigator.geolocation.watchPosition(
+    (p) => {
+      showUserPos(p);
+      if (locFollow && !document.body.classList.contains('no-map')) focusMap(state.userPos, undefined, true);
+    },
+    (err) => { if (err.code === 1) stopLoc(); }, // permiso retirado: no insistir
+    { enableHighAccuracy: true, maximumAge: 5000 }
+  );
+  const check = () => { if (locFix && Date.now() - locFix > LOC_STALE_MS) setLocStale(true); };
+  check(); // al volver a la app tras un rato: gris hasta que llegue una posición nueva
+  locTimer = setInterval(check, 10000);
+}
+function stopLoc() {
+  if (locWatch !== null) navigator.geolocation.clearWatch(locWatch);
+  clearInterval(locTimer);
+  locWatch = locTimer = null;
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopLoc();
+  else if (state.userPos) watchLoc(); // solo si ya había ubicación (permiso dado): nunca pregunta por sorpresa
+});
 function locate({ center = true, quiet = false } = {}) {
   return new Promise((resolve) => {
     if (!navigator.geolocation) { if (!quiet) toast('Tu navegador no permite geolocalización'); return resolve(null); }
     navigator.geolocation.getCurrentPosition(
       (p) => {
-        state.userPos = [p.coords.latitude, p.coords.longitude];
-        if (!userMarker) {
-          userMarker = L.marker(state.userPos, { icon: L.divIcon({ className: '', html: '<div class="user-dot"></div>', iconSize: [18, 18] }), interactive: false, zIndexOffset: 1000 }).addTo(map);
-        } else userMarker.setLatLng(state.userPos);
-        if (center) focusMap(state.userPos, Math.max(map.getZoom(), 16)); // por encima del panel, si lo hay
+        showUserPos(p);
+        // por encima del panel, si lo hay; centrar en ti no quita «Seguirme»
+        if (center) focusMap(state.userPos, Math.max(map.getZoom(), 16), true);
+        watchLoc();
         resolve(state.userPos);
       },
       (err) => {
@@ -628,6 +683,16 @@ function locate({ center = true, quiet = false } = {}) {
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
     );
   });
+}
+/* Botón de ubicación: centra en ti y activa «Seguirme»; si ya te sigue, lo desactiva. */
+async function locateBtn() {
+  if (locFollow) return setFollow(false);
+  if (state.userPos && Date.now() - locFix < LOC_STALE_MS) { // posición reciente: al momento
+    focusMap(state.userPos, Math.max(map.getZoom(), 16), true);
+    setFollow(true);
+    return watchLoc();
+  }
+  if (await locate()) setFollow(true);
 }
 
 /* ---------- Vistas ---------- */
@@ -649,13 +714,15 @@ function panelInset() {
   return Math.round($('#main').clientHeight * 0.52);
 }
 /* Centra el mapa en un punto, dejándolo en la parte visible por encima del panel. */
-function focusMap(latlng, zoom) {
+function focusMap(latlng, zoom, onMe = false) {
+  if (!onMe) setFollow(false); // la app lleva el mapa a otro sitio (no a ti): deja de seguirte
   const z = zoom ?? map.getZoom();
   const p = map.project(L.latLng(latlng), z).add([0, panelInset() / 2]);
   map.setView(map.unproject(p, z), z, { animate: false }); // sin animación: no depende de que termine
 }
 /* Encaja un recorrido en la parte visible por encima del panel. */
 function fitMap(bounds, pad = 24) {
+  setFollow(false);
   map.fitBounds(bounds, { paddingTopLeft: [pad, pad], paddingBottomRight: [pad, pad + panelInset()], animate: false });
 }
 
@@ -700,7 +767,7 @@ function viewMapa() {
   // La app abre en Inicio: la primera vez que se ve el mapa, centrarlo en ti.
   if (!state.mapSeen) {
     state.mapSeen = true;
-    if (state.userPos) setTimeout(() => focusMap(state.userPos, Math.max(map.getZoom(), 16)), 0);
+    if (state.userPos) setTimeout(() => focusMap(state.userPos, Math.max(map.getZoom(), 16), true), 0);
     else locate({ center: true, quiet: true });
   }
 }
@@ -1706,7 +1773,7 @@ async function main() {
   initMap();
   applyPalette(lsGet(PALETTE_KEY, 'vitrasa'));
   initSheet();
-  $('#locateBtn').onclick = () => locate();
+  $('#locateBtn').onclick = locateBtn;
   $('#backBtn').onclick = navBack;
   const input = $('#searchInput');
   let deb;

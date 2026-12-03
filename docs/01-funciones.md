@@ -16,7 +16,12 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
 - Todas las paradas (~1160) como círculos del color de la paleta (verde por defecto); las **favoritas** como ★ dorada y los
   **lugares guardados** como chincheta con su icono y su color (casa, trabajo, estudios, gimnasio, otros).
 - Botón de capas: estilo del mapa (Claro, Colorido —por defecto—, Brillante, Oscuro, Básico).
-- Botón de ubicación.
+- **Tu ubicación**: punto azul que se mueve contigo mientras la app está en pantalla (con el permiso ya dado;
+  en segundo plano se deja de pedir). Halo alrededor con la precisión que da el móvil (radio en metros, a escala
+  del mapa). Sin posición nueva en 1 minuto, punto y halo en gris: es donde estabas, no donde estás.
+- Botón de ubicación: centra en ti y activa **«Seguirme»** (botón relleno con el color de acento de la paleta,
+  icono del color del fondo): el mapa te sigue. Se desactiva al arrastrar el mapa, al volver a tocar el botón o
+  cuando la app lleva el mapa a otro sitio (abrir una parada, una línea, «Ver en el mapa»…).
 - **Mantener pulsado** (o clic derecho) cualquier punto → se abre como dirección (ver «Lugar»).
   Un consejo lo explica una sola vez, la primera vez que se abre la pestaña Mapa.
 

@@ -255,7 +255,10 @@ body.home #toast { bottom: calc(16px + env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion: reduce) { #panel.enter > :not(.sheet-handle) { animation: none; } .skel i { animation: none; } }
 
 .leaflet-container { font: inherit; }
-.user-dot { width: 18px; height: 18px; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(26,115,232,.25); }
+.user-dot { width: 18px; height: 18px; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.user-dot.stale { background: #8a949e; } /* sin posición nueva desde hace 1 min */
+/* Botón de ubicación en «Seguirme»: relleno con el acento de la paleta; icono del color del fondo */
+.fab.follow { background: var(--accent); color: var(--surface); }
 .leaflet-control-attribution { font-size: 10px; }
 
 /* Avisos */

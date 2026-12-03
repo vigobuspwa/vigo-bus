@@ -25,7 +25,8 @@ En `sessionStorage` (se borra al cerrar la app): `vigobus.nav`, la pila de panta
 Atrás (`{i, stack:[{h, s}]}`), para que una recarga no la pierda. No es del usuario ni va en la copia.
 
 **Si se añade una clave nueva:** añadirla aquí y, si es del usuario, a `BACKUP_KEYS` (datos.js).
-La ubicación **no** se guarda. Solo sale del móvil, **exacta** (sin redondear), al abrir «Ir andando» con
+La ubicación **no** se guarda (mientras la app está en pantalla se sigue para mover el punto del mapa,
+solo en memoria; en segundo plano se deja de pedir). Solo sale del móvil, **exacta** (sin redondear), al abrir «Ir andando» con
 «Tu ubicación» como origen o destino (a FOSSGIS, ver abajo) y en lo que el usuario comparte. Los textos
 de la app (bienvenida, Mis datos), el manual y la infografía lo dicen así; si cambia, cambiarlos todos.
 

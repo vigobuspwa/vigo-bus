@@ -45,4 +45,6 @@ Hoja de ruta del proyecto. Mantenerla al día: quitar lo que se termine (queda e
 - Firefox Android: pantalla gris al salir con Atrás (ver doc 07). No tiene arreglo desde la web.
 - En la lista de rutas, el tiempo real solo mide el primer autobús; los siguientes se suponen a su hora (en el
   detalle, yendo en el primero, sí se ve el del transbordo). Con tres o más buses, solo se siguen los dos primeros.
+- Tu ubicación en el mapa: probada solo con una posición simulada; queda comprobarla andando (precisión del halo,
+  «Seguirme», punto gris sin señal y gasto de batería).
 - La posición de los autobuses es **estimada** (±250 m aprox.); dos buses muy seguidos pueden verse como uno.
