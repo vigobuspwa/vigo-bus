@@ -612,7 +612,8 @@ function initStyleMenu() {
 
 /* ---------- Tu ubicación ----------
    locate() pide una posición (y el permiso, si hace falta). Con el permiso dado, watchLoc() sigue tu posición
-   mientras la app está en pantalla, para que el punto azul no se quede donde estabas. El halo es la precisión
+   mientras hay un mapa a la vista (app en pantalla, vista con mapa y panel no a pantalla completa), para que el
+   punto azul no se quede donde estabas; sin mapa a la vista se para (batería). El halo es la precisión
    que da el navegador (radio en metros). Sin posición nueva en LOC_STALE_MS, el punto se pone gris.
    «Seguirme»: el botón de ubicación centra el mapa y lo mantiene en ti hasta que lo arrastras
    o la app lo lleva a otro sitio (focusMap/fitMap). */
@@ -642,12 +643,17 @@ function setFollow(on) {
   $('#locateBtn')?.classList.toggle('follow', on);
   $('#locateBtn')?.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
+// ¿Se ve el mapa? (no en segundo plano, ni en vistas sin mapa, ni con el panel a pantalla completa)
+const mapOnScreen = () => {
+  const c = document.body.classList;
+  return !document.hidden && !c.contains('no-map') && !(c.contains('map-split') && c.contains('sheet-full'));
+};
 function watchLoc() {
-  if (locWatch !== null || document.hidden || !navigator.geolocation) return;
+  if (locWatch !== null || !mapOnScreen() || !navigator.geolocation) return;
   locWatch = navigator.geolocation.watchPosition(
     (p) => {
       showUserPos(p);
-      if (locFollow && !document.body.classList.contains('no-map')) focusMap(state.userPos, undefined, true);
+      if (locFollow) focusMap(state.userPos, undefined, true);
     },
     (err) => { if (err.code === 1) stopLoc(); }, // permiso retirado: no insistir
     { enableHighAccuracy: true, maximumAge: 5000 }
@@ -661,10 +667,14 @@ function stopLoc() {
   clearInterval(locTimer);
   locWatch = locTimer = null;
 }
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) stopLoc();
-  else if (state.userPos) watchLoc(); // solo si ya había ubicación (permiso dado): nunca pregunta por sorpresa
-});
+// Seguir o parar según se vea el mapa: al salir/volver a la app y al cambiar de vista o de tamaño del panel
+// (clases de <body>). Solo si ya había ubicación (permiso dado): nunca pregunta por sorpresa.
+function syncLoc() {
+  if (!mapOnScreen()) stopLoc();
+  else if (state.userPos) watchLoc();
+}
+document.addEventListener('visibilitychange', syncLoc);
+new MutationObserver(syncLoc).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 function locate({ center = true, quiet = false } = {}) {
   return new Promise((resolve) => {
     if (!navigator.geolocation) { if (!quiet) toast('Tu navegador no permite geolocalización'); return resolve(null); }

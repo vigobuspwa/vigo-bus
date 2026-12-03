@@ -115,8 +115,9 @@ final y el principio son contiguos.
   (`panelInset()`: 52 % a media pantalla, 112 px encogido, 0 sin panel o a pantalla completa).
   El botón de **tu ubicación** también centra con `focusMap`. **«Seguirme»**: cualquier `focusMap`/`fitMap` lo
   desactiva, salvo los que centran en ti (tercer parámetro `onMe` de `focusMap`); arrastrar el mapa (`dragstart`)
-  también. Posición continua: `watchLoc()` (`watchPosition`) desde la primera ubicación conseguida, parado con
-  `visibilitychange` en segundo plano; halo `accCircle` (`L.circle`, radio = `coords.accuracy`; el mapa dibuja
+  también. Posición continua: `watchLoc()` (`watchPosition`) desde la primera ubicación conseguida, solo con el mapa a la vista
+  (`mapOnScreen()`: app en pantalla, sin `no-map` y sin panel a pantalla completa); `syncLoc()` lo para o lo
+  retoma con `visibilitychange` y con los cambios de clase de `<body>` (`MutationObserver`); halo `accCircle` (`L.circle`, radio = `coords.accuracy`; el mapa dibuja
   en canvas, así que los colores van con `setStyle`, no con clases); gris (`.user-dot.stale`) tras `LOC_STALE_MS`
   (60 s) sin posición nueva. Ambos sin animación (`animate:false`), para no depender de que
   termine una animación de zoom. **Usar siempre estas funciones** en vistas con panel, no `setView`/`fitBounds`.
