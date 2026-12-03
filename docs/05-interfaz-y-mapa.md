@@ -68,7 +68,14 @@ final y el principio son contiguos.
   (`CATCHUP_S`): se desliza, no salta. (Medido: 0 retrocesos en 130 s; avance máximo 16 m/s al alcanzar.)
 - **Línea** (`startLineBuses`): sus buses en el sentido visto; consulta ≤ 14 paradas repartidas.
 - **Detalle de ruta** (`startRouteBuses`): buses de la línea del primer tramo que vienen hacia tu parada
-  de subida (si sale en < 60 min); el más cercano, **destacado** («tu bus»).
+  de subida (desde 60 min antes de subir hasta 5 min después de la hora de bajada); el más cercano, **destacado**
+  («tu bus»). **Desde 2 min antes de la hora de subir** se consultan también hasta 6 paradas entre la de subida y la
+  de bajada (siempre esta), y se dibuja el bus que ya ha pasado tu parada hasta la de bajada (`stopAt` = bajada).
+  Solo cuenta como tuyo si está a ≤ 500 m por minuto transcurrido desde la hora de subir (más adelante sería el viaje
+  anterior); si lo hay, es el destacado y se quitan los textos de tiempo real del detalle (`#busNote`, `#liveFirst` y
+  la nota sin datos de `#liveHead`). Necesario cuando el bus **empieza su recorrido en tu parada**: el tiempo real no
+  lo da en esa parada ni antes de salir (medido con la 28 en Urzáiz–Príncipe el 2026-12-03: salió 3 min tarde y
+  apareció a las 10:21 en las paradas siguientes, nunca en la de salida).
 - **Parada** (`updateStopBuses`): el bus más próximo de **cada línea**, con el refresco de la parada (10 s).
 - Marcador: píldora del color de la línea con 🚌 y su número. Se quitan al salir de la vista (`stopLiveBuses` en `route()`).
 

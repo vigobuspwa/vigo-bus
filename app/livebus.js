@@ -230,7 +230,8 @@ function startRouteBuses(j) {
   const leg = j.legs.find((l) => l.type === 'bus');
   if (!leg || !plannerData) return;
   const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
-  if (leg.dep - nowMin > 60 || leg.dep < nowMin - 5) return; // solo si sale pronto
+  // Desde 60 min antes de subir hasta poco después de la hora de bajada (el bus puede ir con retraso).
+  if (leg.dep - nowMin > 60 || nowMin > leg.arr + 5) return;
   const pat = plannerData.patterns[leg.pi];
   const r = state.routes[pat.route];
   const enc = plannerData.shapes[pat.shape];
@@ -239,29 +240,50 @@ function startRouteBuses(j) {
   const track = makeTrack(decodePolyline(enc), false);
   const along = projectStops(track, codes);
   const boardAlong = along[leg.fromPos];
+  const alightAlong = along[leg.toPos] ?? boardAlong;
   if (boardAlong == null) return;
   // Paradas anteriores a la de subida (por ahí vienen los buses) y la propia parada
   const before = [];
   for (let i = leg.fromPos; i >= 0 && before.length < 8; i -= 2) if (along[i] != null) before.push(i);
+  // Paradas después de la de subida, hasta la de bajada (siempre incluida): ven el bus ya en marcha.
+  // Hacen falta cuando el bus empieza su recorrido en tu parada (ahí el tiempo real no lo da) y para
+  // seguirlo una vez montado. Como mucho 6.
+  const after = [];
+  const span = leg.toPos - leg.fromPos, step = Math.max(1, Math.ceil(span / 6));
+  for (let i = leg.toPos; i > leg.fromPos && after.length < 6; i -= step) if (along[i] != null) after.push(i);
   startSession('ruta', async (sess) => {
+    const t = new Date(), mins = t.getHours() * 60 + t.getMinutes();
+    const boarding = mins >= leg.dep - 2; // ya es la hora de subir: interesa el bus que acaba de pasar
     const obs = [];
-    await Promise.all(before.map(async (i) => {
+    await Promise.all([...before, ...(boarding ? after : [])].map(async (i) => {
       try {
         const est = await fetchLive(codes[i]);
         for (const e of est) {
           if (!sameLine(e.linea, r.s) || e.metros == null) continue;
           const pos = along[i] - e.metros;
-          if (pos >= 0 && pos <= boardAlong) obs.push({ pos, min: e.minutos, metros: e.metros });
+          if (pos >= 0 && pos <= (boarding ? alightAlong : boardAlong)) obs.push({ pos, min: e.minutos, metros: e.metros });
         }
       } catch { /* sin datos */ }
     }));
     if (busSession !== sess) return;
-    const groups = clusterPositions(obs).sort((a, b) => b.pos - a.pos); // el más cercano a tu parada, primero
-    const found = groups.map((g, k) => ({ key: `r${leg.pi}`, track, pos: g.pos, speed: speedFrom(g.items), stopAt: boardAlong, label: r.s, color: r.c, hl: k === 0 }));
+    const groups = clusterPositions(obs);
+    const coming = groups.filter((g) => g.pos <= boardAlong).sort((a, b) => b.pos - a.pos); // el más cercano a tu parada, primero
+    // Ya pasado tu parada: solo el que pudo salir de ella a su hora o después (≈ 500 m por minuto desde la
+    // hora de subida); uno más adelantado es el viaje anterior. El más retrasado de esos es el tuyo.
+    const gone = groups.filter((g) => g.pos > boardAlong && g.pos - boardAlong <= Math.max(1, mins - leg.dep + 1) * 500)
+      .sort((a, b) => a.pos - b.pos);
+    const mine = gone[0] || coming[0];
+    const found = [...coming, ...gone.slice(0, 1)].map((g) => ({ key: `r${leg.pi}`, track, pos: g.pos, speed: speedFrom(g.items),
+      stopAt: g.pos > boardAlong ? alightAlong : boardAlong, label: r.s, color: r.c, hl: g === mine }));
     mergeBuses(sess, found);
     const note = document.getElementById('busNote');
-    if (note) note.innerHTML = found.length
-      ? `${icon('bus')} Tu ${esc(r.s)} (destacado) está a unos ${Math.max(0, Math.round((boardAlong - groups[0].pos) / 10) * 10)} m de la parada · posición aproximada`
+    if (mine && mine === gone[0]) {
+      // Ya en marcha después de tu parada: solo el bus en el mapa, sin textos (si vas montado, sobran).
+      if (note) note.innerHTML = '';
+      document.getElementById('liveFirst')?.replaceChildren();
+      document.querySelectorAll('#liveHead .live-note.muted').forEach((n) => n.remove());
+    } else if (note) note.innerHTML = mine
+      ? `${icon('bus')} Tu ${esc(r.s)} (destacado) está a unos ${Math.max(0, Math.round((boardAlong - mine.pos) / 10) * 10)} m de la parada · posición aproximada`
       : '';
   });
 }

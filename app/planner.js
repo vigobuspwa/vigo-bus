@@ -671,7 +671,7 @@ function viewRutaDetalle(i) {
   setPanel(`
     <div class="j-detail-head">
       <div><div class="j-times big"><b>${fmtTime(j.leave)} → ${fmtTime(j.arrive)}</b></div>
-      <div class="sub">${fmtDur(j.arrive - j.leave)} · ${tr === 0 ? 'directo' : tr === 1 ? '1 transbordo' : tr + ' transbordos'} · ${j.walk} min a pie</div>${liveNoteHtml(j)}</div>
+      <div class="sub">${fmtDur(j.arrive - j.leave)} · ${tr === 0 ? 'directo' : tr === 1 ? '1 transbordo' : tr + ' transbordos'} · ${j.walk} min a pie</div><div id="liveHead">${liveNoteHtml(j)}</div></div>
       <button class="refresh-btn share-btn" id="shareBtn"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg><span>Compartir</span></button>
     </div>
     <div class="j-legs" style="margin:4px 4px 12px">${legsSummary(j)}</div>
@@ -695,7 +695,9 @@ function viewRutaDetalle(i) {
       if (!$('#liveFirst')) return;
       el.innerHTML = mine.length
         ? `<span class="live-dot"></span>Tiempo real: ${mine.slice(0, 3).map((e) => `<b>${e.minutos <= 0 ? 'ya' : e.minutos + ' min'}</b>`).join(', ')} (${line} pasa ${mine[0].minutos <= 0 ? 'ahora' : 'a las ' + fmtTime(nowMin + mine[0].minutos)})`
-        : `<span class="live-dot off"></span>Sin estimación en tiempo real para la ${esc(line)} ahora mismo`;
+        : first.fromPos === 0 // el bus empieza su recorrido en esta parada: el tiempo real no lo da hasta que sale
+          ? `<span class="live-dot off"></span>La ${esc(line)} empieza su recorrido en esta parada. Aparecerá en el tiempo real cuando salga.`
+          : `<span class="live-dot off"></span>Sin estimación en tiempo real para la ${esc(line)} ahora mismo`;
     }).catch(() => { if ($('#liveFirst')) el.textContent = 'Tiempo real no disponible'; });
   }
 }
@@ -1056,7 +1058,12 @@ async function applyLiveToResults(res) {
 function liveNoteHtml(j) {
   const L = j.live;
   if (!L) return '';
-  if (!L.found) return '<div class="live-note muted">Sin tiempo real para este autobús</div>';
+  if (!L.found) {
+    const f = j.legs[0];
+    return f.fromPos === 0 // empieza su recorrido en tu parada: el tiempo real no lo da hasta que sale
+      ? `<div class="live-note muted">El ${esc(state.routes[f.route].s)} empieza en tu parada: sale a las ${fmtTime(f.dep)}</div>`
+      : '<div class="live-note muted">Sin tiempo real para este autobús</div>';
+  }
   const line = state.routes[j.legs[0].route].s;
   const parts = [];
   if (L.missStop) parts.push(`<div class="live-note tight">${icon('alert')} Muy justo: el ${esc(line)} pasa a las ${fmtTime(L.busAt)} y hasta la parada hay ${j.accessWalk} min andando</div>`);

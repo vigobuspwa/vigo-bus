@@ -85,7 +85,12 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
   aviso «ℹ️ Horario estimado» si el día no está publicado,
   y en «Salir ahora» estado en **tiempo real** del primer bus (a su hora / retraso / adelantado /
   transbordo en riesgo / «Muy justo»). Detalle en `#/ruta/N` con mapa, pasos, **Compartir** y
-  **los autobuses que vienen a tu parada** (el tuyo, destacado).
+  **los autobuses que vienen a tu parada** (el tuyo, destacado). Desde la hora de subir, **tu bus se sigue
+  dibujando después de tu parada, hasta la de bajada**, sin textos (si vas montado, sobran).
+- **Bus que empieza su recorrido en tu parada** (`fromPos === 0`) y sin dato de tiempo real: el tiempo real no lo da
+  hasta que sale. Se explica en vez de «Sin tiempo real…»: «El 28 empieza en tu parada: sale a las 10:18» (resumen) y
+  «La 28 empieza su recorrido en esta parada. Aparecerá en el tiempo real cuando salga.» (paso). Las circulares (C1)
+  sí suelen tener dato en su primera parada, porque llegan de la vuelta anterior.
 - Detalles del motor en [04-calculador-rutas.md](04-calculador-rutas.md).
 
 ## Lugar / dirección (`#/lugar/LAT,LON/ETIQUETA`)

@@ -30,6 +30,7 @@ Hoja de ruta del proyecto. Mantenerla al día: quitar lo que se termine (queda e
   - Qué medir: pantallas más usadas, búsquedas de rutas, uso de la instalación como app, errores.
 
 ## Ideas
+- Detalle de ruta: dibujar también el bus del **segundo tramo** (transbordo) acercándose a la parada de transbordo.
 - «Avísame cuando falten X minutos» (notificación). Sin servidor solo funciona con la app abierta
   o en segundo plano reciente; con un pequeño servidor (p. ej. Cloudflare Workers) sería fiable.
 - Capas de otros transportes del portal de Vigo: aparcamientos con plazas libres, estaciones de
