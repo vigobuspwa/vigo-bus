@@ -81,6 +81,16 @@ final y el principio son contiguos.
   sentido contrario) no se dibuja; si no hay otro bus que dibujar, `#busNote` dice «Tu 4A está acabando su recorrido
   anterior; aparecerá en el mapa cuando empiece el tuyo.» (sin «Ver en el mapa»). Dibujarlo en el sentido contrario se
   descartó: con varias variantes no siempre se sabe cuál es el viaje anterior.
+- **Transbordo** (mismo `startRouteBuses`, tramos `a` y `b`): desde 2 min antes de subir al primer bus se consultan
+  menos paradas de ese tramo (3 anteriores + las de después) y 5 anteriores a la parada de transbordo (~14 en total).
+  Del segundo tramo se dibuja **un** bus, destacado: el que llega a la parada de transbordo a la hora más parecida a
+  la del horario (no el más cercano, que podría pasar antes de que llegues). Se dibuja también una línea fina de
+  puntos del trazado por el que llega. Tiempos (`etaAt`): el dato de la parada si la consulta trae ese bus; si no,
+  distancia / velocidad. «Tú» = tu bus hasta la parada de bajada (sin dato, el horario) + lo andado entre tramos.
+  Si el segundo bus llega antes que tú, la nota pasa a ámbar (`.bus-note.warn`): «Puede que pierdas el 5B: …». Si tu
+  primer bus aún no ha llegado a tu parada (retraso), manda su nota de siempre. Se pasa a seguir solo el segundo tramo
+  a la hora de subir a él, salvo que tu primer bus siga en marcha (hasta 10 min después de su hora de bajada).
+  «Ver en el mapa» lleva `data-showbus` con el tramo (`a`/`b`) y centra ese bus.
 - **Parada** (`updateStopBuses`): el bus más próximo de **cada línea**, con el refresco de la parada (10 s).
 - Marcador: píldora del color de la línea con 🚌 y su número. Se quitan al salir de la vista (`stopLiveBuses` en `route()`).
 

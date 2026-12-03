@@ -7,8 +7,8 @@
  * bus avanza suavemente según su velocidad estimada.
  *
  * Se muestra solo: al ver una línea (sus buses en ese sentido), en el detalle de una ruta (los
- * que vienen a tu parada de subida, destacando el tuyo) y en una parada (el más próximo de cada
- * línea). Usa globales de app.js / planner.js.
+ * que vienen a tu parada de subida, destacando el tuyo, y con transbordo el del segundo tramo) y
+ * en una parada (el más próximo de cada línea). Usa globales de app.js / planner.js.
  */
 'use strict';
 
@@ -225,24 +225,18 @@ function startLineBuses(ri, variant, pts) {
   });
 }
 
-/* ---------- 2) Detalle de ruta: buses que vienen a tu parada de subida ---------- */
-function startRouteBuses(j) {
-  const leg = j.legs.find((l) => l.type === 'bus');
-  if (!leg || !plannerData) return;
-  const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
-  // Desde 60 min antes de subir hasta poco después de la hora de bajada (el bus puede ir con retraso).
-  if (leg.dep - nowMin > 60 || nowMin > leg.arr + 5) return;
+/* ---------- 2) Detalle de ruta: tu bus y, si hay transbordo, el del segundo tramo ---------- */
+/* Prepara un tramo en bus para seguirlo: trazado, paradas situadas y paradas que se consultan. */
+function routeLeg(leg, key) {
   const pat = plannerData.patterns[leg.pi];
-  const r = state.routes[pat.route];
   const enc = plannerData.shapes[pat.shape];
-  if (!enc) return;
+  if (!enc) return null;
   const codes = Array.from(pat.stops, (si) => state.stops[si].code);
   const track = makeTrack(decodePolyline(enc), false);
   const along = projectStops(track, codes);
   const boardAlong = along[leg.fromPos];
-  const alightAlong = along[leg.toPos] ?? boardAlong;
-  if (boardAlong == null) return;
-  // Paradas anteriores a la de subida (por ahí vienen los buses) y la propia parada
+  if (boardAlong == null) return null;
+  // Paradas anteriores a la de subida (por ahí vienen los buses), de 2 en 2 y empezando por la propia parada
   const before = [];
   for (let i = leg.fromPos; i >= 0 && before.length < 8; i -= 2) if (along[i] != null) before.push(i);
   // Paradas después de la de subida, hasta la de bajada (siempre incluida): ven el bus ya en marcha.
@@ -251,43 +245,137 @@ function startRouteBuses(j) {
   const after = [];
   const span = leg.toPos - leg.fromPos, step = Math.max(1, Math.ceil(span / 6));
   for (let i = leg.toPos; i > leg.fromPos && after.length < 6; i -= step) if (along[i] != null) after.push(i);
+  return { leg, key, r: state.routes[pat.route], codes, track, along, boardAlong, alightAlong: along[leg.toPos] ?? boardAlong, before, after };
+}
+/* Posiciones de la línea del tramo vistas desde esas paradas, hasta `maxAlong`. `early`: alguna queda antes del
+   principio del recorrido (el bus aún hace su viaje anterior y no se puede dibujar sobre este). */
+async function legObs(T, idxs, maxAlong) {
+  const obs = [];
+  let early = false;
+  await Promise.all(idxs.map(async (i) => {
+    try {
+      const est = await fetchLive(T.codes[i]);
+      for (const e of est) {
+        if (!sameLine(e.linea, T.r.s) || e.metros == null) continue;
+        const pos = T.along[i] - e.metros;
+        if (pos >= 0 && pos <= maxAlong) obs.push({ pos, min: e.minutos, metros: e.metros, i });
+        else if (pos < 0) early = true;
+      }
+    } catch { /* sin datos */ }
+  }));
+  return { obs, early };
+}
+/* Minutos que le faltan a un bus (grupo de observaciones) para llegar a la parada i del tramo: el dato de esa
+   parada si lo hay; si no, distancia / velocidad. */
+function etaAt(T, g, i) {
+  const at = g.items.find((o) => o.i === i);
+  if (at) return Math.max(0, at.min);
+  return Math.max(0, Math.round((T.along[i] - g.pos) / ((speedFrom(g.items) || LIVEBUS.DEFAULT_SPEED) * 60)));
+}
+/* Sigue un tramo: los buses que vienen a la parada de subida y, desde la hora de subir, el que ya la ha pasado
+   (hasta la de bajada). `nBefore` limita las paradas anteriores consultadas. */
+async function followLeg(T, mins, nBefore = 8) {
+  const leg = T.leg;
+  const boarding = mins >= leg.dep - 2; // ya es la hora de subir: interesa el bus que acaba de pasar
+  const { obs, early } = await legObs(T, [...T.before.slice(0, nBefore), ...(boarding ? T.after : [])], boarding ? T.alightAlong : T.boardAlong);
+  const groups = clusterPositions(obs);
+  const coming = groups.filter((g) => g.pos <= T.boardAlong).sort((a, b) => b.pos - a.pos); // el más cercano a tu parada, primero
+  // Ya pasado tu parada: solo el que pudo salir de ella a su hora o después (≈ 500 m por minuto desde la
+  // hora de subida); uno más adelantado es el viaje anterior. El más retrasado de esos es el tuyo.
+  const gone = groups.filter((g) => g.pos > T.boardAlong && g.pos - T.boardAlong <= Math.max(1, mins - leg.dep + 1) * 500)
+    .sort((a, b) => a.pos - b.pos);
+  const mine = gone[0] || coming[0];
+  const found = [...coming, ...gone.slice(0, 1)].map((g) => ({ key: T.key, track: T.track, pos: g.pos, speed: speedFrom(g.items),
+    stopAt: g.pos > T.boardAlong ? T.alightAlong : T.boardAlong, label: T.r.s, color: T.r.c, hl: g === mine }));
+  return { found, mine, riding: !!mine && mine === gone[0], early };
+}
+const showBusBtn = (key) => `<button class="link-btn" data-showbus="${key}">${icon('pin')} Ver en el mapa</button>`;
+const earlyText = (line) => `${icon('bus')} Tu ${esc(line)} está acabando su recorrido anterior; aparecerá en el mapa cuando empiece el tuyo.`;
+/* Ya vas montado: sobran los textos de tiempo real del detalle (si vas en él, «ya ha pasado» confunde). */
+function clearLiveTexts() {
+  document.getElementById('liveFirst')?.replaceChildren();
+  document.querySelectorAll('#liveHead .live-note.muted').forEach((n) => n.remove());
+}
+function setBusNote(html, warn = false) {
+  const note = document.getElementById('busNote');
+  if (!note) return;
+  note.innerHTML = html;
+  note.classList.toggle('warn', warn);
+}
+/* Nota de un tramo seguido solo: distancia de tu bus a la parada, o por qué aún no se ve. */
+function legNoteHtml(T, res) {
+  if (res.mine) return `${icon('bus')} Tu ${esc(T.r.s)} (destacado) está a unos ${Math.max(0, Math.round((T.boardAlong - res.mine.pos) / 10) * 10)} m de la parada · posición aproximada${showBusBtn(T.key)}`;
+  return res.early ? earlyText(T.r.s) : '';
+}
+/* Trozo del trazado entre dos distancias (para la línea fina por la que llega el bus del transbordo). */
+function trackSlice(tr, a, b) {
+  const pts = [pointAt(tr, a)];
+  tr.ll.forEach((p, k) => { if (tr.cum[k] > a && tr.cum[k] < b) pts.push(p); });
+  pts.push(pointAt(tr, b));
+  return pts;
+}
+
+function startRouteBuses(j) {
+  const busLegs = j.legs.filter((l) => l.type === 'bus');
+  const leg = busLegs[0], leg2 = busLegs[1];
+  if (!leg || !plannerData) return;
+  const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+  // Desde 60 min antes de subir hasta poco después de la hora de bajada (el bus puede ir con retraso).
+  if (leg.dep - nowMin > 60 || nowMin > (leg2 || leg).arr + 5) return;
+  const T1 = routeLeg(leg, 'a');
+  if (!T1) return;
+  const T2 = leg2 ? routeLeg(leg2, 'b') : null;
+  // Minutos andando entre bajar del primer bus y la parada del segundo (transbordo con paseo)
+  const walkMid = T2 ? j.legs.slice(j.legs.indexOf(leg) + 1, j.legs.indexOf(leg2)).reduce((s, l) => s + (l.type === 'walk' ? l.min : 0), 0) : 0;
   startSession('ruta', async (sess) => {
     const t = new Date(), mins = t.getHours() * 60 + t.getMinutes();
-    const boarding = mins >= leg.dep - 2; // ya es la hora de subir: interesa el bus que acaba de pasar
-    const obs = [];
-    let early = false; // el tiempo real lo sitúa antes del principio de este viaje: está acabando el anterior
-    await Promise.all([...before, ...(boarding ? after : [])].map(async (i) => {
-      try {
-        const est = await fetchLive(codes[i]);
-        for (const e of est) {
-          if (!sameLine(e.linea, r.s) || e.metros == null) continue;
-          const pos = along[i] - e.metros;
-          if (pos >= 0 && pos <= (boarding ? alightAlong : boardAlong)) obs.push({ pos, min: e.minutos, metros: e.metros });
-          else if (pos < 0) early = true;
-        }
-      } catch { /* sin datos */ }
-    }));
+    // Al segundo tramo se pasa a su hora de subir, salvo que sigas en el primer bus (con retraso), con tope.
+    if (T2 && !sess.second && mins >= leg2.dep - 2 && (!sess.riding1 || mins > leg.arr + 10)) {
+      sess.second = true;
+      sess.approach?.remove();
+    }
+    // Un solo tramo: antes de subir al primero, el primero; ya en el segundo, el segundo.
+    if (!T2 || sess.second || mins < leg.dep - 2) {
+      const T = T2 && sess.second ? T2 : T1;
+      const res = await followLeg(T, mins);
+      if (busSession !== sess) return;
+      mergeBuses(sess, res.found);
+      if (res.riding) { setBusNote(''); clearLiveTexts(); } // ya en marcha después de tu parada: solo el bus
+      else setBusNote(legNoteHtml(T, res));
+      return;
+    }
+    // Vas en el primer bus (o es su hora): se sigue y se dibuja el del transbordo acercándose a su parada.
+    // Menos paradas por tramo para no pasar de ~14 consultas cada 10 s.
+    const [res1, o2] = await Promise.all([followLeg(T1, mins, 3), legObs(T2, T2.before.slice(0, 5), T2.boardAlong)]);
     if (busSession !== sess) return;
-    const groups = clusterPositions(obs);
-    const coming = groups.filter((g) => g.pos <= boardAlong).sort((a, b) => b.pos - a.pos); // el más cercano a tu parada, primero
-    // Ya pasado tu parada: solo el que pudo salir de ella a su hora o después (≈ 500 m por minuto desde la
-    // hora de subida); uno más adelantado es el viaje anterior. El más retrasado de esos es el tuyo.
-    const gone = groups.filter((g) => g.pos > boardAlong && g.pos - boardAlong <= Math.max(1, mins - leg.dep + 1) * 500)
-      .sort((a, b) => a.pos - b.pos);
-    const mine = gone[0] || coming[0];
-    const found = [...coming, ...gone.slice(0, 1)].map((g) => ({ key: `r${leg.pi}`, track, pos: g.pos, speed: speedFrom(g.items),
-      stopAt: g.pos > boardAlong ? alightAlong : boardAlong, label: r.s, color: r.c, hl: g === mine }));
+    sess.riding1 = res1.riding;
+    // Tu bus del transbordo: el que llega a su parada a la hora más parecida a la del horario
+    const target = leg2.dep - mins;
+    let mine2 = null, eta2 = 0;
+    for (const g of clusterPositions(o2.obs)) {
+      const e = etaAt(T2, g, leg2.fromPos);
+      if (!mine2 || Math.abs(e - target) < Math.abs(eta2 - target)) { mine2 = g; eta2 = e; }
+    }
+    const found = [...res1.found];
+    if (mine2) {
+      found.push({ key: 'b', track: T2.track, pos: mine2.pos, speed: speedFrom(mine2.items), stopAt: T2.boardAlong, label: T2.r.s, color: T2.r.c, hl: true });
+      if (!sess.approach) { // por dónde llega: línea fina de puntos hasta la parada de transbordo
+        const far = T2.along[T2.before[Math.min(4, T2.before.length - 1)]]; // la parada consultada más lejana
+        const from = Math.max(0, Math.min(mine2.pos, far ?? mine2.pos) - 150);
+        sess.approach = L.polyline(trackSlice(T2.track, from, T2.boardAlong), { color: T2.r.c, weight: 3, opacity: 0.6, dashArray: '2 7', lineCap: 'round', interactive: false }).addTo(busLayer);
+      }
+    }
     mergeBuses(sess, found);
-    const note = document.getElementById('busNote');
-    if (mine && mine === gone[0]) {
-      // Ya en marcha después de tu parada: solo el bus en el mapa, sin textos (si vas montado, sobran).
-      if (note) note.innerHTML = '';
-      document.getElementById('liveFirst')?.replaceChildren();
-      document.querySelectorAll('#liveHead .live-note.muted').forEach((n) => n.remove());
-    } else if (note) note.innerHTML = mine
-      ? `${icon('bus')} Tu ${esc(r.s)} (destacado) está a unos ${Math.max(0, Math.round((boardAlong - mine.pos) / 10) * 10)} m de la parada · posición aproximada<button class="link-btn" data-showbus>${icon('pin')} Ver en el mapa</button>`
-      : early ? `${icon('bus')} Tu ${esc(r.s)} está acabando su recorrido anterior; aparecerá en el mapa cuando empiece el tuyo.`
-      : '';
+    if (res1.mine && !res1.riding) { setBusNote(legNoteHtml(T1, res1)); return; } // tu primer bus aún no ha llegado a tu parada
+    if (res1.riding) clearLiveTexts();
+    if (!mine2) { setBusNote(o2.early ? earlyText(T2.r.s) : ''); return; }
+    // Cuándo llegas tú a la parada del transbordo: tu bus hasta la de bajada (o el horario, sin datos) + lo andado
+    const me = (res1.mine ? etaAt(T1, res1.mine, leg.toPos) : Math.max(0, leg.arr - mins)) + walkMid;
+    const stop = esc(state.stops[plannerData.patterns[leg2.pi].stops[leg2.fromPos]].name);
+    const inMin = (m) => (m <= 0 ? 'menos de 1 min' : `unos ${m} min`);
+    const line2 = esc(T2.r.s);
+    if (eta2 < me) setBusNote(`${icon('alert')} Puede que pierdas el ${line2}: llega a ${stop} en ${inMin(eta2)}; tú, en ${inMin(me)}${showBusBtn('b')}`, true);
+    else setBusNote(`${icon('bus')} Tu ${line2} llega a ${stop} en ${inMin(eta2)}; tú, en ${inMin(me)}${showBusBtn('b')}`);
   });
 }
 

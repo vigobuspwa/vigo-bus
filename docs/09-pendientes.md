@@ -30,7 +30,6 @@ Hoja de ruta del proyecto. Mantenerla al día: quitar lo que se termine (queda e
   - Qué medir: pantallas más usadas, búsquedas de rutas, uso de la instalación como app, errores.
 
 ## Ideas
-- Detalle de ruta: dibujar también el bus del **segundo tramo** (transbordo) acercándose a la parada de transbordo.
 - «Avísame cuando falten X minutos» (notificación). Sin servidor solo funciona con la app abierta
   o en segundo plano reciente; con un pequeño servidor (p. ej. Cloudflare Workers) sería fiable.
 - Capas de otros transportes del portal de Vigo: aparcamientos con plazas libres, estaciones de
@@ -44,5 +43,6 @@ Hoja de ruta del proyecto. Mantenerla al día: quitar lo que se termine (queda e
 
 ## Problemas conocidos
 - Firefox Android: pantalla gris al salir con Atrás (ver doc 07). No tiene arreglo desde la web.
-- El tiempo real solo mide el primer autobús de una ruta; los siguientes se suponen a su hora.
+- En la lista de rutas, el tiempo real solo mide el primer autobús; los siguientes se suponen a su hora (en el
+  detalle, yendo en el primero, sí se ve el del transbordo). Con tres o más buses, solo se siguen los dos primeros.
 - La posición de los autobuses es **estimada** (±250 m aprox.); dos buses muy seguidos pueden verse como uno.

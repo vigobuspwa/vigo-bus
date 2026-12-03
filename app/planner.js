@@ -683,8 +683,9 @@ function viewRutaDetalle(i) {
   // «Ver en el mapa» de la nota del bus (se reescribe cada 10 s; el clic se recoge en la nota): centra el mapa
   // en tu bus, que puede quedar fuera de la vista del recorrido. Con el panel ampliado, se reduce para verlo.
   $('#busNote').onclick = (e) => {
-    if (!e.target.closest('[data-showbus]')) return;
-    const ll = busSession?.buses.find((b) => b.hl)?.marker?.getLatLng();
+    const btn = e.target.closest('[data-showbus]');
+    if (!btn) return;
+    const ll = busSession?.buses.find((b) => b.hl && b.key === btn.dataset.showbus)?.marker?.getLatLng();
     if (!ll) return;
     if (sheetState() === 'full') setSheet('half');
     setTimeout(() => focusMap(ll, Math.max(map.getZoom(), 15)), 50);

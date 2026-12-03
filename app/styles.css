@@ -562,6 +562,7 @@ a.btn-secondary { text-align: center; text-decoration: none; }
 .bus-mk span { font-size: 14px; text-shadow: none; }
 .bus-mk.hl { transform: translate(-50%, -50%) scale(1.25); box-shadow: 0 0 0 4px rgba(255,255,255,.7), 0 0 0 7px var(--lc, #333), 0 3px 10px rgba(0,0,0,.45); z-index: 2; }
 .bus-note { margin: 6px 4px; }
+.bus-note.warn { color: var(--warn); font-weight: 600; }
 
 /* Panel encogido: casi todo mapa, franja con el título */
 :root { --peek-h: 112px; }

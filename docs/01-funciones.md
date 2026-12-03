@@ -88,6 +88,10 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
   **los autobuses que vienen a tu parada** (el tuyo, destacado; «Ver en el mapa» en la nota lo centra, porque lejos
   queda fuera de la vista del recorrido). Desde la hora de subir, **tu bus se sigue
   dibujando después de tu parada, hasta la de bajada**, sin textos (si vas montado, sobran).
+- **Bus del transbordo**: con transbordo, desde la hora de subir al primer bus se dibuja también el del segundo
+  tramo acercándose a la parada de transbordo (destacado, con una línea fina de puntos por donde llega), y la nota
+  dice si llegas a enlazar: «Tu 5B llega a Praza de España en unos 9 min; tú, en unos 6» o, en ámbar, «Puede que
+  pierdas el 5B: …», con «Ver en el mapa». A la hora de subir al segundo se sigue solo ese, como al primero.
 - **Bus que empieza su recorrido en tu parada** (`fromPos === 0`) y sin dato de tiempo real: el tiempo real no lo da
   hasta que sale. Se explica en vez de «Sin tiempo real…»: «El 28 empieza en tu parada: sale a las 10:18» (resumen) y
   «La 28 empieza su recorrido en esta parada. Aparecerá en el tiempo real cuando salga.» (paso). Las circulares (C1)
