@@ -21,7 +21,8 @@ Cada decisión con su porqué. Antes de deshacer una, revisar el motivo.
 | Orden de rutas | Ahora: llegada · Salir a las: duración · Llegar a las: llegada | Al salir ya, importa a qué hora llegas (incluye la espera) |
 | Bus «muy justo» | No moverlo al final; aviso destacado | No sabemos si la persona llega a tiempo |
 | Rutas a < 150 m | «Estás a un paso», sin buscar bus | No tiene sentido coger el bus |
-| Festivos | Horario de domingo fuera de la semana publicada | Vitrasa solo publica una semana de calendario |
+| Festivos | Horario de domingo fuera de la semana publicada, y también dentro si el GTFS los publica con servicios de laborable | Vitrasa solo publica una semana de calendario, y esa semana puede traer un festivo mal publicado (el 8-12-2026 mezclaba laborable y domingo) |
+| GTFS «para Google» | No se usa; se sigue con el semanal | Es la semana publicada repetida durante meses: no da información nueva y repite sus errores en todas las semanas (los martes con los autobuses de domingo). Se puede revisar si el Concello lo corrige |
 | Festivos | Tabla anual a mano desde el DOG (Galicia + Vigo); Nager.Date solo de respaldo | No hay datos abiertos de festivos locales y Nager.Date fallaba con los gallegos; buscar en el DOG a diario sería pesado y poco fiable. Recordatorio: incidencia en GitHub (llega por correo); sin buscador automático del DOG (tarea anual corta y documentada; se rompería si cambia la web) |
 | Datos del usuario | Solo en el dispositivo; copia de seguridad manual | Privacidad; sin servidor. Sincronización descartada por ahora |
 | Manual e infografía | Versión principal en **verde** (color de Vitrasa); azules guardadas por si acaso | El mismo verde que la app |

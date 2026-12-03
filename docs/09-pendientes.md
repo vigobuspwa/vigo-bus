@@ -14,6 +14,9 @@ Hoja de ruta del proyecto. Mantenerla al día: quitar lo que se termine (queda e
   de noviembre falta, GitHub Actions abre una incidencia.
 - [ ] **Vigilar el horario de Vitrasa (GTFS)**: el 2026-12-01 seguía con la semana del 20 al 26 de noviembre
   (modificado el 19-11). Cuando haya historial, decidir si abrir una incidencia cuando pase X días sin cambiar.
+  Según el Concello, se actualiza cuando Vitrasa cambia los horarios (no cada semana).
+- [ ] **GTFS «para Google»** (doc 03): revisar si el Concello corrige los martes. Si su calendario fuera fiable,
+  valdría para quitar el aviso «Horario estimado» durante meses (hay que mantener los festivos de `FESTIVOS`).
 - [ ] **Línea «-»: averiguar qué servicio es.** La app ya lo muestra como «-» y «Fuera del horario publicado»
   (lo investigado, en doc 03). Para saber más: dejar un equipo consultando cada minuto, durante un día o más, la
   parada 14264 y alguna de Torrecedeira, y guardar cuándo aparece, con qué destino y por qué paradas pasa.

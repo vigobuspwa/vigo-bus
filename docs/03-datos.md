@@ -30,6 +30,16 @@
   variantes reales por día (nocturnos N1/C1 y N4 de viernes y sábado, refuerzos distintos el miércoles…);
   quitar los servicios que no van todos los días borraría esos nocturnos. Riesgo que queda: un servicio
   especial de un solo día dentro de la semana publicada se repetiría cada semana.
+- **Festivos dentro de la semana publicada** (`build_data.py`): si el GTFS publica un festivo de `FESTIVOS` con
+  servicios de laborable, se cambia por el horario de domingo (la semana del 4 al 10 de diciembre de 2026 traía el
+  8 de diciembre con laborable y domingo a la vez). Si un día de laborable solo aparece como festivo, su horario
+  habitual se copia del laborable más cercano de la misma semana (martes ← miércoles) y se avisa en el registro.
+- **GTFS «para Google»** (`https://datos.vigo.org/data/transporte/gtfs_vigo_google.zip`): el Concello lo prepara
+  con un calendario extendido (`calendar.txt` por rangos; el 2026-12-03 cubría del 4-11-2026 al 3-5-2027). Mismos
+  viajes, horas y paradas que el semanal, pero el calendario es **la semana publicada repetida**: no aporta nada
+  que la app no haga ya y arrastra sus errores (esa semana, los servicios de domingo marcados también los
+  **martes**, por el festivo del día 8). Solo marca algunos festivos (8 y 25 de diciembre). No se usa; según el
+  Concello, el GTFS se actualiza cuando Vitrasa cambia los horarios. `build_data.py` acepta los dos formatos.
 - **La web de Vitrasa no sirve como fuente secundaria** (mirado 2026-12-01): su servicio interno solo da
   horas de salida de cabecera por línea, llega ~1 semana adelante y devuelve días vacíos incoherentes.
 - Horarios con horas ≥ 24:00 (madrugada) se tratan como del día anterior.

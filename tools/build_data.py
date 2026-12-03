@@ -9,6 +9,8 @@ import csv, io, json, math, os, sys, urllib.request, zipfile
 from collections import Counter, defaultdict
 from datetime import date
 
+# GTFS semanal. Hay una versión «para Google» (gtfs_vigo_google.zip) con meses de calendario,
+# pero es esta misma semana repetida y no se usa: ver docs/03-datos.md y docs/08-decisiones.md.
 GTFS_URL = "https://datos.vigo.org/data/transporte/gtfs_vigo.zip"
 CALLES_URL = "https://datos.vigo.org/data/transporte/calles.csv"
 HOLIDAYS_URL = "https://date.nager.at/api/v3/PublicHolidays/{year}/ES"
@@ -136,45 +138,90 @@ def main():
             "d": [],
         })
 
-    # Días de servicio: el calendario publicado cubre una semana tipo, así que
-    # guardamos para cada servicio una máscara de días de la semana (lun=bit0).
-    # Además guardamos las fechas exactas: si el GTFS cubre el día de hoy, la app
-    # las usa (festivos incluidos); si no, recurre al mismo día de la semana.
-    svc_days = defaultdict(int)
+    # Días de servicio. El GTFS «para Google» trae calendar.txt con rangos de meses y
+    # calendar_dates.txt con excepciones (1 = añade el día, 2 = lo quita); el semanal solo trae
+    # fechas sueltas. Guardamos para cada servicio una máscara de días de la semana (lun=bit0),
+    # que la app usa fuera del calendario, y sus fechas exactas, que usa dentro.
+    holidays = fetch_holidays()
+    names = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+    to_date = lambda s: date(int(s[:4]), int(s[4:6]), int(s[6:]))
+    svc_days = defaultdict(int)       # máscara según calendar.txt
+    svc_days_cd = defaultdict(int)    # máscara según fechas añadidas (si no hay calendar.txt)
     svc_dates = defaultdict(set)
+    svc_range = {}                    # servicio -> (primera, última fecha) de calendar.txt
     dates = set()
-    for cd in read(z, "calendar_dates.txt"):
-        if cd["exception_type"] != "1":
-            continue
-        d = date(int(cd["date"][:4]), int(cd["date"][4:6]), int(cd["date"][6:]))
-        svc_days[cd["service_id"]] |= 1 << d.weekday()
-        svc_dates[cd["service_id"]].add(int(cd["date"]))
-        dates.add(int(cd["date"]))
+    marked = set()                    # fechas con alguna excepción publicada
+    cdates = list(read(z, "calendar_dates.txt"))
     try:
         for c in read(z, "calendar.txt"):
-            names = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
-            if not c.get("service_id"):
+            sid = c.get("service_id")
+            if not sid:
                 continue
             for i, n in enumerate(names):
                 if c.get(n) == "1":
-                    svc_days[c["service_id"]] |= 1 << i
-            # Rango de calendar.txt: expandimos a fechas concretas.
+                    svc_days[sid] |= 1 << i
             try:
-                d0 = date(int(c["start_date"][:4]), int(c["start_date"][4:6]), int(c["start_date"][6:]))
-                d1 = date(int(c["end_date"][:4]), int(c["end_date"][4:6]), int(c["end_date"][6:]))
+                d0, d1 = to_date(c["start_date"]), to_date(c["end_date"])
             except (KeyError, ValueError):
                 continue
+            svc_range[sid] = (int(c["start_date"]), int(c["end_date"]))
             for k in range((d1 - d0).days + 1):
                 d = date.fromordinal(d0.toordinal() + k)
                 if c.get(names[d.weekday()]) == "1":
                     di = int(d.strftime("%Y%m%d"))
-                    svc_dates[c["service_id"]].add(di)
+                    svc_dates[sid].add(di)
                     dates.add(di)
     except KeyError:
         pass
-    for cd in read(z, "calendar_dates.txt"):
-        if cd["exception_type"] == "2":
-            svc_dates[cd["service_id"]].discard(int(cd["date"]))
+    for cd in cdates:
+        di = int(cd["date"])
+        marked.add(di)
+        if cd["exception_type"] == "1":
+            svc_dates[cd["service_id"]].add(di)
+            dates.add(di)
+            if di not in holidays:  # un festivo con horario de domingo no es «un martes»
+                svc_days_cd[cd["service_id"]] |= 1 << to_date(cd["date"]).weekday()
+        elif cd["exception_type"] == "2":
+            svc_dates[cd["service_id"]].discard(di)
+    for sid, m in svc_days_cd.items():
+        if not svc_days.get(sid):
+            svc_days[sid] = m
+
+    # Si un día de laborable solo aparece en la semana publicada como festivo (p. ej., el martes
+    # es 8 de diciembre), no sabemos cómo es ese día normalmente: se copia el laborable más
+    # cercano de la misma semana (martes ← miércoles ← lunes…).
+    for b in range(5):
+        if any(m & (1 << b) for m in svc_days.values()):
+            continue
+        for o in sorted((o for o in range(5) if o != b), key=lambda o: (abs(o - b), -o)):
+            if any(m & (1 << o) for m in svc_days.values()):
+                for sid in svc_days:
+                    if svc_days[sid] & (1 << o):
+                        svc_days[sid] |= 1 << b
+                dias = ["lunes", "martes", "miércoles", "jueves", "viernes"]
+                print(f"aviso: el {dias[b]} solo aparece como festivo; se usa el horario del {dias[o]}")
+                break
+
+    # Festivos de la tabla FESTIVOS dentro del calendario publicado: van con el horario de
+    # domingo. Solo se corrige el día si el GTFS no lo trae ya así: no lo marca (el calendario
+    # largo es una proyección) o le pone servicios de laborable (el semanal mezcló los dos el
+    # 2026-12-08). Un festivo publicado solo con servicios de domingo se respeta tal cual.
+    if dates:
+        lo, hi = min(dates), max(dates)
+        sunday = lambda sid: svc_days.get(sid, 0) & (1 << 6)
+        for h in holidays:
+            if not (lo <= h <= hi):
+                continue
+            active = [sid for sid, ds in svc_dates.items() if h in ds]
+            if h in marked and active and all(sunday(sid) for sid in active):
+                continue
+            for sid, ds in svc_dates.items():
+                r0, r1 = svc_range.get(sid, (lo, hi))
+                ds.discard(h)
+                if sunday(sid) and r0 <= h <= r1:
+                    ds.add(h)
+            print(f"festivo {h}: horario de domingo")
+
     services, svc_idx = [], {}
 
     trips = {}
@@ -280,7 +327,7 @@ def main():
             flat += [m, ti]
         sched[code] = flat
 
-    meta = {"first_date": min(dates), "last_date": max(dates), "holidays": fetch_holidays()}
+    meta = {"first_date": min(dates), "last_date": max(dates), "holidays": holidays}
 
     def dump(name, obj):
         with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
