@@ -607,8 +607,10 @@ body.map-split.sheet-peek .sheet-handle span { width: 56px; opacity: .8; }
 /* Lugares: icono en un círculo de color suave (--c según el tipo: casa, trabajo…) */
 .pic { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; vertical-align: middle;
   --pc: var(--c); color: var(--pc); background: color-mix(in srgb, var(--pc) 14%, var(--surface)); border: 1.5px solid color-mix(in srgb, var(--pc) 35%, transparent); }
-/* --cd: tono opcional para el modo oscuro (el amarillo de Avisos es ocre en claro para que se lea sobre blanco) */
-:root:where([data-theme="dark"]) .pic { --pc: var(--cd, var(--c)); }
+/* En oscuro, el color aclarado igual que en la barra inferior (72 % del color + blanco), para que cada acceso
+   coincida con su pestaña y se lea sobre el fondo oscuro. --cd: tono propio para el oscuro (Avisos: el ocre
+   de claro pasa a amarillo vivo). */
+:root:where([data-theme="dark"]) .pic { --pc: var(--cd, color-mix(in srgb, var(--c) 72%, #fff)); }
 .pic .ic { width: 19px; height: 19px; vertical-align: 0; }
 .pic.sm { width: 24px; height: 24px; border-width: 1px; } .pic.sm .ic { width: 14px; height: 14px; }
 .place-link { display: flex; align-items: center; gap: 12px; min-width: 0; }

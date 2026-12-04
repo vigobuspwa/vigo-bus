@@ -216,6 +216,8 @@ final y el principio son contiguos.
   Nombres: walk, bus, pencil, pin, alert, clock, history, wheel, lock, settings, map, slow, share,
   download, upload, trash, home, work, study, gym, star, flag, depart. Se ven igual en todos los móviles y respetan
   paletas y modo oscuro.
+- **Círculos de color** (`.pic`, `--c`): en oscuro, el color mezclado con un 28 % de blanco, como en la barra
+  inferior (o `--cd` si lo trae, p. ej. Avisos), para que cada acceso coincida con su pestaña.
 - **Lugares**: `placeIcon(nombre, sm)` (planner.js) = icono en un círculo de color suave (`.pic`, `--c`).
   Tipo por el nombre (`placeKind`): casa roja `#e03131` (antes naranja; el naranja es ahora de Cerca), trabajo marrón `#9c6b30`, estudios azul
   `#1c7ed6`, gimnasio morado `#7048e8`, otros estrella amarilla `#d9a400` (`PLACE_COLORS`).
