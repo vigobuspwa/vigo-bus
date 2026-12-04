@@ -1160,10 +1160,10 @@ const HOME_BLOCKS = { last: ['Última ruta', 'La de las últimas 12 horas'], go:
 const HOME_ACTS = [
   { id: 'mapa', href: '#/mapa', c: '#0a7d3e', ic: 'map', label: 'Mapa' },
   { id: 'ruta', href: '#/ruta', c: '#1c7ed6', ic: 'route', label: 'Cómo llegar' },
-  { id: 'cerca', href: '#/cerca', c: '#2f9e44', ic: 'pin', label: 'Paradas cerca' },
+  { id: 'cerca', href: '#/cerca', c: '#e8590c', ic: 'pin', label: 'Paradas cerca' },
   { id: 'lineas', href: '#/lineas', c: '#c2255c', ic: 'bus', label: 'Líneas' },
   { id: 'horarios', href: '#/horarios', c: '#7048e8', ic: 'clock', label: 'Horarios' },
-  { id: 'avisos', href: '#/avisos', c: '#e8590c', ic: 'bell', label: 'Avisos' },
+  { id: 'avisos', href: '#/avisos', c: '#b88a00', cd: '#f2b300', ic: 'bell', label: 'Avisos' }, // cd: tono para el modo oscuro
 ];
 function homeConf() {
   const c = lsGet(HOME_KEY, {});
@@ -1173,7 +1173,7 @@ function homeConf() {
 }
 const setHomeConf = (c) => lsSet(HOME_KEY, c);
 const actTile = (a) => {
-  const t = homeTile(a.href, a.c, a.ic, a.label);
+  const t = homeTile(a.href, a.cd ? `${a.c};--cd:${a.cd}` : a.c, a.ic, a.label);
   return a.id === 'avisos' ? t.replace('</a>', '<b class="home-badge" id="homeAvisosBadge" hidden></b></a>') : t; // contador de avisos
 };
 const actsGrid = (list) => `<nav class="acts" aria-label="Secciones" style="--cols:${actsCols(list.length)}">${list.map(actTile).join('')}</nav>`;

@@ -130,8 +130,22 @@ body.map-split .style-menu { bottom: calc(52% + 74px); }
   flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600;
 }
-.tabbar a.active { color: var(--brand); }
-:where([data-theme="dark"]) .tabbar a.active { color: var(--accent); }
+/* Cada pestaña con el color de su acceso en Inicio (--c); en oscuro, un tono más claro para que se lea.
+   La activa: fondo suave de su color tras el icono y el texto en su color y en negrita. */
+.tabbar a { --tc: var(--c, var(--muted)); }
+.tabbar a[data-tab="inicio"] { --c: #0c8599; }
+.tabbar a[data-tab="mapa"] { --c: #0a7d3e; }
+.tabbar a[data-tab="ruta"] { --c: #1c7ed6; }
+.tabbar a[data-tab="cerca"] { --c: #e8590c; }
+.tabbar a[data-tab="lineas"] { --c: #c2255c; }
+.tabbar a[data-tab="avisos"] { --c: #b88a00; }
+:root:where([data-theme="dark"]) .tabbar a { --tc: color-mix(in srgb, var(--c) 72%, #fff); }
+:root:where([data-theme="dark"]) .tabbar a[data-tab="avisos"] { --tc: #f2b300; }
+.tabbar svg { box-sizing: content-box; padding: 3px 12px; border-radius: 14px; color: var(--tc); }
+.tabbar a.active { color: var(--tc); font-weight: 800; }
+.tabbar a.active svg { background: color-mix(in srgb, var(--tc) 15%, var(--surface)); }
+:root:where([data-theme="dark"]) .tabbar a.active svg { background: color-mix(in srgb, var(--tc) 24%, var(--surface)); }
+.tabbar .badge { top: -4px; right: 0; }
 
 /* Cards & lists */
 h2 { font-family: var(--display); font-weight: 700; font-size: 24px; line-height: 1.1; letter-spacing: .005em; margin: 6px 4px 12px; }
@@ -542,11 +556,14 @@ a.btn-secondary { text-align: center; text-decoration: none; }
 :root:where([data-theme="dark"]) { --accent: var(--accent-d); --ok: #3ccf7f; }
   :root:where([data-theme="dark"]):not([data-palette]), :root:where([data-theme="dark"])[data-palette="vitrasa"] { --ok: #7ab8ff; }
 /* Acentos sobre superficies: siempre --accent (legible en claro y en oscuro) */
-.tabbar a.active, .plan-btns a, .plan-btns button, .refresh-btn, .link-btn, .btn-secondary, .pick-banner button,
+.plan-btns a, .plan-btns button, .refresh-btn, .link-btn, .btn-secondary, .pick-banner button,
 .fab { color: var(--accent); }
 .plan-btns a, .plan-btns button, .btn-secondary { border-color: var(--accent); }
 .fab { color: var(--accent); }
-:root[data-palette="contraste"] .tabbar a.active { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+/* Alto contraste: barra sin colores por pestaña (gris y la activa con el acento, subrayada) */
+:root[data-palette="contraste"] .tabbar a { --tc: var(--muted); }
+:root[data-palette="contraste"] .tabbar a.active { --tc: var(--accent); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+:root[data-palette="contraste"] .tabbar a.active svg { background: none; }
 :root[data-palette="contraste"] .topbar { border-bottom: 3px solid #ffd400; }
 
 /* Ajustes: tarjetas de paleta */
@@ -589,7 +606,9 @@ body.map-split.sheet-peek .sheet-handle span { width: 56px; opacity: .8; }
 .fe-btn .ic { width: 17px; height: 17px; vertical-align: middle; }
 /* Lugares: icono en un círculo de color suave (--c según el tipo: casa, trabajo…) */
 .pic { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; vertical-align: middle;
-  color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--surface)); border: 1.5px solid color-mix(in srgb, var(--c) 35%, transparent); }
+  --pc: var(--c); color: var(--pc); background: color-mix(in srgb, var(--pc) 14%, var(--surface)); border: 1.5px solid color-mix(in srgb, var(--pc) 35%, transparent); }
+/* --cd: tono opcional para el modo oscuro (el amarillo de Avisos es ocre en claro para que se lea sobre blanco) */
+:root:where([data-theme="dark"]) .pic { --pc: var(--cd, var(--c)); }
 .pic .ic { width: 19px; height: 19px; vertical-align: 0; }
 .pic.sm { width: 24px; height: 24px; border-width: 1px; } .pic.sm .ic { width: 14px; height: 14px; }
 .place-link { display: flex; align-items: center; gap: 12px; min-width: 0; }

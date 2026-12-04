@@ -3,6 +3,9 @@
 Formato: fecha · qué cambia (y por qué si no es obvio). **Añadir una entrada por cada cambio publicado.**
 Lo más reciente, arriba.
 
+## 2026-12-04
+- **Color en la barra inferior**: cada pestaña lleva el color de su acceso en Inicio (Inicio, en turquesa). La activa se marca con un fondo suave de su color detrás del icono y el texto en su color y en negrita, no solo con el color. Para que los seis colores se distingan, **Cerca pasa a naranja** y **Avisos a amarillo** (ocre en modo claro, para que se lea sobre blanco), también en los accesos de Inicio. El lugar **Casa** pasa de naranja a **rojo**, para no repetir el naranja de Cerca. En oscuro, tonos algo más claros. Con la paleta Alto contraste la barra sigue en blanco y negro. Maqueta vista (opción A). Manual actualizado.
+
 ## 2026-12-03
 - **Festivos dentro de la semana publicada**: el GTFS de esta semana (4–10 de diciembre) pone el **8 de diciembre** con los autobuses de laborable y los de domingo a la vez (2.617 viajes; un domingo tiene 859). Además, como ese martes es el único de la semana, los martes siguientes salían igual. Ahora `build_data.py` da el horario de domingo a los festivos de la tabla `FESTIVOS` que el GTFS publique con servicios de laborable o no marque, y si un día de laborable solo aparece como festivo, copia el horario del laborable más cercano de esa semana (el martes, del miércoles). Se estudió también el GTFS «para Google» del Concello (`gtfs_vigo_google.zip`, hasta mayo de 2027): es la semana publicada repetida, con el mismo error en todos los martes, y no se usa (doc 03, doc 08).
 - Ajustes y Mis datos ya no se enlazan entre sí (los dos están en el menú del saludo de Inicio). Arreglo: «Permitida, pero desactivada en la app» salía partida («Permitida , pero…»).

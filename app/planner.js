@@ -858,7 +858,7 @@ const PLACES_KEY = 'vigobus.places', RECENT_KEY = 'vigobus.recent';
 const getPlaces = () => lsGet(PLACES_KEY, []);
 const setPlaces = (v) => lsSet(PLACES_KEY, v);
 /* Tipo de lugar según su nombre: icono y color del círculo (naranja casa, marrón trabajo…). */
-const PLACE_COLORS = { home: '#e8590c', work: '#9c6b30', study: '#1c7ed6', gym: '#7048e8', star: '#d9a400' };
+const PLACE_COLORS = { home: '#e03131', work: '#9c6b30', study: '#1c7ed6', gym: '#7048e8', star: '#d9a400' };
 function placeKind(name) {
   const n = norm(name);
   if (/^(casa|home|mi casa)/.test(n)) return 'home';

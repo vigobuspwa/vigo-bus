@@ -131,6 +131,14 @@ final y el principio son contiguos.
 - Resultados de búsqueda y aviso «Toca el mapa…» se colocan debajo del buscador flotante. En modo
   oscuro, la caja y el botón llevan un borde fino para separarse del mapa.
 
+## Barra inferior (`.tabbar`)
+- Cada pestaña con el color de su acceso en Inicio (`--c` por `data-tab` en styles.css); Inicio, que no tiene
+  acceso, en turquesa `#0c8599`. En oscuro, el color mezclado con un 28 % de blanco (`--tc`), y Avisos en
+  `#f2b300`. El texto de las inactivas, gris (`--muted`).
+- Activa: fondo suave de su color tras el icono (píldora de 46×28 px: el SVG lleva `padding: 3px 12px`) y texto
+  en su color y en negrita (800): no depende solo del color.
+- Paleta Alto contraste: sin colores por pestaña; gris y la activa con el acento, en negrita y subrayada.
+
 ## Inicio (`viewInicio`, app.js)
 - `body.home`: sin barra inferior (el aviso `#toast` baja). De arriba abajo: saludo (`.home-hi`, 28 px),
   última ruta (`.last-mini`: icono del lugar o de historial, texto en dos líneas, botones iguales `.lm-btn`
@@ -138,8 +146,9 @@ final y el principio son contiguos.
   muestra hasta una búsqueda nueva), «Ir a…» (`.go-row`, círculos `.pic` de 58 px, se desliza
   de lado; «Añadir» con borde discontinuo), 6 accesos (`.acts`, rejilla de `--cols` columnas según el número, `actsCols()`: 6 → 3; círculo de 46 px con
   color propio y texto debajo; contador `.home-badge` en Avisos) y «Tus paradas».
-- Colores de los accesos: Mapa verde, Cómo llegar azul, Cerca verde claro, Líneas rosa, Horarios morado,
-  Avisos naranja.
+- Colores de los accesos (`HOME_ACTS`): Mapa verde `#0a7d3e`, Cómo llegar azul `#1c7ed6`, Cerca naranja
+  `#e8590c`, Líneas rosa `#c2255c`, Horarios morado `#7048e8`, Avisos amarillo (ocre `#b88a00` en claro, para
+  llegar a 3:1 sobre blanco; `#f2b300` en oscuro, con `cd` → `--cd` en el `.pic`). Todos distintos entre sí.
 - Saludo (`.home-hi`) en una línea con `.hi-btn` (46 px, icono de ajustes) y su menú `.hi-menu` (filas de 48 px:
   Mis datos y Ajustes con su círculo gris; antes, «Todos los accesos» con icono de cuadrícula si hay alguno
   oculto). El menú es un paso de la navegación (`'m'`): Atrás lo cierra; un toque fuera solo lo cierra.
@@ -208,7 +217,7 @@ final y el principio son contiguos.
   download, upload, trash, home, work, study, gym, star, flag, depart. Se ven igual en todos los móviles y respetan
   paletas y modo oscuro.
 - **Lugares**: `placeIcon(nombre, sm)` (planner.js) = icono en un círculo de color suave (`.pic`, `--c`).
-  Tipo por el nombre (`placeKind`): casa naranja `#e8590c`, trabajo marrón `#9c6b30`, estudios azul
+  Tipo por el nombre (`placeKind`): casa roja `#e03131` (antes naranja; el naranja es ahora de Cerca), trabajo marrón `#9c6b30`, estudios azul
   `#1c7ed6`, gimnasio morado `#7048e8`, otros estrella amarilla `#d9a400` (`PLACE_COLORS`).
 - Se quedan como texto: ★/☆ de favoritas (decisión), → ✕ ✓ ▲▼, y los **emojis de los textos que se
   comparten** (WhatsApp…), donde no caben dibujos. El 🚌 de los marcadores del mapa, pendiente (mejora 6).
