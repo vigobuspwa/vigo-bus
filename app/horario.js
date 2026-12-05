@@ -40,7 +40,8 @@ function scheduleNote(d) {
 /* Salidas con la hora completa, agrupadas por franjas del día. Hoy se empieza por la
    siguiente salida; las anteriores quedan plegadas tras un botón. */
 const PERIODS = [['Madrugada', 0, 360], ['Mañana', 360, 840], ['Tarde', 840, 1260], ['Noche', 1260, 1440]];
-function renderDepartures(deps, showLine) {
+/* code: en el horario de una parada, cada salida abre su línea en el mapa. */
+function renderDepartures(deps, showLine, code = null) {
   if (!deps.length) return `<div class="card"><div class="empty">No hay salidas este día.</div></div>`;
   const now = new Date();
   const isToday = ymd(horarioState.date) === ymd(now);
@@ -58,7 +59,9 @@ function renderDepartures(deps, showLine) {
     if (!list.length) return '';
     return `<div class="dep-period">${name}</div><div class="dep-grid">${list.map((d) => {
       const cls = isToday && d.min < nowMin ? 'past' : d.min === nextMin ? 'next' : '';
-      return `<span class="dep ${cls}" title="${esc(d.headsign)}"><b>${fmtTime(d.min)}</b>${showLine ? chip(d.route, false, false) : ''}</span>`;
+      const inner = `<b>${fmtTime(d.min)}</b>${showLine ? chip(d.route, false, false) : ''}`;
+      if (code != null) return depLink(d.route, code, d.headsign, d.min, inner, `dep ${cls}`.trim());
+      return `<span class="dep ${cls}" title="${esc(d.headsign)}">${inner}</span>`;
     }).join('')}</div>`;
   }).join('')}</div>`;
   return html;
@@ -116,7 +119,8 @@ async function viewHorario(kind, a, b) {
         ${linesHere.map((ri) => `<button data-line="${ri}" class="${horarioState.line === ri ? 'on' : ''}">${esc(state.routes[ri].s)}</button>`).join('')}
       </div>` : ''}
       ${kind === 'linea' && state.routes[+a].d.length > 1 ? `<div class="seg">${state.routes[+a].d.map((x, i) => `<button data-hdir="${i}" class="${i === (+b || 0) ? 'on' : ''}">→ ${esc(x.h)}</button>`).join('')}</div>` : ''}
-      ${renderDepartures(deps, kind === 'parada' && horarioState.line == null)}
+      ${kind === 'parada' && deps.length ? TAP_HINT : ''}
+      ${renderDepartures(deps, kind === 'parada' && horarioState.line == null, kind === 'parada' ? code : null)}
       <p class="hint">Horario programado. Los festivos se tratan como domingo.</p>`;
     const shift = (n) => { const d = new Date(horarioState.date); d.setDate(d.getDate() + n); horarioState.date = d; horarioState.showPast = false; render(); };
     $('#hPast')?.addEventListener('click', () => { horarioState.showPast = !horarioState.showPast; render(); });

@@ -79,6 +79,7 @@ const ICON_PATHS = {
   go: '<path d="M5 12h13"/><path d="m13 6 6 6-6 6"/>',
   swap: '<path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/>',
   depart: '<path d="M3 11 21 3l-8 18-2-8z"/>',
+  tap: '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10"/><path d="M12 10V8.5a1.5 1.5 0 0 1 3 0V11"/><path d="M15 11v-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.6-2.2L4.2 15.6a1.5 1.5 0 0 1 2.3-1.9L9 16"/>',
 };
 const icon = (k) => `<svg class="ic ic-${k}" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[k]}</svg>`;
 
@@ -123,6 +124,15 @@ function dirForArrival(ri, code, ruta) {
   }
   return dirAtStop(ri, code);
 }
+/* Salida del horario que se puede tocar: abre la línea en el sentido de ese viaje (por su destino) con la
+   parada marcada, como una llegada en tiempo real. Sin servicio esta semana, casilla sin enlace. */
+function depLink(ri, code, headsign, min, inner, cls = '') {
+  const r = state.routes[ri];
+  const c = cls ? ` class="${cls}"` : '';
+  if (!hasService(r)) return `<div${c} title="${esc(headsign)}">${inner}</div>`;
+  return `<a${c} href="#/linea/${ri}/${dirForArrival(ri, code, headsign)}/${code}" title="${esc(headsign)}" aria-label="Línea ${esc(r.s)} a las ${fmtTime(min)}, hacia ${esc(headsign)}. Ver en el mapa">${inner}</a>`;
+}
+const TAP_HINT = `<p class="hint tap-hint">${icon('tap')}Toca una salida para ver su recorrido en el mapa.</p>`;
 function chipByName(name) {
   const n = String(name ?? '').trim() || '-';
   const ri = lineByName(n);
@@ -949,6 +959,7 @@ async function viewParada(code) {
     <h3>Horario programado (próximas 2 h)</h3>
     <div id="schedNote"></div>
     <div class="card" id="sched">${skel(2)}</div>
+    <div id="schedTap"></div>
     <p class="hint" id="schedHint"></p>`);
   $('#favBtn', p).onclick = (e) => {
     const on = toggleFav(code);
@@ -989,8 +1000,9 @@ async function viewParada(code) {
       $('#schedNote').innerHTML = est;
       $('#schedHint').textContent = est ? '' : 'Horario publicado por Vitrasa. Los festivos van con el horario de domingo.';
       $('#sched').innerHTML = next.length
-        ? `<div class="sched">${next.map((n) => `<div title="${esc(n.headsign)}">${chip(n.route, false, false)}${fmtTime(n.min)}</div>`).join('')}</div>`
+        ? `<div class="sched">${next.map((n) => depLink(n.route, code, n.headsign, n.min, `${chip(n.route, false, false)}${fmtTime(n.min)}`)).join('')}</div>`
         : `<div class="empty">Sin salidas programadas en las próximas 2 horas.</div>`;
+      $('#schedTap').innerHTML = next.length ? TAP_HINT : '';
     } catch {
       if ($('#sched')) $('#sched').innerHTML = `<div class="empty">No se pudo cargar el horario.</div>`;
     }

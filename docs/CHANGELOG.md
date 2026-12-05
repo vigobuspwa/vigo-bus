@@ -3,6 +3,9 @@
 Formato: fecha · qué cambia (y por qué si no es obvio). **Añadir una entrada por cada cambio publicado.**
 Lo más reciente, arriba.
 
+## 2026-12-05
+- **Salidas del horario que llevan al mapa**: en el horario completo de una parada y en «Horario programado (próximas 2 h)» del panel de la parada, cada salida se puede tocar y abre su línea en el mapa, en el sentido de ese viaje (según su destino) y con la parada marcada, igual que al tocar una llegada en tiempo real. Se toca la casilla entera, que mantiene su tamaño, y una frase lo indica. Atrás vuelve al horario en el mismo día. Maqueta vista. Manual actualizado.
+
 ## 2026-12-04
 - **Colores iguales en modo oscuro**: los círculos de color (accesos de Inicio, Todos los accesos, Ajustes → Pantalla de Inicio, lugares y menú del saludo) usan ahora en oscuro el mismo tono aclarado que la barra inferior. Antes la barra iba aclarada y los accesos no, y un mismo acceso salía en dos tonos; además, el verde, el rosa y el morado se leían mal sobre el fondo oscuro.
 - **Color en la barra inferior**: cada pestaña lleva el color de su acceso en Inicio (Inicio, en turquesa). La activa se marca con un fondo suave de su color detrás del icono y el texto en su color y en negrita, no solo con el color. Para que los seis colores se distingan, **Cerca pasa a naranja** y **Avisos a amarillo** (ocre en modo claro, para que se lea sobre blanco), también en los accesos de Inicio. El lugar **Casa** pasa de naranja a **rojo**, para no repetir el naranja de Cerca. En oscuro, tonos algo más claros. Con la paleta Alto contraste la barra sigue en blanco y negro. Maqueta vista (opción A). Manual actualizado.

@@ -35,7 +35,8 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
 - Avisos que la afectan en un **desplegable** discreto («5 avisos de servicio · Ver cuáles»), cerrado al
   entrar; al abrirlo, todos los títulos (cada uno lleva a Avisos) y «Ver los avisos completos». También en la línea.
 - **Llegadas en tiempo real** (cada 10 s y botón Actualizar), horario
-  programado de las próximas 2 h (con el aviso «ℹ️ Horario estimado» si Vitrasa no ha publicado el de hoy). En el mapa, el **bus más próximo de cada línea** (posición aproximada).
+  programado de las próximas 2 h (con el aviso «ℹ️ Horario estimado» si Vitrasa no ha publicado el de hoy;
+  cada salida se puede tocar, ver «Tocar una salida» en Horario completo). En el mapa, el **bus más próximo de cada línea** (posición aproximada).
 - Cada llegada: número de línea grande, destino, «a 830 m · pasa a las 16:32» y los minutos («3 min») a la
   derecha. En ≤ 3 min, en el color de tiempo real con un punto que late; a 0 min, **«Llegando»**.
 - Buses **fuera del horario publicado** (línea que no está en el GTFS; la API manda «-» en los que no llevan
@@ -55,6 +56,13 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
   habitual de ese día de la semana, o el de domingo si es festivo; si es hoy, invita a mirar el tiempo real).
   `estimateNote()` en `app.js` (lo usan `scheduleNote()` del horario, la parada y las rutas), estilo `.sched-note`.
 - Si el horario no se puede cargar (primera vez sin conexión), mensaje de error con **Reintentar**.
+- **Tocar una salida** (horario de una parada y «Horario programado» del panel de la parada) abre su línea en el
+  mapa en el sentido de ese viaje, con la parada marcada (`#/linea/IDX/SENTIDO/PARADA`, como una llegada en tiempo
+  real). El sentido sale del destino del viaje (`dirForArrival()` con su `headsign`). Se toca la casilla entera
+  (hora y línea), sin cambiar su tamaño; se oscurece al pulsarla y encima va la frase «Toca una salida para ver su
+  recorrido en el mapa» (`TAP_HINT`). `depLink()` en `app.js`; con una línea sin servicio esta semana la casilla no
+  es enlace. Atrás vuelve al horario en el mismo día (`horarioState`). En el horario de una línea no: ya se viene
+  de ella.
 
 ## Horarios (`#/horarios`, desde Inicio)
 - Pantalla de atajos al horario completo sin escribir: **Tus paradas** (favoritas), **Cerca de ti** (las 3
