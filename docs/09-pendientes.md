@@ -46,6 +46,9 @@ Hoja de ruta del proyecto. Mantenerla al día: quitar lo que se termine (queda e
 
 ## Problemas conocidos
 - Firefox Android: pantalla gris al salir con Atrás (ver doc 07). No tiene arreglo desde la web.
+- Samsung Internet (app instalada desde ese navegador): la barra de estado del teléfono tapa la parte de arriba
+  de la app (el buscador sale cortado). Con Chrome se ve bien. Sin comprobar ni arreglar; posible causa,
+  `viewport-fit=cover` en `index.html` (el teléfono dibuja la app bajo la barra y no da su alto).
 - En la lista de rutas, el tiempo real solo mide el primer autobús; los siguientes se suponen a su hora (en el
   detalle, yendo en el primero, sí se ve el del transbordo). Con tres o más buses, solo se siguen los dos primeros.
 - Tu ubicación en el mapa: probada solo con una posición simulada; queda comprobarla andando (precisión del halo,

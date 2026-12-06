@@ -3,6 +3,9 @@
 Formato: fecha · qué cambia (y por qué si no es obvio). **Añadir una entrada por cada cambio publicado.**
 Lo más reciente, arriba.
 
+## 2026-12-06
+- Doc 09: problema conocido con **Samsung Internet** (la barra de estado tapa la parte de arriba de la app instalada desde ese navegador).
+
 ## 2026-12-05
 - **Salidas del horario que llevan al mapa**: en el horario completo de una parada y en «Horario programado (próximas 2 h)» del panel de la parada, cada salida se puede tocar y abre su línea en el mapa, en el sentido de ese viaje (según su destino) y con la parada marcada, igual que al tocar una llegada en tiempo real. Se toca la casilla entera, que mantiene su tamaño, y una frase lo indica. Atrás vuelve al horario en el mismo día. Maqueta vista. Manual actualizado.
 
