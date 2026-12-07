@@ -22,7 +22,7 @@ jobs:
     outputs:
       publish: ${{ steps.data.outputs.publish }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Actualizar horarios desde datos.vigo.org
         id: data
@@ -85,9 +85,9 @@ jobs:
           echo "Versión: $v ($b)"
 
       - if: steps.data.outputs.publish == 'true'
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - if: steps.data.outputs.publish == 'true'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: app
 
@@ -108,11 +108,11 @@ jobs:
       # tiempo…). Se reintenta una vez al minuto para no mandar correos de error por eso.
       - id: deploy1
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       - if: steps.deploy1.outcome == 'failure'
         run: sleep 60
       - id: deploy2
         if: steps.deploy1.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       - id: deployment
         run: echo "page_url=${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url }}" >> "$GITHUB_OUTPUT"

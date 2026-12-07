@@ -14,6 +14,10 @@
 - Disparadores: `push` a `main`, **diario 04:17 UTC** (solo publica si cambian los datos) y manual
   (`gh workflow run pages.yml -R vigobuspwa/vigo-bus`).
 - GitHub desactiva las tareas programadas tras 60 días sin actividad; reactivar en Actions.
+- Acciones de GitHub usadas: `actions/checkout@v7`, `configure-pages@v6`, `upload-pages-artifact@v5` y
+  `deploy-pages@v5` (todas con Node 24). Si el registro avisa de que una usa una versión de Node obsoleta,
+  subirla a la versión mayor más reciente y leer antes sus notas de versión. `upload-pages-artifact` no sube
+  ficheros ocultos (que empiezan por punto) desde la v4: `app/` no debe tener ninguno.
 - Comprobar: `gh run list -R vigobuspwa/vigo-bus --limit 1` y `gh run watch <id> --exit-status`.
 
 ## Versiones y actualización en el móvil

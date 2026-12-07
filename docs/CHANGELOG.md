@@ -3,6 +3,9 @@
 Formato: fecha · qué cambia (y por qué si no es obvio). **Añadir una entrada por cada cambio publicado.**
 Lo más reciente, arriba.
 
+## 2026-12-07
+- **Acciones de GitHub actualizadas** en `pages.yml`: `checkout` v4 → v7, `configure-pages` v5 → v6, `upload-pages-artifact` v3 → v5 y `deploy-pages` v4 → v5. Las antiguas usaban Node 20, que GitHub da por obsoleto (avisaba en cada ejecución y acabará dejando de admitirlo). Ningún cambio de esas versiones afecta a la publicación (doc 07).
+
 ## 2026-12-06
 - Doc 09: problema conocido con **Samsung Internet** (la barra de estado tapa la parte de arriba de la app instalada desde ese navegador).
 
