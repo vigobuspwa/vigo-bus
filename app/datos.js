@@ -13,6 +13,7 @@ const BACKUP_KEYS = {
   places: 'vigobus.places',
   recent: 'vigobus.recent',
   lessWalk: 'vigobus.lessWalk',
+  direct: 'vigobus.direct',
   mapStyle: 'vigobus.mapStyle3',
   palette: 'vigobus.palette',
   home: 'vigobus.home',
@@ -65,6 +66,7 @@ function parseBackup(text) {
     }));
   }
   if (typeof d.lessWalk === 'boolean') out.lessWalk = d.lessWalk;
+  if (typeof d.direct === 'boolean') out.direct = d.direct;
   if (typeof d.mapStyle === 'string' && (d.mapStyle in MAP_STYLES || d.mapStyle === 'basico')) out.mapStyle = d.mapStyle;
   if (typeof d.palette === 'string' && PALETTES.some((p) => p.id === d.palette)) out.palette = d.palette;
   if (['system', 'light', 'dark'].includes(d.theme)) out.theme = d.theme;
@@ -91,6 +93,7 @@ function applyBackup(d, mode) {
   }
   if (d.recent && (mode === 'replace' || !lsGet(BACKUP_KEYS.recent, []).length)) lsSet(BACKUP_KEYS.recent, d.recent);
   if (d.lessWalk !== undefined) { lsSet(BACKUP_KEYS.lessWalk, d.lessWalk); state.plan.lessWalk = d.lessWalk; }
+  if (d.direct !== undefined) { lsSet(BACKUP_KEYS.direct, d.direct); state.plan.direct = d.direct; }
   if (d.mapStyle) {
     setBaseMap(d.mapStyle); // al momento, como los colores (sin WebGL se queda el básico)
     try { localStorage.setItem(BACKUP_KEYS.mapStyle, d.mapStyle); } catch { /* nada */ }
@@ -210,7 +213,7 @@ function viewDatos() {
 }
 
 
-/* ---------- Ajustes: colores de la app, estilo del mapa y caminar lo mínimo ---------- */
+/* ---------- Ajustes: colores de la app, estilo del mapa, caminar lo mínimo y sin transbordos ---------- */
 /* Ajustes → Pantalla de Inicio: mostrar u ocultar y ordenar los bloques; mostrar u ocultar cada acceso.
    Se guarda al momento (vigobus.home). */
 function homeSettingsHtml() {
@@ -295,6 +298,7 @@ function viewAjustes() {
     <div class="seg" id="setMap">${styles.map(([k, label]) => `<button data-style="${k}" class="${state.mapStyle === k ? 'on' : ''}" ${k !== 'basico' && !state.vectorOk ? 'disabled' : ''}>${esc(label)}</button>`).join('')}</div>
     <h3>Rutas</h3>
     <label class="pf-toggle"><input type="checkbox" id="setLess" ${state.plan.lessWalk ? 'checked' : ''}><span>${icon('wheel')} Caminar lo mínimo</span><small>Paradas cerca y transbordos sin andar</small></label>
+    <label class="pf-toggle"><input type="checkbox" id="setDirect" ${state.plan.direct ? 'checked' : ''}><span>${icon('bus')} Sin transbordos</span><small>Solo autobuses directos, sin cambiar de bus</small></label>
     <h3>Ubicación</h3>
     <div id="setLoc"></div>
     <h3>Ayuda</h3>
@@ -318,4 +322,5 @@ function viewAjustes() {
     viewAjustes();
   }));
   $('#setLess', p).onchange = (e) => { state.plan.lessWalk = e.target.checked; lsSet('vigobus.lessWalk', state.plan.lessWalk); state.plan.result = null; };
+  $('#setDirect', p).onchange = (e) => setDirect(e.target.checked);
 }

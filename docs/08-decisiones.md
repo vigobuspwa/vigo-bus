@@ -18,6 +18,7 @@ Cada decisión con su porqué. Antes de deshacer una, revisar el motivo.
 | Ir andando | Siempre arriba y pulsable (camino real) | Era la mejor opción en trayectos cortos y pasaba desapercibida |
 | Buses lentos | Mostrarlos siempre, marcados «más lento que ir andando» | Puede haber problemas de movilidad |
 | Caminar lo mínimo | Opción que limita paradas a 300 m y transbordos a 120 m | Movilidad reducida |
+| Sin transbordos | Segunda casilla debajo de «Caminar lo mínimo», igual que ella y con su explicación (A), frente a dos botones-píldora en una fila (B); combinables; se recuerda; sin directas, «Hay N rutas con transbordo» + botón «Ver rutas con transbordo»; no se aplica a rutas compartidas (maqueta vista) | Cambiar de bus cuesta (esperas, cruzar, subir y bajar) y hay quien prefiere tardar algo más. La casilla se entiende mejor que una píldora sin explicación y en B los botones pasan a dos filas con letra grande. El botón evita subir hasta la casilla. Una ruta compartida con transbordo no se encontraría con el filtro |
 | Orden de rutas | Ahora: llegada · Salir a las: duración · Llegar a las: llegada | Al salir ya, importa a qué hora llegas (incluye la espera) |
 | Bus «muy justo» | No moverlo al final; aviso destacado | No sabemos si la persona llega a tiempo |
 | Rutas a < 150 m | «Estás a un paso», sin buscar bus | No tiene sentido coger el bus |

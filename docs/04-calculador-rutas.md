@@ -46,6 +46,11 @@ rRAPTOR): cada autobús que pasa por una parada de acceso dentro de la ventana. 
 5. Orden: **Salir ahora** y **Llegar a las** → por hora de llegada; **Salir a las** → por duración.
    Con «Caminar lo mínimo» → por minutos a pie.
 6. `diversify` limita a 10 manteniendo las de menos transbordos y la más rápida.
+7. **Sin transbordos** (`q.direct`): solo opciones de un autobús (`buses === 1`). Antes de quitarlas se cuenta
+   cuántas con transbordo se habrían mostrado (`transfersHidden`, tras `diversify`), para el mensaje «Hay N rutas
+   con transbordo» cuando no queda ninguna. El filtro va al final: los pasos 2 y 3 nunca quitan una opción de un
+   autobús por otra con más, así que el resultado es el mismo que buscar solo directas. `setDirect()` lo guarda y
+   vuelve a buscar.
 
 ## Ir andando
 Tarjeta siempre arriba (con horas). Pulsable → `#/ruta/a-pie`: pide el camino real a FOSSGIS
@@ -65,6 +70,8 @@ retraso, adelantado, «Muy justo» (recuadro rojo) y «puedes perder el transbor
 La firma (`journeySig`) = `línea@paradaSubida@horaSalida` de cada bus. Quien lo abre recalcula y
 va a esa opción; si el enlace es de otro día, se usan las opciones de hoy a esa hora.
 «Tu ubicación» se comparte como «Cerca de <parada>» pero con sus coordenadas.
+Al abrirla se busca **sin «Sin transbordos»** (`direct: false`, `shared: true`), porque la ruta puede tener
+transbordo; si la casilla está marcada, los resultados lo dicen.
 
 ## Otros
 - `state.plan.from` por defecto = «Tu ubicación» (se resuelve con GPS al buscar).

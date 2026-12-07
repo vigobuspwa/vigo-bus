@@ -12,6 +12,7 @@ Lectura/escritura siempre con `lsGet`/`lsSet` (app.js), que toleran fallos.
 | `vigobus.places` | `[{name, label, lat, lon, code}]` lugares guardados | Sí |
 | `vigobus.recent` | `[{from, to, t, atPlace, hid}]` 6 últimas búsquedas («Tu ubicación» sin coordenadas). `t` = cuándo (Inicio muestra la última 12 h); `atPlace` = nombre del lugar guardado junto al que estabas, solo si lo había (para la vuelta); `hid` = no mostrarla en Inicio (tras borrar la última con ✕). **No se guarda la ubicación** | Sí |
 | `vigobus.lessWalk` | `true/false` «Caminar lo mínimo» | Sí |
+| `vigobus.direct` | `true/false` «Sin transbordos» | Sí |
 | `vigobus.mapStyle3` | estilo de mapa elegido (texto plano, no JSON: `collectBackup` lo lee aparte; al importar se aplica al momento) | Sí |
 | `vigobus.palette` | paleta de colores de la app (`vitrasa`, `azul`, `ria`…) | Sí |
 | `vigobus.locOff` | `true` si en Ajustes se apagó «Usar mi ubicación» (la app no la pide aunque haya permiso). Es de cada móvil, como el permiso | No |

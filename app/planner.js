@@ -314,8 +314,15 @@ async function planTrips(q) {
   list.sort(less ? (a, b) => a.walk - b.walk || a.arrive - b.arrive || a.buses - b.buses : q.mode === 'dep'
     ? (a, b) => dur(a) - dur(b) || a.arrive - b.arrive || a.buses - b.buses
     : (a, b) => a.arrive - b.arrive || dur(a) - dur(b) || a.buses - b.buses);
+  // «Sin transbordos»: solo opciones de un autobús. Se cuentan las rutas con transbordo que se
+  // habrían mostrado, para decirlo si no hay ninguna directa.
+  let transfersHidden = 0;
+  if (q.direct) {
+    transfersHidden = diversify(list, PLAN.MAX_RESULTS).filter((j) => j.buses > 1).length;
+    list = list.filter((j) => j.buses === 1);
+  }
   list = diversify(list, PLAN.MAX_RESULTS);
-  return { journeys: list, walkOnly, walkDist: direct, searched: startList.length };
+  return { journeys: list, walkOnly, walkDist: direct, searched: startList.length, transfersHidden };
 }
 
 /* Limita el número de opciones sin perder las que tienen menos transbordos. */
@@ -358,7 +365,7 @@ function legPath(leg) {
 /* ======================================================================
  * Interfaz del planificador
  * ====================================================================== */
-state.plan = { from: { type: 'loc', label: 'Tu ubicación' }, to: null, mode: 'now', time: null, result: null, pick: null, query: null, lessWalk: !!lsGet('vigobus.lessWalk', false) };
+state.plan = { from: { type: 'loc', label: 'Tu ubicación' }, to: null, mode: 'now', time: null, result: null, pick: null, query: null, lessWalk: !!lsGet('vigobus.lessWalk', false), direct: !!lsGet('vigobus.direct', false) };
 
 const pad2 = (n) => String(n).padStart(2, '0');
 function toLocalInput(d) {
@@ -443,6 +450,7 @@ function viewRuta() {
       <button data-m="arr" class="${P.mode === 'arr' ? 'on' : ''}">Llegar a las…</button>
     </div>
     <label class="pf-toggle"><input type="checkbox" id="pfLess" ${P.lessWalk ? 'checked' : ''}><span>${icon('wheel')} Caminar lo mínimo</span><small>Paradas cerca y transbordos sin andar</small></label>
+    <label class="pf-toggle"><input type="checkbox" id="pfDirect" ${P.direct ? 'checked' : ''}><span>${icon('bus')} Sin transbordos</span><small>Solo autobuses directos, sin cambiar de bus</small></label>
     <input type="datetime-local" id="pfTime" class="pf-time" value="${timeVal}" ${P.mode === 'now' ? 'hidden' : ''}>
     <button class="btn-primary" id="pfGo">Buscar rutas</button>
     <div id="pfExtras"></div>
@@ -503,6 +511,7 @@ function viewRuta() {
     P.result = null;
     if (P.from && P.to) runPlan();
   };
+  $('#pfDirect', p).onchange = (e) => setDirect(e.target.checked);
 
   renderPlanExtras();
   if (P.result) renderResults(P.result);
@@ -522,7 +531,7 @@ async function runPlan() {
     if (state.view !== view) return;
     if (!from || !to) { box.innerHTML = `<div class="card"><div class="empty">No se pudo obtener tu ubicación. Activa el permiso o elige otro origen.</div></div>`; return; }
     const time = P.mode === 'now' ? new Date() : (P.time && !isNaN(P.time) ? P.time : new Date());
-    const query = { from, to, mode: P.mode, time, lessWalk: !!P.lessWalk };
+    const query = { from, to, mode: P.mode, time, lessWalk: !!P.lessWalk, direct: !!P.direct };
     await new Promise((r) => setTimeout(r, 20)); // dejar pintar el spinner
     const t0 = performance.now();
     const res = await planTrips(query);
@@ -577,6 +586,8 @@ function renderResults(res) {
   html += `<h3>${esc(head)}${esc(dayNote)}</h3>`;
   html += estimateNote(q.time, ' Las horas de las rutas son aproximadas.');
   if (q.lessWalk) html += `<p class="hint">${icon('wheel')} Caminar lo mínimo: paradas a menos de ${PLAN.LESS_WALK_ACCESS_M} m y transbordos sin apenas andar; ordenadas por minutos a pie.</p>`;
+  if (q.direct) html += `<p class="hint">${icon('bus')} Sin transbordos: solo autobuses directos.</p>`;
+  else if (q.shared && state.plan.direct) html += `<p class="hint">${icon('bus')} Ruta compartida: se muestran también las rutas con transbordo.</p>`;
   if (res.journeys.length) {
     html += `<div class="card list">${res.journeys.map((j, i) => {
       const first = j.legs[0];
@@ -591,11 +602,28 @@ function renderResults(res) {
           <div class="sub">${esc(state.routes[first.route].s)} a las ${fmtTime(first.dep)} desde ${esc(fromStop.name)} · ${tr === 0 ? 'directo' : tr === 1 ? '1 transbordo' : tr + ' transbordos'} · ${j.walk} min a pie</div>
         </div></a>`;
     }).join('')}</div>`;
+  } else if (q.direct && res.transfersHidden) {
+    const n = res.transfersHidden;
+    html += `<div class="card"><div class="empty">No hay autobuses directos en esa franja. Hay ${n === 1 ? '1 ruta' : n + ' rutas'} con transbordo.<br>
+      <button class="btn-secondary pf-show-tr" id="pfShowTr">Ver rutas con transbordo</button></div></div>`;
   } else {
     html += `<div class="card"><div class="empty">No hay rutas en autobús en esa franja.${q.lessWalk ? ' Prueba a desactivar «Caminar lo mínimo» o cambia la hora.' : ' Prueba con otra hora.'}</div></div>`;
   }
   html += `<p class="hint">Según el horario programado. Abre una opción para ver el tiempo real del primer autobús.</p>`;
   box.innerHTML = html;
+  const showTr = $('#pfShowTr', box);
+  if (showTr) showTr.onclick = () => setDirect(false);
+}
+
+/* «Sin transbordos»: se recuerda y, en Cómo llegar, se vuelve a buscar al momento. */
+function setDirect(on) {
+  const P = state.plan;
+  P.direct = !!on;
+  lsSet('vigobus.direct', P.direct);
+  P.result = null;
+  const cb = $('#pfDirect');
+  if (cb) cb.checked = P.direct;
+  if (cb && P.from && P.to) runPlan();
 }
 
 /* ---------- Detalle de una opción ---------- */
@@ -836,7 +864,8 @@ async function viewCompartida(qs) {
   const view = state.view;
   Object.assign(state.plan, { from, to, mode, time, result: null, pick: null });
   try {
-    const query = { from, to, mode, time, lessWalk: !!state.plan.lessWalk };
+    // Sin «Sin transbordos»: la ruta compartida puede tener transbordo y hay que encontrarla.
+    const query = { from, to, mode, time, lessWalk: !!state.plan.lessWalk, direct: false, shared: true };
     const res = await planTrips(query);
     res.query = query;
     state.plan.result = res;

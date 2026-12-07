@@ -483,6 +483,8 @@ body.map-split.sheet-full .fab, body.map-split.sheet-full .style-menu { visibili
 .pf-toggle input { width: 22px; height: 22px; accent-color: var(--brand); grid-row: span 2; }
 .pf-toggle span { font-weight: 600; }
 .pf-toggle small { color: var(--muted); font-size: 12.5px; }
+.pf-toggle + .pf-toggle { margin-top: 10px; }
+.pf-show-tr { margin: 10px auto 0; }
 /* Ajustes → Ubicación */
 .loc-state { display: flex; align-items: center; gap: 8px; margin: 4px 4px 10px; font-size: 14.5px; }
 .loc-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }

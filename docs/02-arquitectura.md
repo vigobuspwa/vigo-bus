@@ -73,7 +73,7 @@ el hash. La pila se guarda en `sessionStorage` (`vigobus.nav`) para sobrevivir a
 | `#/horario/parada/C` · `#/horario/linea/I/S` | `viewHorario` (horario) |
 | `#/lugar/LAT,LON/ETIQUETA` | `viewLugar` (addresses) |
 | `#/datos` | `viewDatos` (datos) |
-| `#/ajustes` | `viewAjustes` (datos): pantalla de Inicio (`homeSettingsHtml`), tema, paletas, estilo de mapa, caminar lo mínimo |
+| `#/ajustes` | `viewAjustes` (datos): pantalla de Inicio (`homeSettingsHtml`), tema, paletas, estilo de mapa, caminar lo mínimo, sin transbordos |
 | `#/ruta` · `#/ruta/N` · `#/ruta/elegir` · `#/ruta/a-pie` | planner |
 | `#/compartida?…` | `viewCompartida` (planner); se trata antes del `split('/')` |
 | `#/casa` | redirige a `#/ruta` con destino «Casa» (acceso directo del icono) |

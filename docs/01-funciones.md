@@ -93,6 +93,9 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
 - Formulario compacto: campos de origen y destino de 44 px de alto y menos espacio entre bloques.
 - Modos: **Salir ahora** · **Salir a las…** · **Llegar a las…** (±15 min).
 - **🦽 Caminar lo mínimo** (se recuerda).
+- **🚌 Sin transbordos** (se recuerda; se combina con la anterior): solo opciones de un autobús. Si no hay
+  ninguna directa, «No hay autobuses directos en esa franja. Hay N rutas con transbordo» y botón **Ver rutas con
+  transbordo** (desmarca la casilla y vuelve a buscar). No se aplica al abrir una ruta compartida (nota en los resultados).
 - Resultados: **Ir andando** siempre arriba (pulsable → `#/ruta/a-pie`, camino real por calles);
   opciones en autobús con y sin transbordos, etiqueta «🐢 Más lento que ir andando» si procede,
   aviso «ℹ️ Horario estimado» si el día no está publicado,
@@ -179,7 +182,7 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
 - **Colores de la app**: 8 paletas (Vitrasa —verde, por defecto—, Azul, Ría, Uva, Atardecer, Chicle,
   Noche y Alto contraste). Cambian barra, botones, barra de estado y paradas del mapa; los colores de
   las líneas no. Detalle y contraste en [05-interfaz-y-mapa.md](05-interfaz-y-mapa.md).
-- Estilo del mapa y «Caminar lo mínimo».
+- Estilo del mapa, «Caminar lo mínimo» y «Sin transbordos».
 - **Ubicación**: estado del permiso (punto de color) y lo que se puede hacer en cada caso. **Sin decidir** (o el
   navegador no lo dice): para qué sirve y botón **Permitir** (hace salir la pregunta del móvil). **Permitida**:
   interruptor **«Usar mi ubicación»**; apagado (`vigobus.locOff`), la app no pide la ubicación aunque haya permiso:
