@@ -1,8 +1,8 @@
 # 10 · Ideas: gamificación
 
-**Estado: empezada, paso a paso.** Banco de propuestas para convertir el uso del autobús en un juego
-(colecciones, insignias, retos, resúmenes). No es una lista de tareas: lo que se haga se documenta en el resto de
-documentos y queda anotado en «Hecho» (abajo).
+**Estado (2026-12-08): en construcción, oculta tras el modo de pruebas.** Este documento tiene dos partes: arriba,
+lo **hecho, lo decidido y lo pendiente**; abajo, el **banco de ideas** original (A–F), que sigue valiendo como
+referencia. El detalle de cada pieza hecha está en los documentos de siempre (01, 06, 08) y en el CHANGELOG.
 
 ## Hecho
 - **Modo de pruebas oculto** (2026-12-08): 7 toques en la versión (Ajustes → Ayuda) lo encienden o apagan; solo con
@@ -19,12 +19,41 @@ documentos y queda anotado en «Hecho» (abajo).
   alejarse con el bus; álbum de líneas en Logros. Reglas y cifras en doc 01 (Parada) y doc 08. Claves
   `vigobus.juego.lineas`, `vigobus.juego.viaje` y `vigobus.juego.subos`.
 
+## Decisiones tomadas
+- **Visibilidad**: todo depende del **modo de pruebas oculto** (`juegoPruebas()`). Con él apagado, la app se ve
+  como si no existiera la gamificación (sin acceso, sin botones, sin lecturas de ubicación por el juego). Cuando
+  exista el interruptor público (E1), todo dependerá de él; el modo de pruebas y las cifras 🧪 se quitarán al lanzar.
+  Lo único que ya ve todo el mundo es el morado nuevo de Horarios.
+- **Dónde se ve**: sección propia **Logros** con su acceso en Inicio (D5); en la parada, solo el botón
+  **Descubrir** (4.º botón, solo sin descubrir), la frase fina «Descubierta…» (nunca recuadro ni enlaces) y «Subo»
+  pequeño en la fila del bus que llega. Nada de franjas o bloques que alarguen el panel de la parada.
+- **Detección de viajes**: A4 (Descubrir, con botón y 10 s) y A3 («Subo» + confirmación al alejarse). Descartados:
+  A3 desde Cómo llegar y A3 automático. A2 (viaje declarado) queda como posible alternativa para quien no use la
+  ubicación (sin decidir).
+- **Privacidad (F1)**: se guarda la parada y el día, y la línea, el primer día y el nº de viajes; nunca posiciones.
+  Todo en el móvil.
+- **Recompensas**: de momento solo reconocimiento (contadores y álbumes); C1 (desbloqueables) sin decidir.
+
 ## Pendiente antes de abrir la gamificación al público
-- Interruptor público (E1) y quitar el modo de pruebas (y las cifras 🧪).
-- Progreso en la copia de seguridad (E4), en Mis datos (qué se guarda) y botón «Borrar mi progreso» (E5).
-- Textos de privacidad (doc 06, Mis datos, manual, infografía): la ubicación se lee 10 s al pulsar Descubrir.
-- Afinar con pruebas en la calle las cifras de Descubrir (15 m, ±25 m) y de «Subo» (2 min, 400 m, 80 m, 7 km/h, 2 h).
-- Textos de privacidad: con un viaje en marcha, la app lee la ubicación cada 30 s con la app abierta.
+- **Interruptor público (E1)**: dónde va (Ajustes, Logros…), si viene apagado o encendido, y quitar el modo de
+  pruebas y las cifras 🧪.
+- **Copia de seguridad (E4)**: añadir `vigobus.juego.paradas` y `vigobus.juego.lineas` a `BACKUP_KEYS` y a
+  `parseBackup`/`applyBackup` (combinar: quedarse con la fecha más antigua y sumar viajes).
+- **Mis datos**: mostrar qué guarda el juego; botón **«Borrar mi progreso»** (E5), que borra solo `vigobus.juego.*`.
+- **Textos de privacidad** (doc 06, Mis datos, bienvenida si procede, manual, infografía): la ubicación se lee 10 s
+  al pulsar Descubrir, unos segundos al tocar «Subo» y cada 30 s con un viaje en marcha y la app abierta.
+- **Afinar cifras** con las pruebas en la calle: Descubrir (15 m, ±25 m, 10 s) y «Subo» (2 min, 400 m, 80 m del
+  recorrido, 7 km/h, 2 h, lectura rápida de 5 s).
+- **Manual e infografía**: añadir la gamificación cuando sea pública.
+
+## Siguientes pasos posibles (sin decidir)
+- Resultado de las pruebas en la calle y ajustes que salgan.
+- Insignias (B4), rachas semanales (B6), contador verde de CO₂ y km (B10, se puede calcular con los viajes
+  confirmados si se guarda también la parada de bajada aproximada), resumen anual (B15), retos de la semana (B8),
+  álbum de paradas por barrios (B1).
+- A2 para quien no use la ubicación.
+
+## Banco de ideas
 
 Cada idea lleva un código (A1, B3…) para poder nombrar combinaciones («A2 + B1 + B6 + D2»). **Todas se pueden
 combinar entre sí**: las de la sección A son la base sobre la que se apoyan casi todas las demás.
@@ -143,14 +172,3 @@ Se pueden usar a la vez; cada viaje tendría un grado de «certeza».
 | **Constancia** | A2 + B5 + B6 + B8 + D2 + C3 | Medio |
 | **Fin de año** | A1 + B15 + B17 (solo con lo que ya se puede saber hoy) | Bajo |
 | **Completo** | Todo, con E2 para elegir la intensidad | Alto |
-
-## Por decidir antes de empezar
-- ¿Merece la pena la gamificación en esta app, y con qué intensidad (paquete o combinación)?
-- Detección de viajes: ¿A2 solo, o también A3 y A4?
-- Privacidad (F1): qué se guarda exactamente y si viene encendido o apagado.
-- Recompensas: ¿desbloqueables (C1) o solo reconocimiento (C2)?
-- Dónde se ve: sección propia con su acceso (D5), bloque en Inicio, detalles sueltos o solo en Mis datos.
-- Tono y nombres (castellano, gallego o mezcla; mascota sí o no).
-
-Cuando se decida algo: maqueta antes/después, pasar las tareas a `09-pendientes.md` y registrar la decisión en
-`08-decisiones.md`.
