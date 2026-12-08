@@ -204,6 +204,13 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
   (para quien no tenga app de correo). Está en la constante `CONTACT_EMAIL` de `datos.js`.
 - Al final, la **versión** («Versión del 2 de diciembre de 2026, 23:09»; en local, «Versión de desarrollo»):
   fecha y hora de Vigo de la publicación (`APP_BUILD`), para saber si se tiene la última.
+- **Modo de pruebas de la gamificación (oculto)**: **7 toques seguidos** en la versión (menos de 1,5 s entre uno y
+  otro) lo encienden o apagan, como las opciones de desarrollador de Android. Desde el 4.º toque, un aviso cuenta
+  los que faltan («🧪 Faltan 3 toques»); al 7.º, «Gamificación de pruebas: activada/desactivada». Encendido, encima
+  de la versión sale «🧪 Modo pruebas: gamificación activada». Sirve para ir probando la gamificación mientras se
+  construye: apagado (como lo tiene todo el mundo), la app se ve como si no existiera. Clave `vigobus.pruebasJuego`
+  (doc 06), funciones `juegoPruebas()`/`setJuegoPruebas()` en `app.js` y `bindJuegoPruebas()` en `datos.js`. No sale
+  en el manual. Ideas y estado en [10-ideas-gamificacion.md](10-ideas-gamificacion.md).
 
 ## Otros
 - **Compartir ruta**: enlace `#/compartida?o=…&d=…&m=…&t=…&k=…` que abre la misma opción.

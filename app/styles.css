@@ -544,7 +544,8 @@ body.map-split.sheet-full .fab, body.map-split.sheet-full .style-menu { visibili
 .btn-secondary { display: block; width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--brand); background: none; color: var(--brand); font: inherit; font-weight: 700; cursor: pointer; }
 a.btn-secondary { text-align: center; text-decoration: none; }
 .btn-mail { margin-top: 18px; }
-.app-version { margin-top: 22px; text-align: center; font-size: 13px; }
+.app-version { margin-top: 22px; margin-bottom: 56px; text-align: center; font-size: 13px; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.pruebas-tag { margin-top: 22px; margin-bottom: -14px; text-align: center; font-size: 13px; font-weight: 600; }
 .btn-danger { display: block; width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #e53935; background: none; color: #e53935; font: inherit; font-weight: 700; cursor: pointer; }
 .imp-preview { padding: 10px; border-radius: 10px; background: var(--bg); font-size: 14px; }
 .imp-preview.bad { color: #e53935; }

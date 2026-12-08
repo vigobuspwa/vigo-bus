@@ -13,7 +13,7 @@
 | [07-despliegue-y-pruebas.md](07-despliegue-y-pruebas.md) | GitHub Pages, Actions, versiones, cómo probar y trucos de depuración |
 | [08-decisiones.md](08-decisiones.md) | Decisiones de diseño y su porqué |
 | [09-pendientes.md](09-pendientes.md) | Tareas pendientes, ideas y problemas conocidos |
-| [10-ideas-gamificacion.md](10-ideas-gamificacion.md) | Banco de ideas para gamificar la app (sin decidir ni empezar) |
+| [10-ideas-gamificacion.md](10-ideas-gamificacion.md) | Gamificación: banco de ideas y lo hecho hasta ahora (en construcción, oculta tras un modo de pruebas) |
 | [CHANGELOG.md](CHANGELOG.md) | Historial de cambios |
 | [manual-verde.html](manual-verde.html) | **Manual de uso (versión principal, en verde Vitrasa)** |
 | [infografia-verde.html](infografia-verde.html) | **Infografía (versión principal, en verde)** |

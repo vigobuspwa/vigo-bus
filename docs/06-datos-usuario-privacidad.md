@@ -22,6 +22,7 @@ Lectura/escritura siempre con `lsGet`/`lsSet` (app.js), que toleran fallos.
 | `vigobus.avisosCache` | últimos avisos descargados (para sin conexión) | No |
 | `vigobus.avisosVistos` | ids de avisos ya vistos | No |
 | `vigobus.hintLongPress` | si ya se mostró el consejo de mantener pulsado | No |
+| `vigobus.pruebasJuego` | `true` con el **modo de pruebas de la gamificación** encendido (oculto: 7 toques en la versión, en Ajustes); apagado, la clave no existe. Fuera del prefijo `vigobus.juego.*` para que borrar el progreso del juego no lo apague | No |
 
 En `sessionStorage` (se borra al cerrar la app): `vigobus.nav`, la pila de pantallas para el botón
 Atrás (`{i, stack:[{h, s}]}`), para que una recarga no la pierda. No es del usuario ni va en la copia.

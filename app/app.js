@@ -209,6 +209,17 @@ function toggleFav(code) {
 function lsGet(k, def) { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } }
 
+/* ---------- Gamificación: modo de pruebas oculto ----------
+   La gamificación se va construyendo poco a poco y, mientras tanto, solo se ve con este modo encendido
+   (7 toques en la versión, en Ajustes → Ayuda). Apagado, la app se ve como si no existiera. Clave aparte
+   de las del juego (`vigobus.juego.*`), para que borrar el progreso no lo apague. Es de cada móvil: no va
+   en la copia de seguridad. Ideas y estado en docs/10-ideas-gamificacion.md. */
+const JUEGO_PRUEBAS_KEY = 'vigobus.pruebasJuego';
+function juegoPruebas() { return lsGet(JUEGO_PRUEBAS_KEY, false) === true; }
+function setJuegoPruebas(on) {
+  try { if (on) localStorage.setItem(JUEGO_PRUEBAS_KEY, 'true'); else localStorage.removeItem(JUEGO_PRUEBAS_KEY); } catch { /* nada */ }
+}
+
 // El resumen llega como HTML: lo convertimos a texto plano (DOMParser no ejecuta nada).
 function htmlToText(html) {
   if (!html) return '';

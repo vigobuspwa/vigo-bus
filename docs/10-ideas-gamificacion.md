@@ -1,8 +1,15 @@
 # 10 · Ideas: gamificación
 
-**Estado: ideas sin decidir ni empezar.** Banco de propuestas para convertir el uso del autobús en un juego
-(colecciones, insignias, retos, resúmenes). No es una lista de tareas: lo que se decida hacer pasará a
-`09-pendientes.md` y, una vez hecho, al resto de documentos.
+**Estado: empezada, paso a paso.** Banco de propuestas para convertir el uso del autobús en un juego
+(colecciones, insignias, retos, resúmenes). No es una lista de tareas: lo que se haga se documenta en el resto de
+documentos y queda anotado en «Hecho» (abajo).
+
+## Hecho
+- **Modo de pruebas oculto** (2026-12-08): 7 toques en la versión (Ajustes → Ayuda) lo encienden o apagan; solo con
+  él encendido se verá lo que se vaya construyendo. Es un paso previo al interruptor público (E1), que se añadirá
+  más adelante; al lanzar la gamificación, el modo de pruebas se quita. Detalle en doc 01 (Ajustes), doc 06
+  (`vigobus.pruebasJuego`) y doc 08. Las claves del juego irán con el prefijo `vigobus.juego.*` (ver E5).
+  Por ahora, encendido no muestra nada más que la etiqueta «🧪 Modo pruebas».
 
 Cada idea lleva un código (A1, B3…) para poder nombrar combinaciones («A2 + B1 + B6 + D2»). **Todas se pueden
 combinar entre sí**: las de la sección A son la base sobre la que se apoyan casi todas las demás.

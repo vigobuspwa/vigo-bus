@@ -277,6 +277,27 @@ function renderLocSettings(box) {
   navigator.permissions?.query({ name: 'geolocation' }).then((r) => { r.onchange = () => paint(r.state); }).catch(() => {});
 }
 
+/* Modo de pruebas de la gamificación (oculto): 7 toques seguidos en la versión lo encienden o apagan, como las
+   opciones de desarrollador de Android. Desde el 4.º toque, un aviso cuenta los que faltan. */
+function bindJuegoPruebas(el) {
+  let n = 0, last = 0;
+  el.onclick = () => {
+    const now = Date.now();
+    n = now - last < 1500 ? n + 1 : 1;
+    last = now;
+    const on = juegoPruebas();
+    if (n >= 7) {
+      n = 0;
+      setJuegoPruebas(!on);
+      $('#setPruebas').hidden = on; // sin repintar Ajustes, para no mover la pantalla
+      toast(`Gamificación de pruebas: ${on ? 'desactivada' : 'activada'}`);
+    } else if (n >= 4) {
+      const f = 7 - n;
+      toast(`🧪 ${f === 1 ? 'Falta 1 toque' : `Faltan ${f} toques`}`);
+    }
+  };
+}
+
 function viewAjustes() {
   setLayout('panel');
   const cur = document.documentElement.dataset.palette || 'vitrasa';
@@ -307,8 +328,10 @@ function viewAjustes() {
     <p class="hint">Vuelve a mostrar la pantalla de bienvenida y los primeros pasos. No se borra nada de lo que tienes guardado.</p>
     <a class="btn-secondary btn-mail" href="mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Vigo Bus: sugerencia o error')}">${icon('mail')} Escríbenos</a>
     <p class="hint">¿Una idea, un error o algo que no se entiende? Escribe a <b>${CONTACT_EMAIL}</b>.</p>
-    <p class="hint app-version">${esc(appVersionText())}</p>`);
+    <p class="hint pruebas-tag" id="setPruebas" ${juegoPruebas() ? '' : 'hidden'}>🧪 Modo pruebas: gamificación activada</p>
+    <p class="hint app-version" id="setVersion">${esc(appVersionText())}</p>`);
   bindHomeSettings(p);
+  bindJuegoPruebas($('#setVersion', p));
   renderLocSettings($('#setLoc', p));
   $('#setWelcome', p).onclick = showWelcome;
   p.querySelectorAll('[data-theme-opt]').forEach((b) => (b.onclick = () => {
