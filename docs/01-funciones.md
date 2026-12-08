@@ -41,6 +41,18 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
   lo bastante preciso ahora (±35 m)…» (Reintentar), sin ubicación o con «Usar mi ubicación» apagado → Ajustes. Con el
   modo de pruebas, el aviso añade la distancia y la precisión («🧪 9 m, ±6 m»). **Ya descubierta**: sin el botón y,
   bajo los botones, una frase fina sin enlaces: «Descubierta hoy» / «Descubierta el 8 de diciembre».
+- **Subo** (gamificación, solo con su modo de pruebas): en la fila de llegada de un bus que llega en **2 min o
+  menos** (no en los «-»; una por línea), etiqueta pequeña «Subo» debajo de los minutos (la fila crece unos 4 px; zona
+  táctil invisible de unos 32 px de alto que no llega a los minutos; no abre la línea). Al tocarla, lectura rápida
+  de la ubicación (la del mapa si es de hace menos de 30 s; si no, hasta 5 s): a 15 m o menos, con precisión de
+  25 m o mejor, el viaje queda **en marcha** («Viaje en la 4C en marcha. Se confirmará cuando te alejes con el
+  bus»). Lejos o GPS impreciso: aviso y no se gasta el intento. **Un «Subo» por parada cada hora**; durante 2 min
+  la etiqueta pasa a «Cancelar» (devuelve el intento). «Subo» **no descubre** la parada. Un viaje en marcha a la
+  vez: un «Subo» en otra parada confirma el anterior si cumple las condiciones (transbordo) o lo descarta.
+  **Confirmación** en las 2 h siguientes con cualquier posición que lea la app (mapa, Descubrir, «Subo» o una
+  lectura cada 30 s con la app abierta, solo con el permiso ya dado): a más de 400 m de la parada, a menos de 80 m
+  del recorrido de la línea por delante de ella y a más de 7 km/h en línea recta → «¡Viaje confirmado en la 4C!
+  Llevas N de 45 líneas» (🧪 con distancia, velocidad y distancia al recorrido). Pasadas 2 h, se borra.
 - Avisos que la afectan en un **desplegable** discreto («5 avisos de servicio · Ver cuáles»), cerrado al
   entrar; al abrirlo, todos los títulos (cada uno lleva a Avisos) y «Ver los avisos completos». También en la línea.
 - **Llegadas en tiempo real** (cada 10 s y botón Actualizar), horario
@@ -221,8 +233,10 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
   (doc 06); todo el código de la gamificación está en `juego.js`. No sale en el manual.
   - Con el modo encendido aparece el acceso **Logros** (pieza de puzle, magenta) al final de los accesos de Inicio,
     en Todos los accesos y en Ajustes → Pantalla de Inicio (se puede ocultar como los demás). Abre `#/logros`, de
-    **Paradas descubiertas**: cuántas de cuántas (número grande y barra) y las
-    10 últimas con su fecha (cada una abre la parada). Con el modo apagado, `#/logros` lleva a Inicio. Ideas y estado en [10-ideas-gamificacion.md](10-ideas-gamificacion.md).
+    Si hay un viaje en marcha, una frase fina arriba. **Líneas en las que has viajado**:
+    cuántas de las líneas con servicio, con barra, y el **álbum**: todas las líneas, en su color las conseguidas y
+    con borde punteado gris las que faltan (cada una abre la línea). **Paradas descubiertas**: cuántas de cuántas
+    (número grande y barra) y las 10 últimas con su fecha (cada una abre la parada). Con el modo apagado, `#/logros` lleva a Inicio. Ideas y estado en [10-ideas-gamificacion.md](10-ideas-gamificacion.md).
 
 ## Otros
 - **Compartir ruta**: enlace `#/compartida?o=…&d=…&m=…&t=…&k=…` que abre la misma opción.

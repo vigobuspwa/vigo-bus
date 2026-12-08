@@ -661,6 +661,7 @@ function showUserPos(p) {
     accCircle.setLatLng(state.userPos).setRadius(acc);
   }
   setLocStale(false);
+  juegoPos(p); // gamificación: confirmar un viaje en marcha (juego.js)
 }
 function setLocStale(on) {
   userMarker?.getElement()?.firstElementChild?.classList.toggle('stale', on);
@@ -971,7 +972,7 @@ async function viewParada(code) {
     e.currentTarget.setAttribute('aria-pressed', on);
   };
   p.querySelectorAll('[data-plan]').forEach((b) => (b.onclick = () => planFromStop(code, b.dataset.plan)));
-  bindJuegoParada(p, s); // «Descubrir» (gamificación, juego.js)
+  bindJuegoParada(p, s); // «Descubrir» y «Subo» (gamificación, juego.js)
 
   const refreshLive = async () => {
     const box = $('#live');
@@ -980,15 +981,17 @@ async function viewParada(code) {
       const est = await fetchLive(code);
       if (state.view !== `parada/${code}`) return;
       updateStopBuses(s, est);
+      const subo = juegoSuboFilas(code, est); // gamificación: «Subo» o «Cancelar» en algunas filas (juego.js)
       box.innerHTML = est.length
-        ? est.map((e) => {
+        ? est.map((e, i) => {
             const at = fmtTime(new Date().getHours() * 60 + new Date().getMinutes() + e.minutos);
             const cls = e.minutos <= 0 ? 'now' : e.minutos <= 3 ? 'soon' : '';
             // Con línea conocida, la fila lleva a la línea en el sentido del bus, marcando esta parada.
             const ri = offSchedule(e.linea) ? -1 : lineByName(String(e.linea).trim());
             const open = ri >= 0 && hasService(state.routes[ri]) ? `a class="row live-row" href="#/linea/${ri}/${dirForArrival(ri, code, e.ruta)}/${code}"` : 'div class="row live-row"';
+            const eta = `<div class="eta ${cls}">${cls ? '<span class="wave"></span>' : ''}<span class="min">${e.minutos <= 0 ? 'Llegando' : e.minutos + ' min'}</span></div>`;
             return `<${open}>${chipByName(e.linea)}<div class="grow"><div class="title">${esc(e.ruta)}</div><div class="sub">${offSchedule(e.linea) ? 'Fuera del horario publicado · ' : ''}${e.metros ? `a ${fmtDist(e.metros)} · ` : ''}pasa a las ${at}</div></div>
-            <div class="eta ${cls}">${cls ? '<span class="wave"></span>' : ''}<span class="min">${e.minutos <= 0 ? 'Llegando' : e.minutos + ' min'}</span></div></${open.split(' ')[0]}>`;
+            ${subo[i] ? `<div class="etab">${eta}${subo[i]}</div>` : eta}</${open.split(' ')[0]}>`;
           }).join('')
         : `<div class="empty">No hay autobuses previstos en este momento.</div>`;
       $('#liveInfo').textContent = `Actualizado a las ${new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' })} · se actualiza cada 10 s · en el mapa, el autobús más próximo de cada línea (posición aproximada)`;

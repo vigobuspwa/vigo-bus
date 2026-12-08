@@ -15,12 +15,16 @@ documentos y queda anotado en «Hecho» (abajo).
   Opciones descartadas, en doc 08.
 - **Descubrir paradas** (A4, 2026-12-08): botón «Descubrir» en la parada (10 s, 15 m, mejor lectura) y contador
   en Logros con las últimas descubiertas. Detalle en doc 01 (Parada) y doc 08. Clave `vigobus.juego.paradas`.
+- **Viaje comprobado «Subo»** (A3, 2026-12-08): «Subo» en las llegadas, viaje en marcha y confirmación al
+  alejarse con el bus; álbum de líneas en Logros. Reglas y cifras en doc 01 (Parada) y doc 08. Claves
+  `vigobus.juego.lineas`, `vigobus.juego.viaje` y `vigobus.juego.subos`.
 
 ## Pendiente antes de abrir la gamificación al público
 - Interruptor público (E1) y quitar el modo de pruebas (y las cifras 🧪).
 - Progreso en la copia de seguridad (E4), en Mis datos (qué se guarda) y botón «Borrar mi progreso» (E5).
 - Textos de privacidad (doc 06, Mis datos, manual, infografía): la ubicación se lee 10 s al pulsar Descubrir.
-- Afinar el radio de 15 m y la precisión de 25 m con pruebas en la calle.
+- Afinar con pruebas en la calle las cifras de Descubrir (15 m, ±25 m) y de «Subo» (2 min, 400 m, 80 m, 7 km/h, 2 h).
+- Textos de privacidad: con un viaje en marcha, la app lee la ubicación cada 30 s con la app abierta.
 
 Cada idea lleva un código (A1, B3…) para poder nombrar combinaciones («A2 + B1 + B6 + D2»). **Todas se pueden
 combinar entre sí**: las de la sección A son la base sobre la que se apoyan casi todas las demás.

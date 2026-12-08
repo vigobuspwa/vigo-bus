@@ -769,3 +769,13 @@ body.welcome-open { overflow: hidden; }
 .lg-big span { color: var(--muted); }
 .lg-bar { height: 10px; border-radius: 5px; background: color-mix(in srgb, #b53bbd 14%, var(--surface)); overflow: hidden; }
 .lg-bar i { display: block; height: 100%; min-width: 10px; border-radius: 5px; background: #b53bbd; }
+/* «Subo» en las llegadas: etiqueta pequeña bajo los minutos; zona táctil invisible algo mayor (unos 32 px de
+   alto), que no llega a los minutos */
+.etab { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+.etab .min { line-height: 1; }
+.subo { position: relative; flex-shrink: 0; border: 1px solid #b53bbd; color: #9c2fa3; background: var(--surface); border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 600; line-height: 1.15; cursor: pointer; }
+.subo::after { content: ''; position: absolute; inset: -3px -10px -9px; }
+.subo.cx { border-color: var(--line); color: var(--muted); }
+:root:where([data-theme="dark"]) .subo:not(.cx) { border-color: #c97ccf; color: #d58fdb; }
+.album { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.album .chip.no { background: transparent !important; color: var(--muted); border: 1.5px dashed var(--line); }

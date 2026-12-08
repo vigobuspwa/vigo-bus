@@ -82,6 +82,7 @@ function juegoDiscLine(code) {
   return `<p class="disc-line">${icon('puzzle')}<span>Descubierta ${t === 'hoy' ? 'hoy' : `el ${t}`}</span></p>`;
 }
 function bindJuegoParada(p, s) {
+  bindSubo($('#live', p), s);
   const b = $('#discBtn', p);
   if (!b) return;
   let run = null;
@@ -108,6 +109,7 @@ function descubrirParada(s, btn, done) {
   }, 1000);
   const watch = navigator.geolocation.watchPosition((pos) => {
     if (acabado) return;
+    juegoPos(pos);
     const r = { d: distM([pos.coords.latitude, pos.coords.longitude], [s.lat, s.lon]), acc: pos.coords.accuracy || 999 };
     lecturas.push(r);
     if (r.acc <= DESC_PRECISION && r.d > DESC_LEJOS) lejos(r);
@@ -159,6 +161,201 @@ function descubrirParada(s, btn, done) {
   return { cancel };
 }
 
+/* ---------- Viaje comprobado: «Subo» (A3 en doc 10) ----------
+   En la fila de un bus que llega en 2 min o menos sale «Subo» (debajo de los minutos), si en esa parada no se
+   ha usado en la última hora. Al tocarlo, lectura rápida de la ubicación (la del mapa si es de hace menos de
+   30 s; si no, hasta 5 s): a 15 m o menos, con precisión de 25 m o mejor, el viaje queda **en marcha**. «Subo»
+   no descubre la parada. Lejos o GPS impreciso: no gasta el intento de la hora.
+   - Un «Subo» por parada cada hora; «Cancelar» (en la misma fila) durante 2 min devuelve el intento.
+   - Un viaje en marcha a la vez: un «Subo» en otra parada confirma el anterior si cumple lo de abajo
+     (transbordo); si no, lo descarta.
+   - Se confirma, en las 2 h siguientes, con cualquier posición que lea la app (mapa a la vista, Descubrir,
+     «Subo» o una lectura cada 30 s con la app abierta y el permiso ya dado): a más de 400 m de la parada, a
+     menos de 80 m del recorrido de la línea por delante de esa parada y a más de 7 km/h en línea recta.
+     Pasadas 2 h sin confirmar, se borra.
+   Se guarda: el viaje en marcha (línea, destino, parada y hora; se borra al confirmar o caducar), la hora del
+   último «Subo» de cada parada (1 h) y, confirmadas, las líneas con el primer día y cuántos viajes. Sin
+   posiciones. */
+const JUEGO_LINEAS_KEY = 'vigobus.juego.lineas'; // [[línea, 'AAAA-MM-DD' (primer viaje), nº de viajes], …]
+const JUEGO_VIAJE_KEY = 'vigobus.juego.viaje';   // {l, h, s, t}: línea, destino, parada, hora (ms)
+const JUEGO_SUBOS_KEY = 'vigobus.juego.subos';   // {parada: hora (ms) del último «Subo»}
+const SUBO_MIN = 2;                 // min: el bus llega en esto o menos
+const SUBO_HORA = 3600000;          // ms entre dos «Subo» en la misma parada
+const SUBO_CANCELAR = 120000;       // ms para cancelar
+const VIAJE_MAX = 2 * 3600000;      // ms para confirmar
+const VIAJE_LEJOS = 400;            // m desde la parada
+const VIAJE_RECORRIDO = 80;         // m al recorrido
+const VIAJE_KMH = 7;                // km/h en línea recta (más que andando)
+
+const juegoLineas = () => { const v = lsGet(JUEGO_LINEAS_KEY, []); return Array.isArray(v) ? v.filter((x) => Array.isArray(x) && typeof x[0] === 'string') : []; };
+function juegoSubos() {
+  const v = lsGet(JUEGO_SUBOS_KEY, {});
+  const now = Date.now();
+  return Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).filter(([, t]) => now - t < SUBO_HORA));
+}
+function juegoViaje() {
+  const v = lsGet(JUEGO_VIAJE_KEY, null);
+  if (!v || typeof v.l !== 'string' || !state.stopByCode.has(+v.s)) return null;
+  if (Date.now() - v.t > VIAJE_MAX) { try { localStorage.removeItem(JUEGO_VIAJE_KEY); } catch { /* nada */ } return null; }
+  return v;
+}
+const setJuegoViaje = (v) => { if (v) lsSet(JUEGO_VIAJE_KEY, v); else try { localStorage.removeItem(JUEGO_VIAJE_KEY); } catch { /* nada */ } };
+
+// Botón de cada fila de llegadas (app.js, viewParada → refreshLive): «Subo», «Cancelar» o nada.
+function juegoSuboFilas(code, est) {
+  if (!juegoPruebas()) return [];
+  const v = juegoViaje(), usada = juegoSubos()[code], now = Date.now(), visto = new Set();
+  const btn = (k, txt, e) => `<span class="subo${k === 'cx' ? ' cx' : ''}" role="button" tabindex="0" data-subo="${k}" data-l="${esc(String(e.linea).trim())}" data-h="${esc(e.ruta || '')}" aria-label="${k === 'cx' ? `Cancelar el viaje en la ${esc(String(e.linea).trim())}` : `Subo a la ${esc(String(e.linea).trim())}`}">${txt}</span>`;
+  return est.map((e) => {
+    const l = String(e.linea ?? '').trim();
+    if (!l || offSchedule(l) || visto.has(l)) return '';
+    if (v && +v.s === code && v.l === l && now - v.t < SUBO_CANCELAR) { visto.add(l); return btn('cx', 'Cancelar', e); }
+    if (usada || e.minutos > SUBO_MIN) return '';
+    visto.add(l);
+    return btn('subo', 'Subo', e);
+  });
+}
+function bindSubo(box, s) {
+  if (!box) return;
+  let ocupado = false;
+  const act = (el) => {
+    if (ocupado) return;
+    if (el.dataset.subo === 'cx') return cancelarViaje(s, el);
+    ocupado = true;
+    el.textContent = '…';
+    suboViaje(s, el.dataset.l, el.dataset.h, el).finally(() => { ocupado = false; });
+  };
+  box.addEventListener('click', (ev) => {
+    const el = ev.target.closest('.subo');
+    if (!el) return;
+    ev.preventDefault(); ev.stopPropagation(); // la fila es un enlace a la línea: el botón no lo abre
+    act(el);
+  });
+  box.addEventListener('keydown', (ev) => {
+    const el = ev.target.closest?.('.subo');
+    if (el && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); ev.stopPropagation(); act(el); }
+  });
+}
+
+let juegoUltPos = null; // última posición leída por la app (solo en memoria): {lat, lon, acc, t}
+// Lectura rápida: la última si es reciente y precisa; si no, hasta 5 s, parando en la primera precisa.
+function lecturaRapida() {
+  return new Promise((resolve) => {
+    if (juegoUltPos && Date.now() - juegoUltPos.t < 30000 && juegoUltPos.acc <= DESC_PRECISION) return resolve({ pos: juegoUltPos });
+    if (!navigator.geolocation) return resolve({ err: 'nogeo' });
+    let best = null, fin = false;
+    const end = (r) => { if (fin) return; fin = true; navigator.geolocation.clearWatch(w); clearTimeout(to); resolve(r); };
+    const w = navigator.geolocation.watchPosition((p) => {
+      juegoPos(p);
+      const r = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy || 999, t: Date.now() };
+      if (!best || r.acc < best.acc) best = r;
+      if (r.acc <= DESC_PRECISION) end({ pos: r });
+    }, (err) => end({ err: err.code === 1 ? 'denied' : 'error', pos: best }), { enableHighAccuracy: true, maximumAge: 0, timeout: 6000 });
+    const to = setTimeout(() => end({ pos: best, err: best ? null : 'error' }), 5000);
+  });
+}
+
+async function suboViaje(s, l, h, el) {
+  const restaurar = () => { if (el.isConnected) el.textContent = 'Subo'; };
+  if (locOff()) { restaurar(); return toast('Para «Subo» hace falta tu ubicación (no se guarda)', { label: 'Ajustes', run: () => go('#/ajustes') }); }
+  const previo = juegoViaje(); // la lectura puede confirmarlo (transbordo): para decirlo en el aviso
+  const { pos, err } = await lecturaRapida();
+  if (err === 'denied') { restaurar(); return toast('Para «Subo» hace falta tu ubicación (no se guarda)', { label: 'Ajustes', run: () => go('#/ajustes') }); }
+  if (!pos) { restaurar(); return toast('No se pudo obtener tu ubicación. Prueba otra vez'); }
+  const d = distM([pos.lat, pos.lon], [s.lat, s.lon]);
+  const dbg = juegoPruebas() ? ` · 🧪 ${Math.round(d)} m, ±${Math.round(pos.acc)} m` : '';
+  if (pos.acc > DESC_PRECISION) { restaurar(); return toast(`El GPS no es lo bastante preciso ahora (±${Math.round(pos.acc)} m). Prueba otra vez${dbg}`); }
+  if (d > DESC_RADIO) { restaurar(); return toast(`Estás a ${fmtDist(d)} de esta parada. Acércate a la marquesina${dbg}`); }
+  // Un viaje en marcha a la vez: el anterior se confirma (transbordo) o se descarta.
+  const v = juegoViaje();
+  if (v && !(+v.s === s.code && v.l === l)) comprobarViaje(v, pos);
+  const antes = previo && !juegoViaje() && juegoLineas().some((x) => x[0] === previo.l) ? `Viaje en la ${previo.l} confirmado. ` : '';
+  setJuegoViaje({ l, h, s: s.code, t: Date.now() });
+  const subos = juegoSubos(); subos[s.code] = Date.now(); lsSet(JUEGO_SUBOS_KEY, subos);
+  if (el.isConnected) { el.textContent = 'Cancelar'; el.classList.add('cx'); el.dataset.subo = 'cx'; el.setAttribute('aria-label', `Cancelar el viaje en la ${l}`); }
+  toast(`${antes}Viaje en la ${l} en marcha. Se confirmará cuando te alejes con el bus${dbg}`);
+}
+function cancelarViaje(s, el) {
+  const v = juegoViaje();
+  if (v && +v.s === s.code && Date.now() - v.t < SUBO_CANCELAR) {
+    setJuegoViaje(null);
+    const subos = juegoSubos(); delete subos[s.code]; lsSet(JUEGO_SUBOS_KEY, subos);
+    toast(`Viaje en la ${v.l} cancelado`);
+  }
+  if (el.isConnected) el.remove();
+}
+
+// Distancia (m) de un punto a una polilínea [[lat, lon], …], en plano local (suficiente a escala de ciudad).
+function distPolilinea(p, pts) {
+  const kx = 111320 * Math.cos(p[0] * Math.PI / 180), ky = 110540;
+  let best = Infinity;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const ax = (pts[i][1] - p[1]) * kx, ay = (pts[i][0] - p[0]) * ky;
+    const bx = (pts[i + 1][1] - p[1]) * kx, by = (pts[i + 1][0] - p[0]) * ky;
+    const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+    const t = L2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L2)) : 0;
+    best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+  }
+  return pts.length === 1 ? distM(p, pts[0]) : best;
+}
+// Recorridos de la línea por delante de la parada de subida (lista de polilíneas). Primero el sentido del
+// viaje según su destino; si la parada no está en él (el tiempo real a veces da un bus en una parada que su
+// recorrido publicado no incluye, p. ej. variantes), los sentidos que pasan a menos de 150 m; si ninguno,
+// todos enteros. En cada uno, desde el punto más cercano a la parada.
+function recorridoDesde(v) {
+  const ri = lineByName(v.l), st = state.stopByCode.get(+v.s);
+  if (ri < 0 || !st) return [];
+  const dirs = state.routes[ri].d;
+  const pts = (d) => (d.p ? decodePolyline(d.p) : d.st.map((c) => state.stopByCode.get(c)).filter(Boolean).map((x) => [x.lat, x.lon]));
+  const desde = (P) => {
+    let k = 0, kd = Infinity;
+    P.forEach((q, i) => { const dd = distM(q, [st.lat, st.lon]); if (dd < kd) { kd = dd; k = i; } });
+    return { P: P.slice(k), kd };
+  };
+  const di = dirForArrival(ri, st.code, v.h);
+  if (dirs[di]?.st.includes(st.code)) return [desde(pts(dirs[di])).P];
+  const cerca = dirs.map((d) => desde(pts(d))).filter((x) => x.kd < 150).map((x) => x.P);
+  return cerca.length ? cerca : dirs.map(pts);
+}
+// ¿Esta posición confirma el viaje? Si sí, lo guarda en las líneas y lo quita de «en marcha».
+function comprobarViaje(v, pos) {
+  const st = state.stopByCode.get(+v.s);
+  const dt = (Date.now() - v.t) / 3600000;
+  if (!st || dt <= 0) return false;
+  const d = distM([pos.lat, pos.lon], [st.lat, st.lon]);
+  const kmh = d / 1000 / dt;
+  if (d <= VIAJE_LEJOS || kmh <= VIAJE_KMH) return false;
+  const dr = Math.min(Infinity, ...recorridoDesde(v).filter((P) => P.length).map((P) => distPolilinea([pos.lat, pos.lon], P)));
+  if (dr > VIAJE_RECORRIDO) return false;
+  const list = juegoLineas();
+  const x = list.find((y) => y[0] === v.l);
+  if (x) x[2] = (+x[2] || 1) + 1; else list.push([v.l, hoyISO(), 1]);
+  lsSet(JUEGO_LINEAS_KEY, list);
+  setJuegoViaje(null);
+  const dbg = juegoPruebas() ? ` · 🧪 ${fmtDist(d)} · ${Math.round(kmh)} km/h · a ${Math.round(dr)} m del recorrido` : '';
+  toast(x ? `¡Viaje confirmado en la ${v.l}!${dbg}` : `¡Viaje confirmado en la ${v.l}! Llevas ${list.length} de ${activeLines().length} líneas${dbg}`);
+  if (state.view === 'logros') viewLogros();
+  return true;
+}
+// Cada posición que lee la app (mapa, Descubrir, «Subo» o la lectura periódica) puede confirmar el viaje.
+function juegoPos(p) {
+  juegoUltPos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy || 999, t: Date.now() };
+  if (!juegoPruebas() || juegoUltPos.acc > 50) return;
+  const v = juegoViaje();
+  if (v) comprobarViaje(v, juegoUltPos);
+}
+// Con un viaje en marcha y la app abierta: una lectura cada 30 s si nadie más la ha leído. Solo con el
+// permiso ya dado (nunca pregunta por sorpresa) y con «Usar mi ubicación» encendido.
+async function juegoRevisar() {
+  if (document.hidden || !juegoPruebas() || locOff() || !navigator.geolocation || !juegoViaje()) return;
+  if (juegoUltPos && Date.now() - juegoUltPos.t < 25000) return;
+  if ((await locPermission()) !== 'granted') return;
+  navigator.geolocation.getCurrentPosition(juegoPos, () => {}, { enableHighAccuracy: true, maximumAge: 20000, timeout: 15000 });
+}
+setInterval(juegoRevisar, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) juegoRevisar(); });
+window.addEventListener('load', () => setTimeout(juegoRevisar, 3000));
+
 /* ---------- Pantalla Logros (#/logros) ----------
    De momento: paradas descubiertas (cuántas de cuántas, con barra) y las 10 últimas, cada una lleva a su parada. */
 function viewLogros() {
@@ -167,8 +364,16 @@ function viewLogros() {
   const total = state.stops.length;
   const ult = list.map((x, i) => [x, i]).sort((a, b) => (b[0][1] > a[0][1] ? 1 : b[0][1] < a[0][1] ? -1 : b[1] - a[1])).slice(0, 10).map(([x]) => x);
   const pct = total ? (list.length / total) * 100 : 0;
+  const lineas = juegoLineas(), hechas = new Set(lineas.map((x) => x[0])), act = activeLines(), v = juegoViaje();
+  const nl = act.filter(({ r }) => hechas.has(r.s)).length;
   setPanel(`<h2>Logros</h2>
     <p class="hint">🧪 Modo pruebas: esta sección solo se ve con el modo de pruebas encendido.</p>
+    ${v ? `<p class="disc-line">${icon('puzzle')}<span>Viaje en la ${esc(v.l)} en marcha · se confirma al alejarte con el bus</span></p>` : ''}
+    <h3>Líneas en las que has viajado</h3>
+    <div class="card lg-card"><div class="lg-big"><b>${nl}</b><span>de ${act.length} líneas</span></div>
+      <div class="lg-bar" role="progressbar" aria-label="Líneas en las que has viajado" aria-valuemin="0" aria-valuemax="${act.length}" aria-valuenow="${nl}"><i style="width:${act.length ? (nl / act.length) * 100 : 0}%"></i></div>
+      <div class="album">${act.map(({ r, i }) => `<a class="chip${hechas.has(r.s) ? '' : ' no'}" style="background:${esc(r.c)}" href="#/linea/${i}" aria-label="Línea ${esc(r.s)}${hechas.has(r.s) ? '' : ', aún no'}">${esc(r.s)}</a>`).join('')}</div></div>
+    <p class="hint">Para sumar una línea, toca «Subo» en la parada cuando llegue su bus. El viaje cuenta cuando te alejas con él.</p>
     <h3>Paradas descubiertas</h3>
     <div class="card lg-card"><div class="lg-big"><b>${fmtNum(list.length)}</b><span>de ${fmtNum(total)} paradas</span></div>
       <div class="lg-bar" role="progressbar" aria-label="Paradas descubiertas" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${list.length}"><i style="width:${pct}%"></i></div></div>
