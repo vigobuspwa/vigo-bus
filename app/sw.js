@@ -2,7 +2,7 @@
 // Al publicar, GitHub Actions sustituye este valor por uno único (ver pages.yml).
 const VERSION = 'vigobus-dev';
 const SHELL = [
-  './', 'index.html', 'styles.css', 'darkstyle.js', 'app.js', 'addresses.js', 'horario.js', 'datos.js', 'planner.js', 'livebus.js', 'manifest.webmanifest',
+  './', 'index.html', 'styles.css', 'darkstyle.js', 'app.js', 'addresses.js', 'horario.js', 'datos.js', 'juego.js', 'planner.js', 'livebus.js', 'manifest.webmanifest',
   'favicon.ico', 'icons/favicon-32.png', 'icons/apple-touch-icon.png',
   'icons/icon-any-192.png', 'icons/icon-any-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png',
   'icons/sc-casa.png', 'icons/sc-cerca.png', 'icons/sc-ruta.png', 'icons/sc-mapa.png',

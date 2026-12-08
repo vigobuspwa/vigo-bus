@@ -209,8 +209,10 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
   los que faltan («🧪 Faltan 3 toques»); al 7.º, «Gamificación de pruebas: activada/desactivada». Encendido, encima
   de la versión sale «🧪 Modo pruebas: gamificación activada». Sirve para ir probando la gamificación mientras se
   construye: apagado (como lo tiene todo el mundo), la app se ve como si no existiera. Clave `vigobus.pruebasJuego`
-  (doc 06), funciones `juegoPruebas()`/`setJuegoPruebas()` en `app.js` y `bindJuegoPruebas()` en `datos.js`. No sale
-  en el manual. Ideas y estado en [10-ideas-gamificacion.md](10-ideas-gamificacion.md).
+  (doc 06); todo el código de la gamificación está en `juego.js`. No sale en el manual.
+  - Con el modo encendido aparece el acceso **Logros** (pieza de puzle, magenta) al final de los accesos de Inicio,
+    en Todos los accesos y en Ajustes → Pantalla de Inicio (se puede ocultar como los demás). Abre `#/logros`, de
+    momento una pantalla «En construcción». Con el modo apagado, `#/logros` lleva a Inicio. Ideas y estado en [10-ideas-gamificacion.md](10-ideas-gamificacion.md).
 
 ## Otros
 - **Compartir ruta**: enlace `#/compartida?o=…&d=…&m=…&t=…&k=…` que abre la misma opción.

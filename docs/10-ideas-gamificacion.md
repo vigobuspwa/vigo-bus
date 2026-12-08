@@ -9,7 +9,10 @@ documentos y queda anotado en «Hecho» (abajo).
   él encendido se verá lo que se vaya construyendo. Es un paso previo al interruptor público (E1), que se añadirá
   más adelante; al lanzar la gamificación, el modo de pruebas se quita. Detalle en doc 01 (Ajustes), doc 06
   (`vigobus.pruebasJuego`) y doc 08. Las claves del juego irán con el prefijo `vigobus.juego.*` (ver E5).
-  Por ahora, encendido no muestra nada más que la etiqueta «🧪 Modo pruebas».
+- **Acceso y sección «Logros»** (D5, 2026-12-08): acceso con **pieza de puzle** en magenta `#b53bbd`, al final de
+  los accesos de Inicio (también en Todos los accesos y en Ajustes, ocultable). Abre `#/logros`, de momento «En
+  construcción». Solo con el modo de pruebas. Horarios pasa a `#7a3fe0` para distinguirse. Código en `juego.js`.
+  Opciones descartadas, en doc 08.
 
 Cada idea lleva un código (A1, B3…) para poder nombrar combinaciones («A2 + B1 + B6 + D2»). **Todas se pueden
 combinar entre sí**: las de la sección A son la base sobre la que se apoyan casi todas las demás.

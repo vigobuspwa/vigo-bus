@@ -14,6 +14,7 @@ que comparten variables globales). Leaflet 1.9.4 para el mapa y MapLibre GL 4.7.
 | `app/addresses.js` | Callejero: búsqueda, dirección más cercana, vista `#/lugar`, compartir ubicación |
 | `app/horario.js` | Horario completo de parada y línea |
 | `app/datos.js` | Mis datos (listado, copia de seguridad, borrado) y Ajustes |
+| `app/juego.js` | Gamificación, en construcción: modo de pruebas oculto, acceso y sección Logros (`#/logros`). Ver doc 10 |
 | `app/planner.js` | Calculador de rutas (motor + interfaz), lugares guardados, recientes, compartir ruta, ir andando, tiempo real en rutas |
 | `app/livebus.js` | Autobuses en el mapa: posición estimada a partir del tiempo real (línea, ruta, parada) |
 | `app/sw.js` | Service worker (caché y versión) |
@@ -24,7 +25,7 @@ que comparten variables globales). Leaflet 1.9.4 para el mapa y MapLibre GL 4.7.
 | `tools/build_data.py` | Descarga GTFS, callejero y festivos → `app/data/` |
 | `.github/workflows/pages.yml` | Actualización diaria y publicación (ver doc 07) |
 
-**Orden de carga** (importa): `darkstyle.js → app.js → addresses.js → horario.js → datos.js → planner.js → livebus.js`.
+**Orden de carga** (importa): `darkstyle.js → app.js → addresses.js → horario.js → datos.js → juego.js → planner.js → livebus.js`.
 `app.js` termina llamando a `main()`, que es asíncrona y **espera a los datos y a `DOMContentLoaded`**
 (cuando ya se han ejecutado todos los scripts). Antes solo esperaba a los datos: si llegaban muy deprisa
 (desde la caché), `route()` podía llamar a `stopLiveBuses` (livebus.js) sin cargar y la app arrancaba a medias. `planner.js` crea `state.plan` al cargarse.

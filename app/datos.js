@@ -72,7 +72,7 @@ function parseBackup(text) {
   if (['system', 'light', 'dark'].includes(d.theme)) out.theme = d.theme;
   if (d.home && typeof d.home === 'object') out.home = { order: Array.isArray(d.home.order) ? d.home.order.filter((k) => k in HOME_BLOCKS) : [],
     hidden: Array.isArray(d.home.hidden) ? d.home.hidden.filter((k) => k in HOME_BLOCKS && k !== 'acts') : [],
-    hiddenActs: Array.isArray(d.home.hiddenActs) ? d.home.hiddenActs.filter((k) => HOME_ACTS.some((a) => a.id === k)) : [] };
+    hiddenActs: Array.isArray(d.home.hiddenActs) ? d.home.hiddenActs.filter((k) => [...HOME_ACTS, JUEGO_ACT].some((a) => a.id === k)) : [] };
   return { exported: b.exported, data: out };
 }
 
@@ -224,7 +224,7 @@ function homeSettingsHtml() {
       <button class="fe-btn" data-hdown="${i}" ${i === c.order.length - 1 ? 'disabled' : ''} aria-label="Bajar ${HOME_BLOCKS[k][0]}">▼</button></div>`).join('')}</div>
     <p class="hint">Marca lo que quieres ver en Inicio; ▲▼ cambia el orden. El saludo va siempre arriba.</p>
     <h3>Accesos en Inicio</h3>
-    <div class="card list">${HOME_ACTS.map((a) => `<div class="row hs-row hs-acc"><label><input type="checkbox" data-hact="${a.id}" ${c.hiddenActs.includes(a.id) ? '' : 'checked'}><span class="pic" style="--c:${a.c}">${icon(a.ic)}</span><span class="t">${a.label}</span></label></div>`).join('')}</div>
+    <div class="card list">${homeActs().map((a) => `<div class="row hs-row hs-acc"><label><input type="checkbox" data-hact="${a.id}" ${c.hiddenActs.includes(a.id) ? '' : 'checked'}><span class="pic" style="--c:${a.c}">${icon(a.ic)}</span><span class="t">${a.label}</span></label></div>`).join('')}</div>
     <p class="hint">Los accesos ocultos siguen en Inicio → ${icon('settings')} → Todos los accesos.</p>`;
 }
 function bindHomeSettings(p) {
@@ -275,27 +275,6 @@ function renderLocSettings(box) {
   };
   locPermission().then(paint);
   navigator.permissions?.query({ name: 'geolocation' }).then((r) => { r.onchange = () => paint(r.state); }).catch(() => {});
-}
-
-/* Modo de pruebas de la gamificación (oculto): 7 toques seguidos en la versión lo encienden o apagan, como las
-   opciones de desarrollador de Android. Desde el 4.º toque, un aviso cuenta los que faltan. */
-function bindJuegoPruebas(el) {
-  let n = 0, last = 0;
-  el.onclick = () => {
-    const now = Date.now();
-    n = now - last < 1500 ? n + 1 : 1;
-    last = now;
-    const on = juegoPruebas();
-    if (n >= 7) {
-      n = 0;
-      setJuegoPruebas(!on);
-      $('#setPruebas').hidden = on; // sin repintar Ajustes, para no mover la pantalla
-      toast(`Gamificación de pruebas: ${on ? 'desactivada' : 'activada'}`);
-    } else if (n >= 4) {
-      const f = 7 - n;
-      toast(`🧪 ${f === 1 ? 'Falta 1 toque' : `Faltan ${f} toques`}`);
-    }
-  };
 }
 
 function viewAjustes() {

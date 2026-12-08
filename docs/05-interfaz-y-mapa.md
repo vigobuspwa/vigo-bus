@@ -147,8 +147,10 @@ final y el principio son contiguos.
   de lado; «Añadir» con borde discontinuo), 6 accesos (`.acts`, rejilla de `--cols` columnas según el número, `actsCols()`: 6 → 3; círculo de 46 px con
   color propio y texto debajo; contador `.home-badge` en Avisos) y «Tus paradas».
 - Colores de los accesos (`HOME_ACTS`): Mapa verde `#0a7d3e`, Cómo llegar azul `#1c7ed6`, Cerca naranja
-  `#e8590c`, Líneas rosa `#c2255c`, Horarios morado `#7048e8`, Avisos amarillo (ocre `#b88a00` en claro, para
+  `#e8590c`, Líneas rosa `#c2255c`, Horarios morado `#7a3fe0`, Avisos amarillo (ocre `#b88a00` en claro, para
   llegar a 3:1 sobre blanco; `#f2b300` en oscuro, con `cd` → `--cd` en el `.pic`). Todos distintos entre sí.
+  Con el modo de pruebas de la gamificación, **Logros** magenta `#b53bbd` (`JUEGO_ACT` en juego.js; `homeActs()`
+  da la lista que se ve). Con 7 accesos la rejilla pasa a 4 columnas (4 + 3).
 - Saludo (`.home-hi`) en una línea con `.hi-btn` (46 px, icono de ajustes) y su menú `.hi-menu` (filas de 48 px:
   Mis datos y Ajustes con su círculo gris; antes, «Todos los accesos» con icono de cuadrícula si hay alguno
   oculto). El menú es un paso de la navegación (`'m'`): Atrás lo cierra; un toque fuera solo lo cierra.

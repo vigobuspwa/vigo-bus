@@ -79,6 +79,7 @@ const ICON_PATHS = {
   go: '<path d="M5 12h13"/><path d="m13 6 6 6-6 6"/>',
   swap: '<path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/>',
   depart: '<path d="M3 11 21 3l-8 18-2-8z"/>',
+  puzzle: '<path d="M15.39 4.39a1 1 0 0 0 1.68-.47 2.5 2.5 0 1 1 3.01 3.01 1 1 0 0 0-.47 1.68l1.68 1.68a2.41 2.41 0 0 1 0 3.41l-1.68 1.69a1 1 0 0 1-1.68-.47 2.5 2.5 0 1 0-3.01 3.01 1 1 0 0 1 .47 1.68l-1.68 1.68a2.41 2.41 0 0 1-3.41 0l-1.69-1.68a1 1 0 0 0-1.68.47 2.5 2.5 0 1 1-3.01-3.01 1 1 0 0 0 .47-1.68l-1.68-1.68a2.41 2.41 0 0 1 0-3.41L4.39 8.61a1 1 0 0 1 1.68.47 2.5 2.5 0 1 0 3.01-3.01 1 1 0 0 1-.47-1.68l1.68-1.68a2.41 2.41 0 0 1 3.41 0z"/>',
   tap: '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10"/><path d="M12 10V8.5a1.5 1.5 0 0 1 3 0V11"/><path d="M15 11v-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.6-2.2L4.2 15.6a1.5 1.5 0 0 1 2.3-1.9L9 16"/>',
 };
 const icon = (k) => `<svg class="ic ic-${k}" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[k]}</svg>`;
@@ -209,16 +210,6 @@ function toggleFav(code) {
 function lsGet(k, def) { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } }
 
-/* ---------- Gamificación: modo de pruebas oculto ----------
-   La gamificación se va construyendo poco a poco y, mientras tanto, solo se ve con este modo encendido
-   (7 toques en la versión, en Ajustes → Ayuda). Apagado, la app se ve como si no existiera. Clave aparte
-   de las del juego (`vigobus.juego.*`), para que borrar el progreso no lo apague. Es de cada móvil: no va
-   en la copia de seguridad. Ideas y estado en docs/10-ideas-gamificacion.md. */
-const JUEGO_PRUEBAS_KEY = 'vigobus.pruebasJuego';
-function juegoPruebas() { return lsGet(JUEGO_PRUEBAS_KEY, false) === true; }
-function setJuegoPruebas(on) {
-  try { if (on) localStorage.setItem(JUEGO_PRUEBAS_KEY, 'true'); else localStorage.removeItem(JUEGO_PRUEBAS_KEY); } catch { /* nada */ }
-}
 
 // El resumen llega como HTML: lo convertimos a texto plano (DOMParser no ejecuta nada).
 function htmlToText(html) {
@@ -1117,7 +1108,7 @@ const startFavEdit = () => startEdit('fav');
    el buscador de arriba busca paradas y líneas y abre su horario. */
 function viewHorarios() {
   setLayout('panel');
-  const row = (s, sub) => `<a class="row" href="#/horario/parada/${s.code}"><span class="pic" style="--c:#7048e8">${icon('clock')}</span><div class="grow"><div class="title">${esc(favName(s.code) || s.name)}</div><div class="sub">${sub}</div></div><span class="chev" aria-hidden="true">›</span></a>`;
+  const row = (s, sub) => `<a class="row" href="#/horario/parada/${s.code}"><span class="pic" style="--c:#7a3fe0">${icon('clock')}</span><div class="grow"><div class="title">${esc(favName(s.code) || s.name)}</div><div class="sub">${sub}</div></div><span class="chev" aria-hidden="true">›</span></a>`;
   const favs = getFavs().map((c) => state.stopByCode.get(c)).filter(Boolean);
   const lines = activeLines();
   const p = setPanel(`<h2>Horarios</h2><p class="hint">Elige una parada o una línea para ver a qué hora pasa, o búscala arriba.</p>
@@ -1185,7 +1176,7 @@ const HOME_ACTS = [
   { id: 'ruta', href: '#/ruta', c: '#1c7ed6', ic: 'route', label: 'Cómo llegar' },
   { id: 'cerca', href: '#/cerca', c: '#e8590c', ic: 'pin', label: 'Paradas cerca' },
   { id: 'lineas', href: '#/lineas', c: '#c2255c', ic: 'bus', label: 'Líneas' },
-  { id: 'horarios', href: '#/horarios', c: '#7048e8', ic: 'clock', label: 'Horarios' },
+  { id: 'horarios', href: '#/horarios', c: '#7a3fe0', ic: 'clock', label: 'Horarios' },
   { id: 'avisos', href: '#/avisos', c: '#b88a00', cd: '#f2b300', ic: 'bell', label: 'Avisos' }, // cd: tono para el modo oscuro
 ];
 function homeConf() {
@@ -1195,6 +1186,8 @@ function homeConf() {
   return { order, hidden: Array.isArray(c.hidden) ? c.hidden : [], hiddenActs: Array.isArray(c.hiddenActs) ? c.hiddenActs : [] };
 }
 const setHomeConf = (c) => lsSet(HOME_KEY, c);
+// Accesos que se ven ahora: los de siempre y, con el modo de pruebas de la gamificación, Logros (juego.js).
+const homeActs = () => (juegoPruebas() ? [...HOME_ACTS, JUEGO_ACT] : HOME_ACTS);
 const actTile = (a) => {
   const t = homeTile(a.href, a.cd ? `${a.c};--cd:${a.cd}` : a.c, a.ic, a.label);
   return a.id === 'avisos' ? t.replace('</a>', '<b class="home-badge" id="homeAvisosBadge" hidden></b></a>') : t; // contador de avisos
@@ -1203,7 +1196,7 @@ const actsGrid = (list) => `<nav class="acts" aria-label="Secciones" style="--co
 // Todos los accesos (desde el menú del saludo si hay alguno oculto, o el enlace si están todos ocultos).
 function viewAccesos() {
   setLayout('panel');
-  setPanel(`<h2>Todos los accesos</h2>${actsGrid(HOME_ACTS)}<p class="hint">Elige qué accesos se ven en Inicio en Ajustes → Pantalla de Inicio.</p>`);
+  setPanel(`<h2>Todos los accesos</h2>${actsGrid(homeActs())}<p class="hint">Elige qué accesos se ven en Inicio en Ajustes → Pantalla de Inicio.</p>`);
   updateAvisosBadge();
 }
 
@@ -1361,7 +1354,8 @@ async function viewInicio() {
   const places = getPlaces();
   const last = lastRoute();
   const conf = homeConf();
-  const acts = HOME_ACTS.filter((a) => !conf.hiddenActs.includes(a.id));
+  const allActs = homeActs();
+  const acts = allActs.filter((a) => !conf.hiddenActs.includes(a.id));
   const blocks = {
     last: last ? lastRouteHtml(last) : '',
     go: `<h3>Ir a…</h3>
@@ -1379,7 +1373,7 @@ async function viewInicio() {
     <div class="home-hi"><h2>${greeting()}</h2>
       <button class="hi-btn" id="hiBtn" aria-label="Mis datos y ajustes" aria-haspopup="true" aria-expanded="false">${icon('settings')}</button>
       <div class="hi-menu" id="hiMenu" hidden>
-        ${acts.length < HOME_ACTS.length ? `<a href="#/accesos"><span class="pic" style="--c:#0a7d3e">${icon('grid')}</span>Todos los accesos</a>` : ''}
+        ${acts.length < allActs.length ? `<a href="#/accesos"><span class="pic" style="--c:#0a7d3e">${icon('grid')}</span>Todos los accesos</a>` : ''}
         <a href="#/datos"><span class="pic" style="--c:#495057">${icon('lock')}</span>Mis datos</a>
         <a href="#/ajustes"><span class="pic" style="--c:#868e96">${icon('settings')}</span>Ajustes</a>
       </div></div>
@@ -1712,10 +1706,10 @@ function routeView() {
   }
   const [name, arg] = h.split('/');
   state.view = h;
-  const tab = { parada: null, linea: 'lineas', datos: 'inicio', ajustes: 'inicio', horarios: 'inicio', accesos: 'inicio', favoritos: 'inicio' }[name] ?? name;
+  const tab = { parada: null, linea: 'lineas', datos: 'inicio', ajustes: 'inicio', horarios: 'inicio', accesos: 'inicio', logros: 'inicio', favoritos: 'inicio' }[name] ?? name;
   document.body.classList.toggle('home', name === 'inicio' || name === 'favoritos'); // Inicio va sin barra inferior
   document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
-  $('#backBtn').hidden = !(name === 'parada' || name === 'linea' || name === 'lugar' || name === 'horario' || name === 'horarios' || name === 'accesos' || name === 'datos' || name === 'ajustes' || ((name === 'avisos' || name === 'ruta') && arg));
+  $('#backBtn').hidden = !(name === 'parada' || name === 'linea' || name === 'lugar' || name === 'horario' || name === 'horarios' || name === 'accesos' || name === 'logros' || name === 'datos' || name === 'ajustes' || ((name === 'avisos' || name === 'ruta') && arg));
   if (name !== 'ruta' && state.plan) state.plan.pick = null;
   if (name !== 'inicio') state.fsDoneShow = false; // «¡Todo listo!» solo hasta salir de Inicio
   // Al salir por otro sitio de un modo edición, se queda lo editado.
@@ -1744,6 +1738,7 @@ function routeView() {
     case 'linea': return viewLinea(+arg, +h.split('/')[2] || 0, +h.split('/')[3] || null);
     case 'horarios': return viewHorarios();
     case 'accesos': return viewAccesos();
+    case 'logros': return juegoPruebas() ? viewLogros() : go(HOME, { replace: true }); // solo en modo pruebas
     case 'parada': return viewParada(+arg);
     case 'favoritos': return go(HOME, { replace: true }); // dirección antigua
     case 'avisos': return viewAvisos(arg && decodeURIComponent(arg));
