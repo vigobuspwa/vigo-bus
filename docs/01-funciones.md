@@ -32,6 +32,15 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
 ## Parada (`#/parada/CÓDIGO`)
 - Nombre, nº, estrella de favorita, nombre propio si lo tiene («★ Parada de casa»), líneas.
 - Botones con icono encima del texto: **Horario · Cómo llegar aquí · Salir desde aquí**.
+- **Descubrir** (gamificación, solo con su modo de pruebas; `juego.js`): en una parada aún no descubierta, 4.º botón
+  con la pieza de puzle en magenta. Al pulsarlo, cuenta atrás de **10 s** en el propio botón (círculo que se llena;
+  pasa a «Cancelar») mientras se lee la ubicación; cuenta la mejor lectura: se descubre si alguna con precisión de
+  **25 m** o mejor la sitúa a **15 m** o menos. Una lectura precisa a más de 60 m lo para antes. Se cancela al
+  tocarlo otra vez, al salir de la parada o al dejar la app. Resultados y errores en el aviso flotante: «¡Parada
+  descubierta! Llevas N de 1154», «Estás a 50 m de esta parada. Acércate a la marquesina» (Reintentar), «El GPS no es
+  lo bastante preciso ahora (±35 m)…» (Reintentar), sin ubicación o con «Usar mi ubicación» apagado → Ajustes. Con el
+  modo de pruebas, el aviso añade la distancia y la precisión («🧪 9 m, ±6 m»). **Ya descubierta**: sin el botón y,
+  bajo los botones, una frase fina sin enlaces: «Descubierta hoy» / «Descubierta el 8 de diciembre».
 - Avisos que la afectan en un **desplegable** discreto («5 avisos de servicio · Ver cuáles»), cerrado al
   entrar; al abrirlo, todos los títulos (cada uno lleva a Avisos) y «Ver los avisos completos». También en la línea.
 - **Llegadas en tiempo real** (cada 10 s y botón Actualizar), horario
@@ -212,7 +221,8 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
   (doc 06); todo el código de la gamificación está en `juego.js`. No sale en el manual.
   - Con el modo encendido aparece el acceso **Logros** (pieza de puzle, magenta) al final de los accesos de Inicio,
     en Todos los accesos y en Ajustes → Pantalla de Inicio (se puede ocultar como los demás). Abre `#/logros`, de
-    momento una pantalla «En construcción». Con el modo apagado, `#/logros` lleva a Inicio. Ideas y estado en [10-ideas-gamificacion.md](10-ideas-gamificacion.md).
+    **Paradas descubiertas**: cuántas de cuántas (número grande y barra) y las
+    10 últimas con su fecha (cada una abre la parada). Con el modo apagado, `#/logros` lleva a Inicio. Ideas y estado en [10-ideas-gamificacion.md](10-ideas-gamificacion.md).
 
 ## Otros
 - **Compartir ruta**: enlace `#/compartida?o=…&d=…&m=…&t=…&k=…` que abre la misma opción.

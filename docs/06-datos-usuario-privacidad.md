@@ -22,6 +22,7 @@ Lectura/escritura siempre con `lsGet`/`lsSet` (app.js), que toleran fallos.
 | `vigobus.avisosCache` | últimos avisos descargados (para sin conexión) | No |
 | `vigobus.avisosVistos` | ids de avisos ya vistos | No |
 | `vigobus.hintLongPress` | si ya se mostró el consejo de mantener pulsado | No |
+| `vigobus.juego.paradas` | `[[código, 'AAAA-MM-DD'], …]` paradas descubiertas (gamificación) y el día, en el orden en que se descubrieron. Ni hora ni posición. **Pendiente** de entrar en la copia y en Mis datos antes de abrir la gamificación al público (doc 10) | Aún no |
 | `vigobus.pruebasJuego` | `true` con el **modo de pruebas de la gamificación** encendido (oculto: 7 toques en la versión, en Ajustes); apagado, la clave no existe. Fuera del prefijo `vigobus.juego.*` para que borrar el progreso del juego no lo apague | No |
 
 En `sessionStorage` (se borra al cerrar la app): `vigobus.nav`, la pila de pantallas para el botón
@@ -32,6 +33,8 @@ La ubicación **no** se guarda (mientras se ve el mapa se sigue para mover el pu
 mapa a la vista se deja de pedir). Solo sale del móvil, **exacta** (sin redondear), al abrir «Ir andando» con
 «Tu ubicación» como origen o destino (a FOSSGIS, ver abajo) y en lo que el usuario comparte. Los textos
 de la app (bienvenida, Mis datos), el manual y la infografía lo dicen así; si cambia, cambiarlos todos.
+Gamificación (solo en pruebas): al pulsar **Descubrir** en una parada se lee la ubicación durante 10 s para medir
+la distancia a la parada; no sale del móvil y solo se guarda la parada y el día.
 
 ## Copia de seguridad (`app/datos.js`, pantalla `#/datos`)
 Archivo `vigobus-copia-AAAA-MM-DD.json`:

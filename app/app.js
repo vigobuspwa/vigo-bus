@@ -953,7 +953,9 @@ async function viewParada(code) {
       <a href="#/horario/parada/${s.code}">${icon('clock')}<span>Horario</span></a>
       <button data-plan="to">${icon('flag')}<span>Cómo llegar aquí</span></button>
       <button data-plan="from">${icon('depart')}<span>Salir desde aquí</span></button>
+      ${juegoDiscBtn(s.code)}
     </div>
+    ${juegoDiscLine(s.code)}
     <div id="alerts"></div>
     <div class="section-head"><h3><span class="live-badge"><span class="wave"></span>Llegadas en tiempo real</span></h3><button class="refresh-btn" id="refreshBtn" aria-label="Actualizar"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Actualizar</span></button></div>
     <div class="card list" id="live">${skel(3)}</div>
@@ -969,6 +971,7 @@ async function viewParada(code) {
     e.currentTarget.setAttribute('aria-pressed', on);
   };
   p.querySelectorAll('[data-plan]').forEach((b) => (b.onclick = () => planFromStop(code, b.dataset.plan)));
+  bindJuegoParada(p, s); // «Descubrir» (gamificación, juego.js)
 
   const refreshLive = async () => {
     const box = $('#live');

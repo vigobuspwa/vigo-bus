@@ -749,3 +749,23 @@ body.welcome-open { overflow: hidden; }
 /* ---------- Gamificación (juego.js; solo con el modo de pruebas) ---------- */
 .logros-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .logros-empty .pic { width: 58px; height: 58px; } .logros-empty .pic .ic { width: 28px; height: 28px; }
+/* «Descubrir» en la parada: 4.º botón (solo sin descubrir) y frase fina cuando ya lo está */
+.plan-btns .disc-btn { border-color: #b53bbd; color: #9c2fa3; }
+:root:where([data-theme="dark"]) .plan-btns .disc-btn { border-color: #c97ccf; color: #d58fdb; }
+.plan-btns .disc-btn.on { background: color-mix(in srgb, #b53bbd 10%, transparent); }
+.disc-ring { position: relative; width: 22px; height: 22px; display: grid; place-items: center; }
+.disc-ring svg { position: absolute; inset: 0; width: 22px; height: 22px; transform: rotate(-90deg); fill: none; stroke-width: 2.5; }
+.disc-ring circle:first-child { stroke: color-mix(in srgb, currentColor 22%, transparent); }
+.disc-ring circle + circle { stroke: currentColor; stroke-linecap: round; stroke-dashoffset: 56.55; animation: disc-fill linear forwards; }
+@keyframes disc-fill { to { stroke-dashoffset: 0; } }
+.disc-ring b { font-size: 11px; line-height: 1; }
+.disc-line { display: flex; align-items: center; gap: 6px; margin: 8px 6px 0; font-size: 14px; color: var(--muted); }
+.disc-line .ic { width: 16px; height: 16px; color: #b53bbd; }
+:root:where([data-theme="dark"]) .disc-line .ic { color: #c97ccf; }
+.lg-card { padding: 14px; }
+.lg-big { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; }
+.lg-big b { font: 700 40px/1 var(--display); color: #9c2fa3; }
+:root:where([data-theme="dark"]) .lg-big b { color: #d58fdb; }
+.lg-big span { color: var(--muted); }
+.lg-bar { height: 10px; border-radius: 5px; background: color-mix(in srgb, #b53bbd 14%, var(--surface)); overflow: hidden; }
+.lg-bar i { display: block; height: 100%; min-width: 10px; border-radius: 5px; background: #b53bbd; }
