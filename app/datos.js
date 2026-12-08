@@ -297,8 +297,9 @@ function viewAjustes() {
     <h3>Estilo del mapa</h3>
     <div class="seg" id="setMap">${styles.map(([k, label]) => `<button data-style="${k}" class="${state.mapStyle === k ? 'on' : ''}" ${k !== 'basico' && !state.vectorOk ? 'disabled' : ''}>${esc(label)}</button>`).join('')}</div>
     <h3>Rutas</h3>
-    <label class="pf-toggle"><input type="checkbox" id="setLess" ${state.plan.lessWalk ? 'checked' : ''}><span>${icon('wheel')} Caminar lo mínimo</span><small>Paradas cerca y transbordos sin andar</small></label>
-    <label class="pf-toggle"><input type="checkbox" id="setDirect" ${state.plan.direct ? 'checked' : ''}><span>${icon('bus')} Sin transbordos</span><small>Solo autobuses directos, sin cambiar de bus</small></label>
+    <label class="pf-toggle"><input type="checkbox" id="setLess" ${savedPlanOpt('lessWalk') ? 'checked' : ''}><span>${icon('wheel')} Caminar lo mínimo</span><small>Paradas cerca y transbordos sin andar</small></label>
+    <label class="pf-toggle"><input type="checkbox" id="setDirect" ${savedPlanOpt('direct') ? 'checked' : ''}><span>${icon('bus')} Sin transbordos</span><small>Solo autobuses directos, sin cambiar de bus</small></label>
+    <p class="hint">Así empiezan las casillas de Cómo llegar. Allí puedes cambiarlas solo para una búsqueda.</p>
     <h3>Ubicación</h3>
     <div id="setLoc"></div>
     <h3>Ayuda</h3>
@@ -321,6 +322,7 @@ function viewAjustes() {
     try { localStorage.setItem(MAP_STYLE_KEY, state.mapStyle); } catch { /* nada */ }
     viewAjustes();
   }));
-  $('#setLess', p).onchange = (e) => { state.plan.lessWalk = e.target.checked; lsSet('vigobus.lessWalk', state.plan.lessWalk); state.plan.result = null; };
-  $('#setDirect', p).onchange = (e) => setDirect(e.target.checked);
+  // Ajustes guarda cómo empiezan las opciones de ruta (y cambia también las de la búsqueda en curso).
+  $('#setLess', p).onchange = (e) => setPlanOpts({ lessWalk: e.target.checked }, true);
+  $('#setDirect', p).onchange = (e) => setPlanOpts({ direct: e.target.checked }, true);
 }

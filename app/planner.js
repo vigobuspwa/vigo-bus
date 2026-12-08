@@ -380,7 +380,14 @@ function legPath(leg) {
 /* ======================================================================
  * Interfaz del planificador
  * ====================================================================== */
-state.plan = { from: { type: 'loc', label: 'Tu ubicación' }, to: null, mode: 'now', time: null, result: null, pick: null, query: null, lessWalk: !!lsGet('vigobus.lessWalk', false), direct: !!lsGet('vigobus.direct', false) };
+/* Opciones de ruta («Caminar lo mínimo», «Sin transbordos»): Ajustes guarda cómo empiezan; en Cómo llegar
+   se cambian solo para la búsqueda en curso. Vuelven a lo de Ajustes al abrir la app o si ha estado más de
+   30 min en segundo plano. */
+const PLAN_OPT_KEYS = { lessWalk: 'vigobus.lessWalk', direct: 'vigobus.direct' };
+const PLAN_OPT_RESET_MS = 30 * 60 * 1000;
+const savedPlanOpt = (k) => !!lsGet(PLAN_OPT_KEYS[k], false);
+
+state.plan = { from: { type: 'loc', label: 'Tu ubicación' }, to: null, mode: 'now', time: null, result: null, pick: null, query: null, lessWalk: savedPlanOpt('lessWalk'), direct: savedPlanOpt('direct') };
 
 const pad2 = (n) => String(n).padStart(2, '0');
 function toLocalInput(d) {
@@ -466,6 +473,7 @@ function viewRuta() {
     </div>
     <label class="pf-toggle"><input type="checkbox" id="pfLess" ${P.lessWalk ? 'checked' : ''}><span>${icon('wheel')} Caminar lo mínimo</span><small>Paradas cerca y transbordos sin andar</small></label>
     <label class="pf-toggle"><input type="checkbox" id="pfDirect" ${P.direct ? 'checked' : ''}><span>${icon('bus')} Sin transbordos</span><small>Solo autobuses directos, sin cambiar de bus</small></label>
+    <p class="hint pf-opt-note" id="pfOptNote" hidden>Solo para esta búsqueda. Para que se recuerde, cámbialo en <a href="#/ajustes">Ajustes</a>.</p>
     <input type="datetime-local" id="pfTime" class="pf-time" value="${timeVal}" ${P.mode === 'now' ? 'hidden' : ''}>
     <button class="btn-primary" id="pfGo">Buscar rutas</button>
     <div id="pfExtras"></div>
@@ -520,13 +528,9 @@ function viewRuta() {
   }));
   $('#pfTime', p).addEventListener('change', (e) => { P.time = new Date(e.target.value); });
   $('#pfGo', p).onclick = () => runPlan();
-  $('#pfLess', p).onchange = (e) => {
-    P.lessWalk = e.target.checked;
-    lsSet('vigobus.lessWalk', P.lessWalk);
-    P.result = null;
-    if (P.from && P.to) runPlan();
-  };
-  $('#pfDirect', p).onchange = (e) => setDirect(e.target.checked);
+  $('#pfLess', p).onchange = (e) => setPlanOpts({ lessWalk: e.target.checked });
+  $('#pfDirect', p).onchange = (e) => setPlanOpts({ direct: e.target.checked });
+  renderPlanOptNote();
 
   renderPlanExtras();
   if (P.result) renderResults(P.result);
@@ -638,19 +642,41 @@ function renderResults(res) {
   html += `<p class="hint">Según el horario programado. Abre una opción para ver el tiempo real del primer autobús.</p>`;
   box.innerHTML = html;
   const showTr = $('#pfShowTr', box);
-  if (showTr) showTr.onclick = () => setDirect(false);
+  if (showTr) showTr.onclick = () => setPlanOpts({ direct: false });
 }
 
-/* «Sin transbordos»: se recuerda y, en Cómo llegar, se vuelve a buscar al momento. */
-function setDirect(on) {
+/* Cambia opciones de ruta ({ lessWalk, direct }). Con save (desde Ajustes) se guardan; si no, valen solo para
+   la búsqueda en curso. En Cómo llegar se actualizan las casillas y se vuelve a buscar al momento. */
+function setPlanOpts(opts, save = false) {
   const P = state.plan;
-  P.direct = !!on;
-  lsSet('vigobus.direct', P.direct);
+  for (const [k, v] of Object.entries(opts)) {
+    P[k] = !!v;
+    if (save) lsSet(PLAN_OPT_KEYS[k], P[k]);
+  }
   P.result = null;
-  const cb = $('#pfDirect');
-  if (cb) cb.checked = P.direct;
-  if (cb && P.from && P.to) runPlan();
+  const cbLess = $('#pfLess'), cbDirect = $('#pfDirect');
+  if (!cbLess || !cbDirect) return;
+  cbLess.checked = P.lessWalk;
+  cbDirect.checked = P.direct;
+  renderPlanOptNote();
+  if (P.from && P.to) runPlan();
 }
+
+/* «Solo para esta búsqueda»: si las casillas no coinciden con lo guardado en Ajustes. */
+function renderPlanOptNote() {
+  const el = $('#pfOptNote');
+  if (el) el.hidden = Object.keys(PLAN_OPT_KEYS).every((k) => state.plan[k] === savedPlanOpt(k));
+}
+
+let planHiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { planHiddenAt = Date.now(); return; }
+  const away = planHiddenAt ? Date.now() - planHiddenAt : 0;
+  planHiddenAt = 0;
+  if (away < PLAN_OPT_RESET_MS) return;
+  const keys = Object.keys(PLAN_OPT_KEYS).filter((k) => state.plan[k] !== savedPlanOpt(k));
+  if (keys.length) setPlanOpts(Object.fromEntries(keys.map((k) => [k, savedPlanOpt(k)])));
+});
 
 /* ---------- Detalle de una opción ---------- */
 function viewRutaDetalle(i) {

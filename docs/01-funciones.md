@@ -92,8 +92,12 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
   No se guardan búsquedas con el mismo origen y destino (las que hubiera se borran solas).
 - Formulario compacto: campos de origen y destino de 44 px de alto y menos espacio entre bloques.
 - Modos: **Salir ahora** · **Salir a las…** · **Llegar a las…** (±15 min).
-- **🦽 Caminar lo mínimo** (se recuerda).
-- **🚌 Sin transbordos** (se recuerda; se combina con la anterior): solo opciones de un autobús. Si no hay
+- **🦽 Caminar lo mínimo**.
+- Las dos casillas empiezan como diga **Ajustes → Rutas** (lo único que se guarda). Cambiarlas en Cómo llegar vale
+  solo para la búsqueda en curso: si no coinciden con Ajustes, debajo sale «Solo para esta búsqueda. Para que se
+  recuerde, cámbialo en Ajustes» (con enlace). Vuelven a lo de Ajustes al abrir la app o si ha estado más de
+  30 min en segundo plano (no al ir a otra pestaña y volver).
+- **🚌 Sin transbordos** (se combina con la anterior): solo opciones de un autobús. Si no hay
   ninguna directa cerca (paradas a menos de 900 m), se buscan **directos andando más** (paradas hasta a 1,2 km,
   30 min a pie como mucho en total): aviso «No hay autobuses directos cerca. Andando más, sí», minutos a pie
   resaltados y desglosados, y debajo «Hay N rutas con transbordo» con el botón **Ver rutas con transbordo**
@@ -186,7 +190,7 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
 - **Colores de la app**: 8 paletas (Vitrasa —verde, por defecto—, Azul, Ría, Uva, Atardecer, Chicle,
   Noche y Alto contraste). Cambian barra, botones, barra de estado y paradas del mapa; los colores de
   las líneas no. Detalle y contraste en [05-interfaz-y-mapa.md](05-interfaz-y-mapa.md).
-- Estilo del mapa, «Caminar lo mínimo» y «Sin transbordos».
+- Estilo del mapa y cómo empiezan «Caminar lo mínimo» y «Sin transbordos» en Cómo llegar (allí se cambian solo para una búsqueda).
 - **Ubicación**: estado del permiso (punto de color) y lo que se puede hacer en cada caso. **Sin decidir** (o el
   navegador no lo dice): para qué sirve y botón **Permitir** (hace salir la pregunta del móvil). **Permitida**:
   interruptor **«Usar mi ubicación»**; apagado (`vigobus.locOff`), la app no pide la ubicación aunque haya permiso:
