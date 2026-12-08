@@ -485,6 +485,14 @@ body.map-split.sheet-full .fab, body.map-split.sheet-full .style-menu { visibili
 .pf-toggle small { color: var(--muted); font-size: 12.5px; }
 .pf-toggle + .pf-toggle { margin-top: 10px; }
 .pf-show-tr { margin: 10px auto 0; }
+/* «Sin transbordos» sin directos cerca: directos andando más (minutos a pie resaltados) */
+.far-banner { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; padding: 10px 12px; border-radius: 12px; font-size: 14px;
+  background: color-mix(in srgb, var(--warn) 14%, var(--surface)); color: color-mix(in srgb, var(--warn) 55%, var(--ink)); }
+.far-banner .ic { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.walk-chip.far { border-radius: 6px; padding: 0 4px; font-weight: 700;
+  background: color-mix(in srgb, var(--warn) 14%, var(--surface)); color: color-mix(in srgb, var(--warn) 55%, var(--ink)); }
+.far-note { font-weight: 700; color: color-mix(in srgb, var(--warn) 55%, var(--ink)); }
+.far-tr { margin-top: 10px; }
 /* Ajustes → Ubicación */
 .loc-state { display: flex; align-items: center; gap: 8px; margin: 4px 4px 10px; font-size: 14.5px; }
 .loc-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }

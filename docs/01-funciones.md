@@ -94,8 +94,12 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
 - Modos: **Salir ahora** · **Salir a las…** · **Llegar a las…** (±15 min).
 - **🦽 Caminar lo mínimo** (se recuerda).
 - **🚌 Sin transbordos** (se recuerda; se combina con la anterior): solo opciones de un autobús. Si no hay
-  ninguna directa, «No hay autobuses directos en esa franja. Hay N rutas con transbordo» y botón **Ver rutas con
-  transbordo** (desmarca la casilla y vuelve a buscar). No se aplica al abrir una ruta compartida (nota en los resultados).
+  ninguna directa cerca (paradas a menos de 900 m), se buscan **directos andando más** (paradas hasta a 1,2 km,
+  30 min a pie como mucho en total): aviso «No hay autobuses directos cerca. Andando más, sí», minutos a pie
+  resaltados y desglosados, y debajo «Hay N rutas con transbordo» con el botón **Ver rutas con transbordo**
+  (desmarca la casilla y vuelve a buscar). Con «Caminar lo mínimo» no se amplía. Si tampoco hay directos así,
+  «No hay autobuses directos en esa franja. Hay N rutas con transbordo» y el mismo botón. No se aplica al abrir
+  una ruta compartida (nota en los resultados).
 - Resultados: **Ir andando** siempre arriba (pulsable → `#/ruta/a-pie`, camino real por calles);
   opciones en autobús con y sin transbordos, etiqueta «🐢 Más lento que ir andando» si procede,
   aviso «ℹ️ Horario estimado» si el día no está publicado,

@@ -27,6 +27,8 @@ const PLAN = {
   LESS_WALK_ACCESS_M: 300,    // "caminar lo mínimo": paradas a menos de esto
   LESS_WALK_TRANSFER_M: 120,  // y transbordos casi en la misma parada
   ALREADY_THERE_M: 150,     // más cerca que esto, ni se busca autobús
+  FAR_ACCESS_M: 1200,       // «Sin transbordos» sin directos cerca: paradas hasta aquí
+  FAR_MAX_WALK_MIN: 30,     // y como mucho estos minutos a pie en total
 };
 
 const walkMinutes = (m) => Math.max(1, Math.ceil((m * PLAN.WALK_FACTOR) / PLAN.WALK_M_PER_MIN));
@@ -107,14 +109,14 @@ function dayTrips(date) {
 }
 
 /* Paradas a las que se puede llegar andando desde un punto. */
-function accessStops(pt, maxM = PLAN.MAX_ACCESS_M) {
+function accessStops(pt, maxM = PLAN.MAX_ACCESS_M, max = 25) {
   const out = [];
   state.stops.forEach((s, i) => {
     const d = distM([pt.lat, pt.lon], [s.lat, s.lon]);
     if (d <= maxM) out.push({ s: i, walk: pt.code === s.code ? 0 : walkMinutes(d), dist: d });
   });
   out.sort((a, b) => a.dist - b.dist);
-  return out.slice(0, 25);
+  return out.slice(0, max);
 }
 
 /* ---------- RAPTOR ---------- */
@@ -126,8 +128,8 @@ function makeBuffers(N, K) {
   };
 }
 
-function raptor(net, trips, access, start, buf, maxTransferM = PLAN.MAX_TRANSFER_M) {
-  const K = PLAN.MAX_BUSES;
+function raptor(net, trips, access, start, buf, maxTransferM = PLAN.MAX_TRANSFER_M, maxBuses = PLAN.MAX_BUSES) {
+  const K = maxBuses;
   const { tau, lab, best } = buf;
   for (let k = 0; k <= K; k++) { tau[k].fill(Infinity); lab[k].fill(undefined); }
   best.fill(Infinity);
@@ -220,8 +222,11 @@ async function planTrips(q) {
   const trips = dayTrips(date);
   // "Caminar lo mínimo": paradas cerca del origen/destino y transbordos casi sin andar.
   const less = !!q.lessWalk;
-  const access = accessStops(q.from, less ? PLAN.LESS_WALK_ACCESS_M : PLAN.MAX_ACCESS_M);
-  const egress = accessStops(q.to, less ? PLAN.LESS_WALK_ACCESS_M : PLAN.MAX_ACCESS_M);
+  // «far»: segunda búsqueda de «Sin transbordos», solo directos y con paradas más lejos.
+  const far = !!q.far;
+  const accessM = far ? PLAN.FAR_ACCESS_M : less ? PLAN.LESS_WALK_ACCESS_M : PLAN.MAX_ACCESS_M;
+  const access = accessStops(q.from, accessM, far ? 60 : 25);
+  const egress = accessStops(q.to, accessM, far ? 60 : 25);
   const egressMap = new Map(egress.map((e) => [e.s, e.walk]));
 
   // Ventana de búsqueda
@@ -246,11 +251,12 @@ async function planTrips(q) {
     startList = Array.from({ length: PLAN.MAX_RUNS }, (_, i) => startList[Math.floor(i * step)]);
   }
 
-  const buf = makeBuffers(net.N, PLAN.MAX_BUSES);
+  const maxBuses = far ? 1 : PLAN.MAX_BUSES;
+  const buf = makeBuffers(net.N, maxBuses);
   const found = new Map();
   for (const start of startList) {
-    raptor(net, trips, access, start, buf, less ? PLAN.LESS_WALK_TRANSFER_M : PLAN.MAX_TRANSFER_M);
-    for (let k = 1; k <= PLAN.MAX_BUSES; k++) {
+    raptor(net, trips, access, start, buf, less ? PLAN.LESS_WALK_TRANSFER_M : PLAN.MAX_TRANSFER_M, maxBuses);
+    for (let k = 1; k <= maxBuses; k++) {
       // Mejor final de este número de autobuses (incluida la caminata hasta el destino).
       let bestArr = Infinity, bestStop = -1;
       for (const [s, w] of egressMap) {
@@ -315,14 +321,22 @@ async function planTrips(q) {
     ? (a, b) => dur(a) - dur(b) || a.arrive - b.arrive || a.buses - b.buses
     : (a, b) => a.arrive - b.arrive || dur(a) - dur(b) || a.buses - b.buses);
   // «Sin transbordos»: solo opciones de un autobús. Se cuentan las rutas con transbordo que se
-  // habrían mostrado, para decirlo si no hay ninguna directa.
-  let transfersHidden = 0;
+  // habrían mostrado (y lo mínimo que caminan), para decirlo si no hay ninguna directa.
+  let transfersHidden = 0, transferWalk = null, farFound = false;
   if (q.direct) {
-    transfersHidden = diversify(list, PLAN.MAX_RESULTS).filter((j) => j.buses > 1).length;
+    const hidden = diversify(list, PLAN.MAX_RESULTS).filter((j) => j.buses > 1);
+    transfersHidden = hidden.length;
+    if (hidden.length) transferWalk = Math.min(...hidden.map((j) => j.walk));
     list = list.filter((j) => j.buses === 1);
+    if (far) list = list.filter((j) => j.walk <= PLAN.FAR_MAX_WALK_MIN);
+    // Ningún directo cerca: se buscan directos andando más (no con «Caminar lo mínimo»).
+    else if (!list.length && !less && direct >= PLAN.ALREADY_THERE_M) {
+      list = (await planTrips({ ...q, far: true })).journeys;
+      farFound = list.length > 0;
+    }
   }
   list = diversify(list, PLAN.MAX_RESULTS);
-  return { journeys: list, walkOnly, walkDist: direct, searched: startList.length, transfersHidden };
+  return { journeys: list, walkOnly, walkDist: direct, searched: startList.length, transfersHidden, transferWalk, far: farFound };
 }
 
 /* Limita el número de opciones sin perder las que tienen menos transbordos. */
@@ -548,14 +562,16 @@ async function runPlan() {
   }
 }
 
-function legsSummary(j) {
+/* «far»: directos andando más; se resaltan los minutos a pie. */
+function legsSummary(j, far = false) {
   const parts = [];
-  if (j.accessWalk) parts.push(`<span class="walk-chip">${icon('walk')}${j.accessWalk}</span>`);
+  const w = far ? 'walk-chip far' : 'walk-chip';
+  if (j.accessWalk) parts.push(`<span class="${w}">${icon('walk')}${j.accessWalk}</span>`);
   j.legs.forEach((l) => {
     if (l.type === 'bus') parts.push(chip(l.route, false, false));
-    else parts.push(`<span class="walk-chip">${icon('walk')}${l.min}</span>`);
+    else parts.push(`<span class="${w}">${icon('walk')}${l.min}</span>`);
   });
-  if (j.egressWalk) parts.push(`<span class="walk-chip">${icon('walk')}${j.egressWalk}</span>`);
+  if (j.egressWalk) parts.push(`<span class="${w}">${icon('walk')}${j.egressWalk}</span>`);
   return parts.join('<span class="sep">›</span>');
 }
 
@@ -588,6 +604,8 @@ function renderResults(res) {
   if (q.lessWalk) html += `<p class="hint">${icon('wheel')} Caminar lo mínimo: paradas a menos de ${PLAN.LESS_WALK_ACCESS_M} m y transbordos sin apenas andar; ordenadas por minutos a pie.</p>`;
   if (q.direct) html += `<p class="hint">${icon('bus')} Sin transbordos: solo autobuses directos.</p>`;
   else if (q.shared && state.plan.direct) html += `<p class="hint">${icon('bus')} Ruta compartida: se muestran también las rutas con transbordo.</p>`;
+  const km = (m) => (m / 1000).toFixed(1).replace('.', ',') + ' km';
+  if (res.far) html += `<div class="far-banner">${icon('walk')}<span>No hay autobuses directos cerca. <b>Andando más, sí</b>: paradas hasta a ${km(PLAN.FAR_ACCESS_M)}.</span></div>`;
   if (res.journeys.length) {
     html += `<div class="card list">${res.journeys.map((j, i) => {
       const first = j.legs[0];
@@ -596,12 +614,19 @@ function renderResults(res) {
       return `<a class="row journey" href="#/ruta/${i}">
         <div class="grow">
           <div class="j-times"><b>${fmtTime(j.leave)} → ${fmtTime(j.arrive)}</b><span class="j-dur">${fmtDur(j.arrive - j.leave)}</span></div>
-          <div class="j-legs">${legsSummary(j)}</div>
+          <div class="j-legs">${legsSummary(j, res.far)}</div>
           ${j.slowerThanWalk ? `<div class="slow-tag">${icon('slow')} Más lento que ir andando</div>` : ''}
           ${liveNoteHtml(j)}
-          <div class="sub">${esc(state.routes[first.route].s)} a las ${fmtTime(first.dep)} desde ${esc(fromStop.name)} · ${tr === 0 ? 'directo' : tr === 1 ? '1 transbordo' : tr + ' transbordos'} · ${j.walk} min a pie</div>
+          <div class="sub">${esc(state.routes[first.route].s)} a las ${fmtTime(first.dep)} desde ${esc(fromStop.name)} · ${tr === 0 ? 'directo' : tr === 1 ? '1 transbordo' : tr + ' transbordos'} · ${res.far
+            ? `<span class="far-note">${j.walk} min a pie</span> (${j.accessWalk} hasta la parada y ${j.egressWalk} al bajar)`
+            : `${j.walk} min a pie`}</div>
         </div></a>`;
     }).join('')}</div>`;
+    if (res.far && res.transfersHidden) {
+      const n = res.transfersHidden, less = res.transferWalk != null && res.transferWalk < Math.min(...res.journeys.map((j) => j.walk));
+      html += `<div class="card far-tr"><div class="empty">Hay ${n === 1 ? '1 ruta' : n + ' rutas'} con transbordo${less ? (n === 1 ? ' que camina menos' : ' que caminan menos') : ''}.<br>
+        <button class="btn-secondary pf-show-tr" id="pfShowTr">Ver rutas con transbordo</button></div></div>`;
+    }
   } else if (q.direct && res.transfersHidden) {
     const n = res.transfersHidden;
     html += `<div class="card"><div class="empty">No hay autobuses directos en esa franja. Hay ${n === 1 ? '1 ruta' : n + ' rutas'} con transbordo.<br>

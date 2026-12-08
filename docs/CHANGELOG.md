@@ -3,6 +3,9 @@
 Formato: fecha · qué cambia (y por qué si no es obvio). **Añadir una entrada por cada cambio publicado.**
 Lo más reciente, arriba.
 
+## 2026-12-08
+- **Sin transbordos: directos andando más**: si con la casilla marcada no hay ningún autobús directo con paradas a menos de 900 m, se buscan directos con paradas hasta a **1,2 km** del origen y del destino, con **30 min a pie** como mucho en total. Salen debajo de un aviso («No hay autobuses directos cerca. Andando más, sí: paradas hasta a 1,2 km»), con los minutos a pie resaltados y desglosados («22 min a pie (14 hasta la parada y 8 al bajar)»); debajo, si las hay, «Hay N rutas con transbordo (que caminan menos)» y el botón **Ver rutas con transbordo**. Con «Caminar lo mínimo» no se amplía. Antes, sin directos cerca solo salía el mensaje con el botón, aunque una línea directa pasara algo más lejos. Maqueta vista (opción A). Manual actualizado.
+
 ## 2026-12-07
 - **Sin transbordos** (Cómo llegar): nueva casilla debajo de «Caminar lo mínimo», con la misma forma («Solo autobuses directos, sin cambiar de bus»). Marcada, solo salen opciones de un autobús; se combina con «Caminar lo mínimo», se recuerda (clave `vigobus.direct`, entra en la copia de seguridad) y también está en Ajustes → Rutas. Si no hay ningún autobús directo: «No hay autobuses directos en esa franja. Hay N rutas con transbordo» y botón **Ver rutas con transbordo**, que la desmarca y vuelve a buscar. Las rutas compartidas se abren sin este filtro (pueden tener transbordo). Maqueta vista (opción A). Manual e infografía actualizados.
 - **Acciones de GitHub actualizadas** en `pages.yml`: `checkout` v4 → v7, `configure-pages` v5 → v6, `upload-pages-artifact` v3 → v5 y `deploy-pages` v4 → v5. Las antiguas usaban Node 20, que GitHub da por obsoleto (avisaba en cada ejecución y acabará dejando de admitirlo). Ningún cambio de esas versiones afecta a la publicación (doc 07).

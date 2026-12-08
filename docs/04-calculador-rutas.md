@@ -34,6 +34,7 @@ rRAPTOR): cada autobús que pasa por una parada de acceso dentro de la ventana. 
 | `ALREADY_THERE_M` | 150 | Más cerca: «Estás a un paso», sin buscar bus |
 | `MAX_DIRECT_WALK_M` | 2500 | Hasta aquí se ofrece «Ir andando» |
 | `LESS_WALK_ACCESS_M` / `_TRANSFER_M` | 300 / 120 | Modo «Caminar lo mínimo» |
+| `FAR_ACCESS_M` / `FAR_MAX_WALK_MIN` | 1200 / 30 | «Sin transbordos» sin directos cerca: paradas hasta 1,2 km, ≤ 30 min a pie en total |
 
 ## Filtrado y orden
 1. Ventana: salidas (ahora/salir a) o llegadas (llegar a) dentro del margen.
@@ -51,6 +52,12 @@ rRAPTOR): cada autobús que pasa por una parada de acceso dentro de la ventana. 
    con transbordo» cuando no queda ninguna. El filtro va al final: los pasos 2 y 3 nunca quitan una opción de un
    autobús por otra con más, así que el resultado es el mismo que buscar solo directas. `setDirect()` lo guarda y
    vuelve a buscar.
+8. **Directos andando más** (`q.far`): si tras el paso 7 no queda ninguna (y no está «Caminar lo mínimo» ni el
+   destino a un paso), `planTrips` se llama otra vez con `far: true`: paradas de acceso y salida hasta
+   `FAR_ACCESS_M` (las 60 más cercanas en vez de 25), RAPTOR con una sola ronda (`maxBuses = 1`) y se quitan
+   las que pasan de `FAR_MAX_WALK_MIN`. El resultado lleva `far: true` (aviso y minutos a pie resaltados) y
+   `transferWalk`, lo mínimo que caminan las rutas con transbordo ocultas, para decir «que caminan menos» solo
+   si es verdad. Tarda poco: una ronda en vez de tres.
 
 ## Ir andando
 Tarjeta siempre arriba (con horas). Pulsable → `#/ruta/a-pie`: pide el camino real a FOSSGIS
