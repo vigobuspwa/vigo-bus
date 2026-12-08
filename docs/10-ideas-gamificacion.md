@@ -94,8 +94,15 @@ Se pueden usar a la vez; cada viaje tendría un grado de «certeza».
 - **E1 · Interruptor general** (decidir si viene encendido o apagado).
 - **E2 · Intensidad**: Solo estadísticas / Estadísticas + insignias / Todo (retos, rachas, mascota).
 - **E3 · Elegir piezas una a una** (rachas sí, mascota no…).
-- **E4 · Copia de seguridad**: el progreso entra en la copia (`BACKUP_KEYS`) y en «Borrar todos mis datos»;
-  además, botón «Reiniciar progreso».
+- **E4 · Copia de seguridad**: el progreso entra en la copia (`BACKUP_KEYS`) y en «Borrar todos mis datos».
+- **E5 · Borrar solo los datos del juego**: botón «Borrar mi progreso» (o «Empezar de cero») que quita
+  únicamente lo de la gamificación (viajes registrados, álbumes, insignias, rachas, retos, mascota) y deja
+  intactos favoritas, lugares, recientes y ajustes. Sirve para empezar de cero o para borrar ese historial por
+  privacidad sin perder el resto. Con confirmación clara de qué se borra y que no se puede deshacer (si no se
+  ha hecho una copia antes). Para que sea fácil, todo el juego debería ir en claves propias de `localStorage`
+  (p. ej. con el prefijo `vigobus.juego.*`), separadas de las demás. Estaría en la propia sección (D5) y en Mis
+  datos. Desactivar el interruptor (E1) **no** borraría nada: al volver a activarlo, el progreso seguiría ahí
+  (o, al desactivarlo, se podría preguntar si se quiere borrar también).
 
 ## F · Riesgos y cuidados
 - **F1 · Privacidad**: guardar qué paradas se pisaron y cuándo es un historial de movimientos. Salidas
