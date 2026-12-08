@@ -4,6 +4,7 @@ Formato: fecha · qué cambia (y por qué si no es obvio). **Añadir una entrada
 Lo más reciente, arriba.
 
 ## 2026-12-08
+- **Cómo llegar: todas las paradas del radio**: el calculador solo usaba las **25 paradas más cercanas** al origen y al destino. En el 74 % de las paradas de Vigo hay más de 25 a menos de 900 m (la mediana, 41), así que el radio real se quedaba en unos 690 m de mediana y dejaba fuera líneas útiles. Ahora usa todas las paradas a menos de 900 m (300 m con «Caminar lo mínimo», 1,2 km en los directos andando más). En 100 viajes al azar (laborable, 10:30): con bus directo, de 47 a 59; 16 con una opción más rápida (unos 4 min); el cálculo tarda entre un 10 y un 16 % más (milisegundos). Con «Caminar lo mínimo», igual que antes.
 - **Sin transbordos: directos andando más**: si con la casilla marcada no hay ningún autobús directo con paradas a menos de 900 m, se buscan directos con paradas hasta a **1,2 km** del origen y del destino, con **30 min a pie** como mucho en total. Salen debajo de un aviso («No hay autobuses directos cerca. Andando más, sí: paradas hasta a 1,2 km»), con los minutos a pie resaltados y desglosados («22 min a pie (14 hasta la parada y 8 al bajar)»); debajo, si las hay, «Hay N rutas con transbordo (que caminan menos)» y el botón **Ver rutas con transbordo**. Con «Caminar lo mínimo» no se amplía. Antes, sin directos cerca solo salía el mensaje con el botón, aunque una línea directa pasara algo más lejos. Maqueta vista (opción A). Manual actualizado.
 
 ## 2026-12-07

@@ -108,15 +108,16 @@ function dayTrips(date) {
   return byPattern;
 }
 
-/* Paradas a las que se puede llegar andando desde un punto. */
-function accessStops(pt, maxM = PLAN.MAX_ACCESS_M, max = 25) {
+/* Paradas a las que se puede llegar andando desde un punto. Todas las del radio: con un tope fijo
+   (antes, las 25 más cercanas) en el centro el radio real se quedaba en 500–700 m. */
+function accessStops(pt, maxM = PLAN.MAX_ACCESS_M) {
   const out = [];
   state.stops.forEach((s, i) => {
     const d = distM([pt.lat, pt.lon], [s.lat, s.lon]);
     if (d <= maxM) out.push({ s: i, walk: pt.code === s.code ? 0 : walkMinutes(d), dist: d });
   });
   out.sort((a, b) => a.dist - b.dist);
-  return out.slice(0, max);
+  return out;
 }
 
 /* ---------- RAPTOR ---------- */
@@ -225,8 +226,8 @@ async function planTrips(q) {
   // «far»: segunda búsqueda de «Sin transbordos», solo directos y con paradas más lejos.
   const far = !!q.far;
   const accessM = far ? PLAN.FAR_ACCESS_M : less ? PLAN.LESS_WALK_ACCESS_M : PLAN.MAX_ACCESS_M;
-  const access = accessStops(q.from, accessM, far ? 60 : 25);
-  const egress = accessStops(q.to, accessM, far ? 60 : 25);
+  const access = accessStops(q.from, accessM);
+  const egress = accessStops(q.to, accessM);
   const egressMap = new Map(egress.map((e) => [e.s, e.walk]));
 
   // Ventana de búsqueda

@@ -23,10 +23,6 @@ Hoja de ruta del proyecto. Mantenerla al día: quitar lo que se termine (queda e
   También se puede preguntar al portal de datos abiertos del Concello.
 
 ## Por estudiar
-- [ ] **Tope de 25 paradas de acceso** (`accessStops`): en zonas con muchas paradas, las 25 más cercanas pueden
-  quedarse dentro de 500–600 m y dejar fuera una parada a 800 m con una línea útil, aunque `MAX_ACCESS_M` sea 900.
-  Visto al probar los directos andando más (salía un directo con 15 min a pie al bajar). Estudiar si subir el
-  tope o escoger paradas por líneas distintas, mirando el tiempo de cálculo.
 - [ ] **Analítica de uso**. Si se plantea Google Tag Manager / Google Analytics 4, tener en cuenta:
   - La app dice que casi nada sale del móvil (Mis datos, doc 06, manual): habría que cambiar esos textos y la
     tabla «Qué sale del móvil».

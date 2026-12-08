@@ -19,7 +19,7 @@ rRAPTOR): cada autobús que pasa por una parada de acceso dentro de la ventana. 
 | Parámetro | Valor | Significado |
 |---|---|---|
 | `WALK_M_PER_MIN` / `WALK_FACTOR` | 75 / 1,3 | ~4,5 km/h; distancia recta × 1,3 |
-| `MAX_ACCESS_M` | 900 | Paradas de acceso/salida |
+| `MAX_ACCESS_M` | 900 | Paradas de acceso/salida (todas las del radio, sin tope de número) |
 | `MAX_TRANSFER_M` | 350 | Transbordo a pie |
 | `MIN_TRANSFER_MIN` | 1 | Margen al cambiar de bus |
 | `MAX_BUSES` | 3 | Hasta 2 transbordos |
@@ -54,7 +54,7 @@ rRAPTOR): cada autobús que pasa por una parada de acceso dentro de la ventana. 
    vuelve a buscar.
 8. **Directos andando más** (`q.far`): si tras el paso 7 no queda ninguna (y no está «Caminar lo mínimo» ni el
    destino a un paso), `planTrips` se llama otra vez con `far: true`: paradas de acceso y salida hasta
-   `FAR_ACCESS_M` (las 60 más cercanas en vez de 25), RAPTOR con una sola ronda (`maxBuses = 1`) y se quitan
+   `FAR_ACCESS_M`, RAPTOR con una sola ronda (`maxBuses = 1`) y se quitan
    las que pasan de `FAR_MAX_WALK_MIN`. El resultado lleva `far: true` (aviso y minutos a pie resaltados) y
    `transferWalk`, lo mínimo que caminan las rutas con transbordo ocultas, para decir «que caminan menos» solo
    si es verdad. Tarda poco: una ronda en vez de tres.
