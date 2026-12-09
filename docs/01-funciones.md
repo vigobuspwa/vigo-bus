@@ -50,7 +50,8 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
   la etiqueta pasa a «Cancelar» (devuelve el intento). «Subo» **no descubre** la parada. Un viaje en marcha a la
   vez: un «Subo» en otra parada confirma el anterior si cumple las condiciones (transbordo) o lo descarta.
   **Confirmación** en las 2 h siguientes con cualquier posición que lea la app (mapa, Descubrir, «Subo» o una
-  lectura cada 30 s con la app abierta, solo con el permiso ya dado): a más de 400 m de la parada, a menos de 80 m
+  lectura cada 30 s con la app abierta, y al volver a la app una enseguida y otra a los 22 s, para que baste con abrirla
+  un momento en el bus; solo con el permiso ya dado): a más de 400 m de la parada, a menos de 80 m
   del recorrido de la línea (cualquier sentido; su trazado o la línea que une sus paradas) y más rápido que andando: a más de 7 km/h de media en línea recta
   desde «Subo», o a más de 12 km/h entre dos lecturas del viaje separadas entre 20 s y 3 min (estas lecturas solo
   están en memoria) → «¡Viaje confirmado en la 4C! Llevas N de 45 líneas» (🧪 con distancia, velocidad media,

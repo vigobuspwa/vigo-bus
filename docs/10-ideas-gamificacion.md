@@ -41,7 +41,8 @@ referencia. El detalle de cada pieza hecha está en los documentos de siempre (0
   `parseBackup`/`applyBackup` (combinar: quedarse con la fecha más antigua y sumar viajes).
 - **Mis datos**: mostrar qué guarda el juego; botón **«Borrar mi progreso»** (E5), que borra solo `vigobus.juego.*`.
 - **Textos de privacidad** (doc 06, Mis datos, bienvenida si procede, manual, infografía): la ubicación se lee 10 s
-  al pulsar Descubrir, unos segundos al tocar «Subo» y cada 30 s con un viaje en marcha y la app abierta.
+  al pulsar Descubrir, unos segundos al tocar «Subo» y cada 30 s con un viaje en marcha y la app abierta (al volver a la app, una enseguida y otra a
+  los 22 s). En segundo plano o con la pantalla apagada no se lee: hay que abrir la app un momento en el bus.
 - **Afinar cifras** con las pruebas en la calle: Descubrir (15 m, ±25 m, 10 s) y «Subo» (2 min, 400 m, 80 m del
   recorrido, 7 km/h de media o 12 km/h entre lecturas, 2 h, lectura rápida de 5 s).
 - **Primera prueba en la calle (2026-12-09)**: Descubrir y «Subo» funcionaron; el viaje (4C, 1,4 km, hora punta)

@@ -39,7 +39,7 @@ de la app (bienvenida, Mis datos), el manual y la infografía lo dicen así; si 
 Gamificación (solo en pruebas): al pulsar **Descubrir** en una parada se lee la ubicación durante 10 s para medir
 la distancia a la parada; no sale del móvil y solo se guarda la parada y el día. Al tocar **Subo** se lee unos
 segundos; con un viaje en marcha (2 h como mucho), la app usa las posiciones que ya lee y, con la app abierta y el
-permiso dado, una lectura cada 30 s, para confirmarlo. No se guarda ninguna posición: solo la línea y el día.
+permiso dado, una lectura cada 30 s (y, al volver a la app, una enseguida y otra a los 22 s), para confirmarlo. No se guarda ninguna posición: solo la línea y el día.
 
 ## Copia de seguridad (`app/datos.js`, pantalla `#/datos`)
 Archivo `vigobus-copia-AAAA-MM-DD.json`:

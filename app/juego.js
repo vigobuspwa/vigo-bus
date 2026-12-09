@@ -241,6 +241,9 @@ function bindSubo(box, s) {
   });
 }
 
+// Hora en que se midió la posición (no la de ahora): el navegador puede dar una guardada de hace unos segundos,
+// y con la hora de ahora la velocidad entre lecturas salía más baja de la real.
+const horaLectura = (p) => { const n = Date.now(), t = +p.timestamp; return t > 0 && t <= n ? t : n; };
 let juegoUltPos = null; // última posición leída por la app (solo en memoria): {lat, lon, acc, t}
 let juegoHist = [];     // lecturas precisas de los últimos 3 min (solo en memoria), para la velocidad entre lecturas
 // Lectura rápida: la última si es reciente y precisa; si no, hasta 5 s, parando en la primera precisa.
@@ -252,7 +255,7 @@ function lecturaRapida() {
     const end = (r) => { if (fin) return; fin = true; navigator.geolocation.clearWatch(w); clearTimeout(to); resolve(r); };
     const w = navigator.geolocation.watchPosition((p) => {
       juegoPos(p);
-      const r = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy || 999, t: Date.now() };
+      const r = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy || 999, t: horaLectura(p) };
       if (!best || r.acc < best.acc) best = r;
       if (r.acc <= DESC_PRECISION) end({ pos: r });
     }, (err) => end({ err: err.code === 1 ? 'denied' : 'error', pos: best }), { enableHighAccuracy: true, maximumAge: 0, timeout: 6000 });
@@ -354,23 +357,35 @@ function velTramo(pos, desde) {
 }
 // Cada posición que lee la app (mapa, Descubrir, «Subo» o la lectura periódica) puede confirmar el viaje.
 function juegoPos(p) {
-  juegoUltPos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy || 999, t: Date.now() };
+  juegoUltPos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy || 999, t: horaLectura(p) };
   if (!juegoPruebas() || juegoUltPos.acc > 50) return;
   juegoHist = juegoHist.filter((e) => juegoUltPos.t - e.t <= TRAMO_MAX);
   juegoHist.push(juegoUltPos);
   const v = juegoViaje();
   if (v) comprobarViaje(v, juegoUltPos);
 }
-// Con un viaje en marcha y la app abierta: una lectura cada 30 s si nadie más la ha leído. Solo con el
-// permiso ya dado (nunca pregunta por sorpresa) y con «Usar mi ubicación» encendido.
+// Con un viaje en marcha y la app abierta: una lectura cada 30 s si nadie más ha leído en los últimos 15 s. Solo
+// con el permiso ya dado (nunca pregunta por sorpresa) y con «Usar mi ubicación» encendido. Al volver a la app,
+// una lectura enseguida y otra a los 22 s: con dos lecturas ya hay velocidad entre lecturas, así que basta con
+// abrir la app un momento en el bus (en segundo plano la web no puede leer la ubicación).
+let juegoLeyendo = false;
 async function juegoRevisar() {
   if (document.hidden || !juegoPruebas() || locOff() || !navigator.geolocation || !juegoViaje()) return;
-  if (juegoUltPos && Date.now() - juegoUltPos.t < 25000) return;
-  if ((await locPermission()) !== 'granted') return;
-  navigator.geolocation.getCurrentPosition(juegoPos, () => {}, { enableHighAccuracy: true, maximumAge: 20000, timeout: 15000 });
+  if (juegoUltPos && Date.now() - juegoUltPos.t < 15000) return;
+  if (juegoLeyendo) return;
+  juegoLeyendo = true; // sin dos lecturas a la vez (p. ej. al abrir la app y al volver a ella)
+  const fin = () => { juegoLeyendo = false; };
+  if ((await locPermission()) !== 'granted') return fin();
+  navigator.geolocation.getCurrentPosition((p) => { fin(); juegoPos(p); }, fin, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
 }
 setInterval(juegoRevisar, 30000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) juegoRevisar(); });
+let juegoVuelta = null;
+document.addEventListener('visibilitychange', () => {
+  clearTimeout(juegoVuelta);
+  if (document.hidden) return;
+  juegoRevisar();
+  juegoVuelta = setTimeout(juegoRevisar, 22000);
+});
 window.addEventListener('load', () => setTimeout(juegoRevisar, 3000));
 
 /* ---------- Pantalla Logros (#/logros) ----------
