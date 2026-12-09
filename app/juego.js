@@ -171,7 +171,7 @@ function descubrirParada(s, btn, done) {
      (transbordo); si no, lo descarta.
    - Se confirma, en las 2 h siguientes, con cualquier posición que lea la app (mapa a la vista, Descubrir,
      «Subo» o una lectura cada 30 s con la app abierta y el permiso ya dado): a más de 400 m de la parada, a
-     menos de 80 m del recorrido de la línea por delante de esa parada y más rápido que andando: a más de
+     menos de 80 m del recorrido de la línea (cualquier sentido, trazado o paradas) y más rápido que andando: a más de
      7 km/h de media en línea recta desde «Subo», o a más de 12 km/h entre dos lecturas separadas entre 20 s y
      3 min (la media desde «Subo» cuenta la espera, las paradas y los atascos, y en viajes cortos por el centro
      no llega a 7 km/h). Pasadas 2 h sin confirmar, se borra.
@@ -303,24 +303,23 @@ function distPolilinea(p, pts) {
   }
   return pts.length === 1 ? distM(p, pts[0]) : best;
 }
-// Recorridos de la línea por delante de la parada de subida (lista de polilíneas). Primero el sentido del
-// viaje según su destino; si la parada no está en él (el tiempo real a veces da un bus en una parada que su
-// recorrido publicado no incluye, p. ej. variantes), los sentidos que pasan a menos de 150 m; si ninguno,
-// todos enteros. En cada uno, desde el punto más cercano a la parada.
-function recorridoDesde(v) {
-  const ri = lineByName(v.l), st = state.stopByCode.get(+v.s);
-  if (ri < 0 || !st) return [];
-  const dirs = state.routes[ri].d;
-  const pts = (d) => (d.p ? decodePolyline(d.p) : d.st.map((c) => state.stopByCode.get(c)).filter(Boolean).map((x) => [x.lat, x.lon]));
-  const desde = (P) => {
-    let k = 0, kd = Infinity;
-    P.forEach((q, i) => { const dd = distM(q, [st.lat, st.lon]); if (dd < kd) { kd = dd; k = i; } });
-    return { P: P.slice(k), kd };
-  };
-  const di = dirForArrival(ri, st.code, v.h);
-  if (dirs[di]?.st.includes(st.code)) return [desde(pts(dirs[di])).P];
-  const cerca = dirs.map((d) => desde(pts(d))).filter((x) => x.kd < 150).map((x) => x.P);
-  return cerca.length ? cerca : dirs.map(pts);
+// Recorrido completo de la línea (lista de polilíneas), sin recortar ni elegir sentido: los trazados de todos sus
+// sentidos y, en cada sentido, la línea que une sus paradas en orden. Recortar «por delante» de la parada fallaba
+// en las líneas que empiezan y acaban en el mismo sitio (el punto más cercano podía ser el final del trazado), y
+// algunos trazados publicados no pasan por las paradas de su línea; la cadena de paradas lo cubre. Ir a pie ya lo
+// descartan la distancia y la velocidad. Se calcula una vez por línea.
+const juegoRecorridos = new Map();
+function recorridoLinea(l) {
+  if (juegoRecorridos.has(l)) return juegoRecorridos.get(l);
+  const ri = lineByName(l);
+  const out = [];
+  if (ri >= 0) for (const d of state.routes[ri].d) {
+    if (d.p) out.push(decodePolyline(d.p));
+    out.push(d.st.map((c) => state.stopByCode.get(c)).filter(Boolean).map((x) => [x.lat, x.lon]));
+  }
+  const res = out.filter((P) => P.length);
+  juegoRecorridos.set(l, res);
+  return res;
 }
 // ¿Esta posición confirma el viaje? Si sí, lo guarda en las líneas y lo quita de «en marcha».
 function comprobarViaje(v, pos) {
@@ -331,7 +330,7 @@ function comprobarViaje(v, pos) {
   const kmh = d / 1000 / dt;
   const tramo = velTramo(pos, v.t);
   if (d <= VIAJE_LEJOS || (kmh <= VIAJE_KMH && tramo <= VIAJE_KMH_TRAMO)) return false;
-  const dr = Math.min(Infinity, ...recorridoDesde(v).filter((P) => P.length).map((P) => distPolilinea([pos.lat, pos.lon], P)));
+  const dr = Math.min(Infinity, ...recorridoLinea(v.l).map((P) => distPolilinea([pos.lat, pos.lon], P)));
   if (dr > VIAJE_RECORRIDO) return false;
   const list = juegoLineas();
   const x = list.find((y) => y[0] === v.l);
