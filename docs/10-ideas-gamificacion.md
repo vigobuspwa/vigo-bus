@@ -43,7 +43,19 @@ referencia. El detalle de cada pieza hecha está en los documentos de siempre (0
 - **Textos de privacidad** (doc 06, Mis datos, bienvenida si procede, manual, infografía): la ubicación se lee 10 s
   al pulsar Descubrir, unos segundos al tocar «Subo» y cada 30 s con un viaje en marcha y la app abierta.
 - **Afinar cifras** con las pruebas en la calle: Descubrir (15 m, ±25 m, 10 s) y «Subo» (2 min, 400 m, 80 m del
-  recorrido, 7 km/h, 2 h, lectura rápida de 5 s).
+  recorrido, 7 km/h de media o 12 km/h entre lecturas, 2 h, lectura rápida de 5 s).
+- **Primera prueba en la calle (2026-12-09)**: Descubrir y «Subo» funcionaron; el viaje (4C, 1,4 km, hora punta)
+  **no se confirmó** porque la media desde «Subo» no llegó a 7 km/h. Arreglado con la velocidad entre lecturas
+  (12 km/h). Falta volver a probarlo.
+- **Recorrido por delante poco fiable en algunas líneas**: una simulación con los datos reales da que en un 13 % de
+  las combinaciones línea–sentido–parada la confirmación no puede salir, aunque el GPS sea perfecto: en líneas que
+  empiezan y acaban en el mismo sitio (11, 16, 24, C1…) el punto más cercano a la parada puede ser el final del
+  trazado, y algunos trazados del GTFS no pasan por las paradas de su línea (23, 24, 28, 29, H2, 12B, 18B, 4C en un
+  sentido, 5A…). Propuesta: comparar con todos los trazados de la línea sin recortar y con la línea que une sus
+  paradas. Esos trazados quizá se vean mal también en el mapa: revisarlo aparte.
+- **Confirmar al volver a abrir la app lejos del recorrido** (p. ej. a más de 1 km de la parada de subida, sin
+  mirar recorrido ni velocidad): sin decidir; con la pantalla apagada la app no lee la ubicación, y al abrirla ya
+  lejos del recorrido el viaje no se confirma.
 - **Manual e infografía**: añadir la gamificación cuando sea pública.
 
 ## Siguientes pasos posibles (sin decidir)

@@ -171,11 +171,13 @@ function descubrirParada(s, btn, done) {
      (transbordo); si no, lo descarta.
    - Se confirma, en las 2 h siguientes, con cualquier posición que lea la app (mapa a la vista, Descubrir,
      «Subo» o una lectura cada 30 s con la app abierta y el permiso ya dado): a más de 400 m de la parada, a
-     menos de 80 m del recorrido de la línea por delante de esa parada y a más de 7 km/h en línea recta.
-     Pasadas 2 h sin confirmar, se borra.
+     menos de 80 m del recorrido de la línea por delante de esa parada y más rápido que andando: a más de
+     7 km/h de media en línea recta desde «Subo», o a más de 12 km/h entre dos lecturas separadas entre 20 s y
+     3 min (la media desde «Subo» cuenta la espera, las paradas y los atascos, y en viajes cortos por el centro
+     no llega a 7 km/h). Pasadas 2 h sin confirmar, se borra.
    Se guarda: el viaje en marcha (línea, destino, parada y hora; se borra al confirmar o caducar), la hora del
    último «Subo» de cada parada (1 h) y, confirmadas, las líneas con el primer día y cuántos viajes. Sin
-   posiciones. */
+   posiciones: las lecturas de los últimos 3 min, para la velocidad entre lecturas, solo están en memoria. */
 const JUEGO_LINEAS_KEY = 'vigobus.juego.lineas'; // [[línea, 'AAAA-MM-DD' (primer viaje), nº de viajes], …]
 const JUEGO_VIAJE_KEY = 'vigobus.juego.viaje';   // {l, h, s, t}: línea, destino, parada, hora (ms)
 const JUEGO_SUBOS_KEY = 'vigobus.juego.subos';   // {parada: hora (ms) del último «Subo»}
@@ -185,7 +187,9 @@ const SUBO_CANCELAR = 120000;       // ms para cancelar
 const VIAJE_MAX = 2 * 3600000;      // ms para confirmar
 const VIAJE_LEJOS = 400;            // m desde la parada
 const VIAJE_RECORRIDO = 80;         // m al recorrido
-const VIAJE_KMH = 7;                // km/h en línea recta (más que andando)
+const VIAJE_KMH = 7;                // km/h de media en línea recta desde «Subo» (más que andando)
+const VIAJE_KMH_TRAMO = 12;         // km/h entre dos lecturas (más que andando, con margen para el GPS)
+const TRAMO_MIN = 20000, TRAMO_MAX = 180000; // ms entre las dos lecturas
 
 const juegoLineas = () => { const v = lsGet(JUEGO_LINEAS_KEY, []); return Array.isArray(v) ? v.filter((x) => Array.isArray(x) && typeof x[0] === 'string') : []; };
 function juegoSubos() {
@@ -238,6 +242,7 @@ function bindSubo(box, s) {
 }
 
 let juegoUltPos = null; // última posición leída por la app (solo en memoria): {lat, lon, acc, t}
+let juegoHist = [];     // lecturas precisas de los últimos 3 min (solo en memoria), para la velocidad entre lecturas
 // Lectura rápida: la última si es reciente y precisa; si no, hasta 5 s, parando en la primera precisa.
 function lecturaRapida() {
   return new Promise((resolve) => {
@@ -324,7 +329,8 @@ function comprobarViaje(v, pos) {
   if (!st || dt <= 0) return false;
   const d = distM([pos.lat, pos.lon], [st.lat, st.lon]);
   const kmh = d / 1000 / dt;
-  if (d <= VIAJE_LEJOS || kmh <= VIAJE_KMH) return false;
+  const tramo = velTramo(pos, v.t);
+  if (d <= VIAJE_LEJOS || (kmh <= VIAJE_KMH && tramo <= VIAJE_KMH_TRAMO)) return false;
   const dr = Math.min(Infinity, ...recorridoDesde(v).filter((P) => P.length).map((P) => distPolilinea([pos.lat, pos.lon], P)));
   if (dr > VIAJE_RECORRIDO) return false;
   const list = juegoLineas();
@@ -332,15 +338,27 @@ function comprobarViaje(v, pos) {
   if (x) x[2] = (+x[2] || 1) + 1; else list.push([v.l, hoyISO(), 1]);
   lsSet(JUEGO_LINEAS_KEY, list);
   setJuegoViaje(null);
-  const dbg = juegoPruebas() ? ` · 🧪 ${fmtDist(d)} · ${Math.round(kmh)} km/h · a ${Math.round(dr)} m del recorrido` : '';
+  const dbg = juegoPruebas() ? ` · 🧪 ${fmtDist(d)} · ${Math.round(kmh)} km/h de media · ${Math.round(tramo)} km/h entre lecturas · a ${Math.round(dr)} m del recorrido` : '';
   toast(x ? `¡Viaje confirmado en la ${v.l}!${dbg}` : `¡Viaje confirmado en la ${v.l}! Llevas ${list.length} de ${activeLines().length} líneas${dbg}`);
   if (state.view === 'logros') viewLogros();
   return true;
+}
+// Velocidad más alta (km/h) entre esta posición y una lectura anterior del viaje de hace entre 20 s y 3 min.
+function velTramo(pos, desde) {
+  let best = 0;
+  for (const e of juegoHist) {
+    const dt = pos.t - e.t;
+    if (e.t < desde || dt < TRAMO_MIN || dt > TRAMO_MAX) continue;
+    best = Math.max(best, distM([e.lat, e.lon], [pos.lat, pos.lon]) / 1000 / (dt / 3600000));
+  }
+  return best;
 }
 // Cada posición que lee la app (mapa, Descubrir, «Subo» o la lectura periódica) puede confirmar el viaje.
 function juegoPos(p) {
   juegoUltPos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy || 999, t: Date.now() };
   if (!juegoPruebas() || juegoUltPos.acc > 50) return;
+  juegoHist = juegoHist.filter((e) => juegoUltPos.t - e.t <= TRAMO_MAX);
+  juegoHist.push(juegoUltPos);
   const v = juegoViaje();
   if (v) comprobarViaje(v, juegoUltPos);
 }

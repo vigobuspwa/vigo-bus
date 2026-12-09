@@ -51,8 +51,10 @@ La app abre en **Inicio** (sin barra inferior). En las demás pantallas, pestañ
   vez: un «Subo» en otra parada confirma el anterior si cumple las condiciones (transbordo) o lo descarta.
   **Confirmación** en las 2 h siguientes con cualquier posición que lea la app (mapa, Descubrir, «Subo» o una
   lectura cada 30 s con la app abierta, solo con el permiso ya dado): a más de 400 m de la parada, a menos de 80 m
-  del recorrido de la línea por delante de ella y a más de 7 km/h en línea recta → «¡Viaje confirmado en la 4C!
-  Llevas N de 45 líneas» (🧪 con distancia, velocidad y distancia al recorrido). Pasadas 2 h, se borra.
+  del recorrido de la línea por delante de ella y más rápido que andando: a más de 7 km/h de media en línea recta
+  desde «Subo», o a más de 12 km/h entre dos lecturas del viaje separadas entre 20 s y 3 min (estas lecturas solo
+  están en memoria) → «¡Viaje confirmado en la 4C! Llevas N de 45 líneas» (🧪 con distancia, velocidad media,
+  velocidad entre lecturas y distancia al recorrido). Pasadas 2 h, se borra.
 - Avisos que la afectan en un **desplegable** discreto («5 avisos de servicio · Ver cuáles»), cerrado al
   entrar; al abrirlo, todos los títulos (cada uno lleva a Avisos) y «Ver los avisos completos». También en la línea.
 - **Llegadas en tiempo real** (cada 10 s y botón Actualizar), horario

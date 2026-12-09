@@ -3,6 +3,9 @@
 Formato: fecha · qué cambia (y por qué si no es obvio). **Añadir una entrada por cada cambio publicado.**
 Lo más reciente, arriba.
 
+## 2026-12-09
+- **Gamificación: el viaje se confirma también con la velocidad entre lecturas** (solo con el modo de pruebas): además de la media desde «Subo» (más de 7 km/h), vale ir a más de **12 km/h entre dos lecturas** de la ubicación separadas entre 20 s y 3 min (las lecturas solo están en memoria; nunca se guardan posiciones). En la primera prueba en la calle (4C, 1,4 km en hora punta) el viaje no se confirmó porque la media, que cuenta la espera y las paradas, no llegaba a 7 km/h. El aviso 🧪 muestra las dos velocidades. Pendientes anotados en doc 10: el recorrido por delante falla en algunas líneas (13 % de combinaciones en una simulación) y qué hacer al volver a abrir la app lejos del recorrido.
+
 ## 2026-12-08
 - Doc 10 reordenado: arriba lo hecho, las decisiones tomadas, lo pendiente antes de abrir la gamificación al público y los siguientes pasos posibles; abajo, el banco de ideas. Quitado «Por decidir antes de empezar» (ya respondido en «Decisiones tomadas»).
 - **Gamificación: viaje comprobado («Subo»)** (solo con el modo de pruebas): en la fila de un bus que llega en 2 min o menos sale una etiqueta pequeña «Subo» bajo los minutos (la fila apenas crece). Si estás a 15 m o menos de la parada, el viaje queda en marcha y se confirma en las 2 h siguientes cuando la app te ve a más de 400 m, cerca del recorrido de esa línea y más rápido que andando. Un «Subo» por parada cada hora, 2 min para cancelar, un viaje en marcha a la vez (un «Subo» en otra parada confirma el anterior si es un transbordo) y «Subo» no descubre paradas. Logros: viaje en marcha y **álbum de líneas** (todas, en color las conseguidas). Se guarda la línea, el primer día y cuántos viajes; ninguna posición. Maquetas vistas.
