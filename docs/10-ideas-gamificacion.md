@@ -50,8 +50,8 @@ referencia. El detalle de cada pieza hecha está en los documentos de siempre (0
 - **Recorrido de la línea** (arreglado el 2026-12-09): recortar el recorrido «por delante» de la parada dejaba un
   13 % de combinaciones línea–sentido–parada sin poder confirmarse; ahora se compara con el recorrido completo de la
   línea (todos los trazados y la línea que une sus paradas). Falta probarlo en la calle.
-- **Trazados del GTFS que no pasan por las paradas de su línea** (23, 24, 28, 29, H2, 12B, 18B, 4C en un sentido,
-  5A…, hasta varios km): quizá se vean mal también en el mapa. Revisarlo aparte.
+- **Trazados del GTFS que no pasan por las paradas de su línea**: se veían mal también en el mapa; corregido al
+  generar los datos (2026-12-09, doc 03).
 - **Confirmar al volver a abrir la app lejos del recorrido** (p. ej. a más de 1 km de la parada de subida, sin
   mirar recorrido ni velocidad): sin decidir; con la pantalla apagada la app no lee la ubicación, y al abrirla ya
   lejos del recorrido el viaje no se confirma.

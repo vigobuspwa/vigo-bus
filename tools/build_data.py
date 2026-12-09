@@ -95,6 +95,116 @@ def simplify(pts, tol=0.00004):  # ~4 m
     return [p for p, k in zip(pts, keep) if k]
 
 
+# --- Trazados que no pasan por sus paradas -----------------------------------
+# El GTFS de Vitrasa asigna a algunos viajes el trazado de otro recorrido (empieza y acaba a kilómetros de sus
+# paradas). Se comprueba cada trazado con las paradas del viaje y, si no encaja, se busca entre todos los
+# trazados del GTFS el que sí pasa por ellas y se recorta entre la primera y la última parada. Si ninguno
+# encaja, se deja sin trazado (la app une las paradas). Ver docs/03-datos.md.
+SHAPE_LEJOS = 100      # m: una parada más lejos que esto del trazado «no está en él»
+SHAPE_MAL = 0.2        # el trazado no encaja si más de esta fracción de paradas está lejos
+SHAPE_BIEN = 0.1       # un trazado alternativo vale si, como mucho, esta fracción está lejos
+
+
+def _seg_dist(p, a, b):
+    kx = 111320 * math.cos(math.radians(p[0]))
+    ax, ay = (a[1] - p[1]) * kx, (a[0] - p[0]) * 110540
+    bx, by = (b[1] - p[1]) * kx, (b[0] - p[0]) * 110540
+    dx, dy = bx - ax, by - ay
+    l2 = dx * dx + dy * dy
+    t = max(0.0, min(1.0, -(ax * dx + ay * dy) / l2)) if l2 else 0.0
+    return math.hypot(ax + t * dx, ay + t * dy), t
+
+
+def _poly_dist(p, P):
+    if len(P) == 1:
+        return _seg_dist(p, P[0], P[0])[0]
+    return min(_seg_dist(p, P[i], P[i + 1])[0] for i in range(len(P) - 1))
+
+
+def _lejos(stops_ll, P, tope):
+    """Paradas a más de SHAPE_LEJOS del trazado (deja de contar al pasar de `tope`)."""
+    n = 0
+    for q in stops_ll:
+        if _poly_dist(q, P) > SHAPE_LEJOS:
+            n += 1
+            if n > tope:
+                break
+    return n
+
+
+def _recortar(stops_ll, P):
+    """Tramo del trazado entre la primera y la última parada, emparejando las paradas en orden (sin volver
+    atrás, para no confundir la ida con la vuelta en líneas que empiezan y acaban en el mismo sitio)."""
+    m = len(P) - 1
+    if m < 1:
+        return P
+    prev = None
+    back = []
+    for q in stops_ll:
+        cost = [_seg_dist(q, P[i], P[i + 1]) for i in range(m)]
+        if prev is None:
+            cur = [c[0] for c in cost]
+            arg = list(range(m))
+        else:
+            cur, arg, best, bi = [], [], float("inf"), 0
+            for i in range(m):
+                if prev[i] < best:
+                    best, bi = prev[i], i
+                cur.append(best + cost[i][0])
+                arg.append(bi)
+        back.append((arg, cost))
+        prev = cur
+    i_end = min(range(m), key=lambda i: prev[i])
+    idx = [i_end]
+    for arg, _ in reversed(back[1:]):
+        idx.append(arg[idx[-1]])
+    idx.reverse()
+    i0, i1 = idx[0], idx[-1]
+    proj = lambda i, t: (P[i][0] + (P[i + 1][0] - P[i][0]) * t, P[i][1] + (P[i + 1][1] - P[i][1]) * t)
+    t0, t1 = back[0][1][i0][1], back[-1][1][i1][1]
+    if i0 == i1:
+        return [proj(i0, t0), proj(i1, max(t0, t1))]
+    return [proj(i0, t0)] + P[i0 + 1:i1 + 1] + [proj(i1, t1)]
+
+
+def fix_shape(stops_ll, shape_id, shapes, cache, log):
+    """Puntos del trazado para un viaje: el suyo si encaja con sus paradas; si no, el que encaje mejor de
+    todo el GTFS, recortado; si ninguno, []."""
+    key = (shape_id, tuple(stops_ll))
+    if key in cache:
+        return cache[key]
+    P = shapes.get(shape_id, [])
+    n = len(stops_ll)
+    out = P
+    if P and n >= 2 and _lejos(stops_ll, P, n) > SHAPE_MAL * n:
+        tope = int(SHAPE_BIEN * n)
+        lat = [q[0] for q in stops_ll]
+        lon = [q[1] for q in stops_ll]
+        best, best_id, best_pts = None, None, []
+        for sid, Q in shapes.items():
+            if not Q or sid == shape_id:
+                continue
+            # descarte rápido: el trazado tiene que llegar a la zona de las paradas
+            if min(x[0] for x in Q) > min(lat) + 0.002 or max(x[0] for x in Q) < max(lat) - 0.002:
+                continue
+            if min(x[1] for x in Q) > min(lon) + 0.003 or max(x[1] for x in Q) < max(lon) - 0.003:
+                continue
+            lim = tope if best is None else min(tope, best - 1)
+            if _lejos(stops_ll, Q, lim) > lim:
+                continue
+            # recortado con las paradas en orden: así se descarta el trazado del sentido contrario por la misma calle
+            C = _recortar(stops_ll, Q)
+            k = _lejos(stops_ll, C, lim)
+            if k <= lim:
+                best, best_id, best_pts = k, sid, C
+                if k == 0:
+                    break
+        out = best_pts if best_id else []
+        log.append(f"{shape_id} → {best_id or 'sin trazado'}")
+    cache[key] = out
+    return out
+
+
 def encode(pts):
     out, plat, plon = [], 0, 0
     for lat, lon in pts:
@@ -287,27 +397,24 @@ def main():
             variant_trip[(key, t.get("shape_id", ""))] = tid
 
     # Trazados
-    needed = {}
-    for key, cnt in variants.items():
-        shape_id = cnt.most_common(1)[0][0]
-        needed[shape_id] = None
-    for p in patterns:
-        needed[p["shape"]] = None
     shapes = defaultdict(list)
-    for p in read(z, "shapes.txt"):
-        if p["shape_id"] in needed:
-            shapes[p["shape_id"]].append((int(p["shape_pt_sequence"]), float(p["shape_pt_lat"]), float(p["shape_pt_lon"])))
+    for p in read(z, "shapes.txt"):  # todos: un trazado que no encaja se cambia por otro del GTFS
+        shapes[p["shape_id"]].append((int(p["shape_pt_sequence"]), float(p["shape_pt_lat"]), float(p["shape_pt_lon"])))
+    shapes = {k: simplify([(la, lo) for _, la, lo in sorted(v)]) for k, v in shapes.items()}
+    code_ll = {s["code"]: (s["lat"], s["lon"]) for s in stops.values()}
+    fix_cache, fix_log = {}, []
 
     for key in sorted(variants, key=lambda k: (k[0], k[1], -sum(variants[k].values()))):
         ri, _, hs = key
         shape_id = variants[key].most_common(1)[0][0]
         tid = variant_trip[(key, shape_id)]
-        pts = [(la, lo) for _, la, lo in sorted(shapes.get(shape_id, []))]
+        st_codes = [stops[sid]["code"] for _, sid, _ in trip_stops[tid]]
+        pts = fix_shape([code_ll[c] for c in st_codes], shape_id, shapes, fix_cache, fix_log)
         routes[ri]["d"].append({
             "h": hs,
             "n": sum(variants[key].values()),
-            "st": [stops[sid]["code"] for _, sid, _ in trip_stops[tid]],
-            "p": encode(simplify(pts)) if pts else "",
+            "st": st_codes,
+            "p": encode(pts) if pts else "",
         })
 
     stop_out = []
@@ -342,14 +449,16 @@ def main():
     shape_out, shape_idx = [], {}
     pat_out = []
     for p in patterns:
-        sh = p["shape"]
-        if sh not in shape_idx:
-            pts = [(la, lo) for _, la, lo in sorted(shapes.get(sh, []))]
-            shape_idx[sh] = len(shape_out)
-            shape_out.append(encode(simplify(pts)) if pts else "")
+        enc = encode(fix_shape([code_ll[c] for c in p["s"]], p["shape"], shapes, fix_cache, fix_log))
+        if enc not in shape_idx:
+            shape_idx[enc] = len(shape_out)
+            shape_out.append(enc)
         p["t"].sort(key=lambda x: x[1])
-        pat_out.append([p["r"], p["h"], shape_idx[sh], p["s"], p["t"]])
+        pat_out.append([p["r"], p["h"], shape_idx[enc], p["s"], p["t"]])
     dump("planner.json", {"patterns": pat_out, "shapes": shape_out})
+    print(f"Trazados que no pasaban por sus paradas: {len(fix_log)} ({len([x for x in fix_log if 'sin' in x])} sin alternativa)")
+    for x in sorted(set(fix_log)):
+        print("  ", x)
 
 
 def fetch_holidays():

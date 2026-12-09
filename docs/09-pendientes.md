@@ -21,6 +21,9 @@ Hoja de ruta del proyecto. Mantenerla al día: quitar lo que se termine (queda e
   (lo investigado, en doc 03). Para saber más: dejar un equipo consultando cada minuto, durante un día o más, la
   parada 14264 y alguna de Torrecedeira, y guardar cuándo aparece, con qué destino y por qué paradas pasa.
   También se puede preguntar al portal de datos abiertos del Concello.
+- [ ] **Avisar al portal de datos abiertos del Concello de los trazados cambiados en el GTFS** (doc 03, «Trazados
+  corregidos»): lista de combinaciones línea–sentido–destino con un `shape_id` que no pasa por sus paradas y el
+  trazado que sí encaja. La app ya lo corrige al generar los datos.
 
 ## Por estudiar
 - [ ] **Analítica de uso**. Si se plantea Google Tag Manager / Google Analytics 4, tener en cuenta:

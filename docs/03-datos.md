@@ -79,6 +79,16 @@ Solo paradas con servicio. `idxLínea` = índice en `routes.json`.
 `h` destino, `n` nº de viajes, `st` paradas en orden, `p` trazado (polyline codificada, precisión 5,
 simplificado ~4 m). Los trazados van en el sentido de la marcha (comprobado).
 
+**Trazados corregidos.** El GTFS asigna a algunos viajes el trazado de otro recorrido: empieza y acaba a kilómetros
+de sus paradas (en diciembre de 2026, 39 de 232 combinaciones línea–sentido–destino; en la app, 19 sentidos de 13
+líneas: 11, 16, 23, 24, 28, 29, H2, 12B, 18B, C3d, C3i, 4C y 5A). `build_data.py` (`fix_shape`) comprueba cada
+trazado con las paradas de su viaje: si más del 20 % quedan a más de 100 m, busca entre **todos** los trazados del
+GTFS el que encaja (como mucho un 10 % de paradas lejos), lo **recorta** entre la primera y la última parada
+emparejando las paradas en orden (así no vale el del sentido contrario por la misma calle ni se confunden la ida y
+la vuelta en líneas que empiezan y acaban en el mismo sitio) y lo usa en `routes.json` y `planner.json`. Si ninguno
+encaja, el trazado queda vacío (la app une las paradas). El registro de la generación dice cuántos se cambiaron
+(«Trazados que no pasaban por sus paradas: N»). Si Vitrasa lo corrige, no se cambia nada.
+
 ### `schedule.json` — horario por parada
 `{meta:{first_date,last_date,holidays:[AAAAMMDD]}, services:[[máscaraDías, [fechas]]],
 headsigns:[…], trips:[[idxLínea, idxDestino, idxServicio]], stops:{código:[min, idxViaje, …]}}`
@@ -87,7 +97,7 @@ salida.
 
 ### `planner.json` — red para el calculador
 `{patterns:[[idxLínea, idxDestino, idxTrazado, [códigos], [[idxServicio, hora0, Δ1, Δ2…]…]]],
-shapes:[polyline…]}`. Un patrón = línea + secuencia exacta de paradas; los viajes llevan la hora
+shapes:[polyline…]}` (trazados ya corregidos y recortados a las paradas del patrón, sin repetir). Un patrón = línea + secuencia exacta de paradas; los viajes llevan la hora
 en la primera parada y los incrementos (minutos) hasta cada siguiente, ordenados por salida.
 
 ### `addresses.json` — callejero
