@@ -1,6 +1,6 @@
 # 10 · Ideas: gamificación
 
-**Estado (2026-12-08): en construcción, oculta tras el modo de pruebas.** Este documento tiene dos partes: arriba,
+**Estado (2026-12-09): en construcción, oculta tras el modo de pruebas.** Este documento tiene dos partes: arriba,
 lo **hecho, lo decidido y lo pendiente**; abajo, el **banco de ideas** original (A–F), que sigue valiendo como
 referencia. El detalle de cada pieza hecha está en los documentos de siempre (01, 06, 08) y en el CHANGELOG.
 
@@ -18,6 +18,13 @@ referencia. El detalle de cada pieza hecha está en los documentos de siempre (0
 - **Viaje comprobado «Subo»** (A3, 2026-12-08): «Subo» en las llegadas, viaje en marcha y confirmación al
   alejarse con el bus; álbum de líneas en Logros. Reglas y cifras en doc 01 (Parada) y doc 08. Claves
   `vigobus.juego.lineas`, `vigobus.juego.viaje` y `vigobus.juego.subos`.
+- **Pruebas en la calle y arreglos** (2026-12-09): en la primera, Descubrir y «Subo» funcionaron, pero el viaje (4C,
+  1,4 km en hora punta) no se confirmó: la media desde «Subo» no llegaba a 7 km/h. Arreglos: velocidad entre
+  lecturas (12 km/h), recorrido completo de la línea en vez del recorte «por delante» (que dejaba un 13 % de
+  combinaciones línea–sentido–parada sin poder confirmarse), trazados del GTFS corregidos al generar los datos (doc
+  03; también se veían mal en el mapa) y segunda lectura a los 22 s al volver a la app (basta con abrirla un momento
+  en el bus). En la segunda prueba el viaje se confirmó entre medio minuto y dos minutos después de arrancar el bus,
+  lo esperado según una simulación (doc 08). Detalle en el CHANGELOG.
 
 ## Decisiones tomadas
 - **Visibilidad**: todo depende del **modo de pruebas oculto** (`juegoPruebas()`). Con él apagado, la app se ve
@@ -43,23 +50,15 @@ referencia. El detalle de cada pieza hecha está en los documentos de siempre (0
 - **Textos de privacidad** (doc 06, Mis datos, bienvenida si procede, manual, infografía): la ubicación se lee 10 s
   al pulsar Descubrir, unos segundos al tocar «Subo» y cada 30 s con un viaje en marcha y la app abierta (al volver a la app, una enseguida y otra a
   los 22 s). En segundo plano o con la pantalla apagada no se lee: hay que abrir la app un momento en el bus.
-- **Afinar cifras** con las pruebas en la calle: Descubrir (15 m, ±25 m, 10 s) y «Subo» (2 min, 400 m, 80 m del
+- **Afinar cifras** con el uso (las pruebas de 2026-12-09 no pidieron cambiarlas): Descubrir (15 m, ±25 m, 10 s) y «Subo» (2 min, 400 m, 80 m del
   recorrido, 7 km/h de media o 12 km/h entre lecturas, 2 h, lectura rápida de 5 s).
-- **Primera prueba en la calle (2026-12-09)**: Descubrir y «Subo» funcionaron; el viaje (4C, 1,4 km, hora punta)
-  **no se confirmó** porque la media desde «Subo» no llegó a 7 km/h. Arreglado con la velocidad entre lecturas
-  (12 km/h). Falta volver a probarlo.
-- **Recorrido de la línea** (arreglado el 2026-12-09): recortar el recorrido «por delante» de la parada dejaba un
-  13 % de combinaciones línea–sentido–parada sin poder confirmarse; ahora se compara con el recorrido completo de la
-  línea (todos los trazados y la línea que une sus paradas). Falta probarlo en la calle.
-- **Trazados del GTFS que no pasan por las paradas de su línea**: se veían mal también en el mapa; corregido al
-  generar los datos (2026-12-09, doc 03).
 - **Confirmar al volver a abrir la app lejos del recorrido** (p. ej. a más de 1 km de la parada de subida, sin
   mirar recorrido ni velocidad): sin decidir; con la pantalla apagada la app no lee la ubicación, y al abrirla ya
   lejos del recorrido el viaje no se confirma.
 - **Manual e infografía**: añadir la gamificación cuando sea pública.
 
 ## Siguientes pasos posibles (sin decidir)
-- Resultado de las pruebas en la calle y ajustes que salgan.
+- Ajustes que salgan con el uso.
 - Insignias (B4), rachas semanales (B6), contador verde de CO₂ y km (B10, se puede calcular con los viajes
   confirmados si se guarda también la parada de bajada aproximada), resumen anual (B15), retos de la semana (B8),
   álbum de paradas por barrios (B1).
