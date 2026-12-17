@@ -24,10 +24,21 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Si el código tiene un fallo seguro (nombre sin definir, clave repetida…), no se publica:
+      # la app sigue con la versión anterior. Detalles en docs/07-despliegue-y-pruebas.md.
+      - name: Comprobar el código
+        run: |
+          npm ci --prefix tools/lint --no-audit --no-fund
+          node tools/lint/check_code.mjs
+          pipx run ruff==0.17.7 check tools/
+
       - name: Actualizar horarios desde datos.vigo.org
         id: data
         run: |
           python3 tools/build_data.py
+          # Si los datos nuevos están incompletos o incoherentes, el paso falla: no se guardan
+          # ni se publican, y la app sigue con los anteriores.
+          python3 tools/check_data.py
           if git diff --quiet -- app/data; then
             echo "Sin cambios en los horarios."
             changed=false

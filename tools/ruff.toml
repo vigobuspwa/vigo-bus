@@ -1,0 +1,7 @@
+# Ruff para los scripts de tools/: solo reglas que señalan fallos (sin estilo).
+# Uso: uvx ruff@0.17.7 check tools/
+target-version = "py312"
+
+[lint]
+select = ["F", "E9", "B"]   # pyflakes, errores de sintaxis, bugbear
+ignore = ["B905"]           # zip() sin strict=: los usos de build_data.py son intencionados

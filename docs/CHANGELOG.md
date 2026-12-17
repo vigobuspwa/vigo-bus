@@ -3,6 +3,13 @@
 Formato: fecha · qué cambia (y por qué si no es obvio). **Añadir una entrada por cada cambio publicado.**
 Lo más reciente, arriba.
 
+## 2026-12-17
+- **Comprobaciones automáticas antes de publicar** (`pages.yml`): hasta ahora cualquier `push` y la actualización diaria de horarios se publicaban sin ninguna comprobación. Ahora, antes de publicar:
+  - **Código**: `tools/lint/check_code.mjs` revisa la app con ESLint, solo con reglas que señalan fallos seguros (nombres sin definir, claves repetidas, código inalcanzable…), sabiendo qué variables globales declara cada archivo; Ruff revisa los scripts de `tools/` (`tools/ruff.toml`).
+  - **Datos**: `tools/check_data.py` comprueba los JSON que acaba de generar `build_data.py` (que estén todos, coordenadas en Vigo, índices y paradas que existen, trazados que se pueden leer, horas válidas) y compara las cifras con las del último commit: si bajan más de un 20 % (p. ej. un GTFS a medias), es un error. Un calendario caducado solo avisa (la app ya usa el horario estimado).
+  - Si algo falla, no se guarda ni se publica nada y la app sigue con la versión anterior (llega el correo de ejecución fallida). Cómo ejecutarlas en local y qué hacer si fallan, en doc 07.
+  - Primera pasada: el código no tenía errores; se quita una variable sin usar en `planner.js` (Ir andando).
+
 ## 2026-12-09
 - **Gamificación: confirmar el viaje abriendo la app un momento** (solo con el modo de pruebas): al volver a la app con un viaje en marcha se lee la ubicación enseguida y otra vez a los 22 s; con esas dos lecturas ya hay velocidad entre lecturas, así que basta con abrir la app unos 20–25 s en el bus (en segundo plano la web no puede leer la ubicación). Además, cada lectura lleva la hora en que se midió la posición, no la de ahora (el navegador puede dar una guardada de hace unos segundos, y la velocidad salía más baja), y no se piden dos lecturas a la vez. Estudiado y descartado de momento leer más a menudo (cada 15 s o continuo) o bajar los 400 m: en una simulación de viajes por el centro solo ahorraban entre 10 y 40 s, con más gasto de batería o una regla más floja (doc 08).
 - **Trazados corregidos en el mapa**: el GTFS de Vitrasa asigna a algunos viajes el trazado de otro recorrido, y 19 sentidos de 13 líneas (11, 16, 23, 24, 28, 29, H2, 12B, 18B, C3d, C3i, 4C y 5A) se dibujaban por calles por las que no pasan (p. ej. la 23 hacia Balaídos, por el centro en vez de por Estrada da Venda); también se colocaban ahí los buses estimados y las rutas de Cómo llegar. Ahora `build_data.py` comprueba cada trazado con sus paradas y, si no encaja, usa el del GTFS que sí lo hace, recortado a sus paradas (doc 03). Pendiente: avisar al Concello (doc 09).

@@ -23,6 +23,10 @@ que comparten variables globales). Leaflet 1.9.4 para el mapa y MapLibre GL 4.7.
 | `app/manifest.webmanifest` | PWA: nombre, iconos (any/maskable), accesos directos |
 | `app/data/*.json` | Datos generados (ver doc 03) |
 | `tools/build_data.py` | Descarga GTFS, callejero y festivos → `app/data/` |
+| `tools/check_data.py` | Comprueba que `app/data/*.json` están completos y son coherentes antes de publicar (doc 07) |
+| `tools/lint/` | Revisión del código con ESLint (`check_code.mjs`, con su `package.json`; no forma parte de la app) (doc 07) |
+| `tools/ruff.toml` | Reglas de Ruff para los scripts de `tools/` (doc 07) |
+| `tools/export_pdf.mjs` | Exporta a PDF el manual y la infografía (docs/README.md) |
 | `.github/workflows/pages.yml` | Actualización diaria y publicación (ver doc 07) |
 
 **Orden de carga** (importa): `darkstyle.js → app.js → addresses.js → horario.js → datos.js → juego.js → planner.js → livebus.js`.

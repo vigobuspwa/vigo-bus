@@ -5,7 +5,8 @@
 - Repo `vigobuspwa/vigo-bus`, rama `main`. Pages en modo **GitHub Actions**; se publica la carpeta `app/`.
 - Flujo `.github/workflows/pages.yml`, dos trabajos (separados porque `deploy-pages` a veces no
   encontraba el paquete subido en el mismo trabajo):
-  1. **build**: `python3 tools/build_data.py`; si `app/data` cambió → commit del bot y push;
+  1. **build**: **comprueba el código** (ESLint y Ruff, ver «Comprobaciones antes de publicar»);
+     `python3 tools/build_data.py` y **comprueba los datos** (`tools/check_data.py`); si `app/data` cambió → commit del bot y push;
      **marca la versión** (`vigobus-<run_id>-<attempt>`) en `VERSION` de `sw.js` y
      `APP_VERSION` y `APP_BUILD` (fecha y hora) de `app.js`; sube el paquete. Si faltan festivos en `FESTIVOS`, abre una
      **incidencia** por correo (permiso `issues: write`; ver doc 03; si falla, no impide publicar).
@@ -19,6 +20,27 @@
   subirla a la versión mayor más reciente y leer antes sus notas de versión. `upload-pages-artifact` no sube
   ficheros ocultos (que empiezan por punto) desde la v4: `app/` no debe tener ninguno.
 - Comprobar: `gh run list -R vigobuspwa/vigo-bus --limit 1` y `gh run watch <id> --exit-status`.
+
+## Comprobaciones antes de publicar
+Se ejecutan en el trabajo **build**, antes de guardar los datos y de publicar. Si una falla, la ejecución acaba en
+error (llega el correo de GitHub), no se guarda ni se publica nada y la app sigue con la versión anterior.
+
+| Comprobación | Qué mira | En local |
+|---|---|---|
+| Código de la app | ESLint (`tools/lint/check_code.mjs`) **solo con reglas de fallos seguros**, no de estilo: nombres sin definir, claves o `case` repetidos, asignar a una constante, código inalcanzable, `if (x = …)`… Los scripts de `app/` comparten variables globales: cada archivo se revisa sabiendo qué declaran los demás; `sw.js` se revisa aparte, como service worker. Las variables sin usar solo avisan | `npm ci --prefix tools/lint` (una vez) y `node tools/lint/check_code.mjs` |
+| Scripts de `tools/` | Ruff con pyflakes, errores de sintaxis y bugbear (`tools/ruff.toml`) | `uvx ruff@0.17.7 check tools/` |
+| Datos | `tools/check_data.py`: que estén los 5 JSON y se puedan leer; paradas con nombre, coordenadas en Vigo y líneas con viajes; colores `#rrggbb`; paradas de líneas y patrones que existen en `stops.json`; trazados que se pueden decodificar y caen en Vigo; índices de viajes, servicios y destinos dentro de rango; horas hasta las 36:00; mínimos absolutos (800 paradas, 35 líneas con servicio, 2000 viajes, 100 patrones, 1000 calles) y que ninguna cifra **baje más de un 20 %** respecto al último commit | `python3 tools/check_data.py` |
+
+Solo **avisan** (no detienen la publicación): el calendario del GTFS caducado (la app usa el horario estimado),
+bajadas de hasta un 20 % y las variables sin usar. Las versiones de ESLint y Ruff están fijadas
+(`tools/lint/package-lock.json` y `ruff==0.17.7` en `pages.yml`): subirlas a propósito y volver a ejecutar en local.
+
+**Si falla**: el registro de la ejecución (y las anotaciones del resumen) dicen archivo y línea. Si es un fallo
+del código, arreglarlo y volver a publicar. Si fallan los **datos** en la ejecución diaria, la app sigue con los
+horarios anteriores: mirar qué ha cambiado en el GTFS. Si el cambio es real (p. ej. Vitrasa quita muchas líneas
+en verano), ajustar los mínimos o `MAX_BAJADA` de `check_data.py`; si no, esperar a que el Concello lo corrija
+(la tarea vuelve a intentarlo cada día) o avisarle. Para probar con un GTFS concreto:
+`python3 tools/build_data.py ruta.zip && python3 tools/check_data.py` (y `git checkout app/data` después).
 
 ## Versiones y actualización en el móvil
 - En el repositorio `VERSION`/`APP_VERSION` valen `vigobus-dev` y `APP_BUILD` está vacío; **no cambiarlos a mano**.
@@ -44,7 +66,7 @@ for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregi
 for (const k of await caches.keys()) await caches.delete(k); location.reload();
 ```
 Las funciones son globales: se pueden llamar desde la consola (`planTrips`, `viewRuta`,
-`searchAddresses`, `state`…). Comprobar sintaxis: `node --check app/archivo.js`.
+`searchAddresses`, `state`…). Antes de publicar, ejecutar las comprobaciones (arriba): `node tools/lint/check_code.mjs`.
 
 ## Rendimiento y batería (medido el 2026-12-01)
 Chromium sin interfaz con `playwright-core` (instalado en una carpeta temporal y con `executablePath`

@@ -1059,7 +1059,7 @@ async function viewRutaAPie() {
   L.circleMarker(B, { radius: 8, weight: 3, color: '#fff', fillColor: '#e53935', fillOpacity: 1, interactive: false }).addTo(lineLayer);
   const now = new Date();
   const T = q.time.getHours() * 60 + q.time.getMinutes();
-  const p = setPanel(`<div class="j-detail-head"><div><div class="j-times big"><b>${icon('walk')} Ir andando</b></div>
+  setPanel(`<div class="j-detail-head"><div><div class="j-times big"><b>${icon('walk')} Ir andando</b></div>
     <div class="sub" id="walkInfo">Buscando el camino…</div></div></div>
     <div class="card steps"><div class="step"><span class="st-time" id="wStart"></span><span class="st-dot from"></span><div class="st-body"><b>Sal de ${esc(q.from.label)}</b></div></div>
     <div class="step walk"><span class="st-time"></span><span class="st-line walk"></span><div class="st-body" id="wMid">${icon('walk')} Camina hasta el destino</div></div>

@@ -9,6 +9,11 @@ Hoja de ruta del proyecto. Mantenerla al día: quitar lo que se termine (queda e
   vitrasa.es/avisos y guardaría el texto completo (plegado con «Ver más»). Depende de la estructura de esa
   página; hasta 1 h de retraso. Hoy: «…» y enlace «Ver el aviso completo en vitrasa.es».
 
+## Calidad
+- [ ] **Prueba rápida de la app** con Playwright en GitHub Actions, antes de publicar: abrir la app a 375×812,
+  recorrer Inicio, una parada, Cómo llegar, Horarios y Ajustes, y fallar si hay errores en la consola o una
+  pantalla no se dibuja. Complementa las comprobaciones de código y datos (doc 07).
+
 ## Datos
 - [ ] **Cada año** (julio y octubre): añadir el año siguiente a `FESTIVOS` (procedimiento en doc 03). Si a partir
   de noviembre falta, GitHub Actions abre una incidencia.
