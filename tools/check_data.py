@@ -22,6 +22,9 @@ LON = (-8.95, -8.55)
 MIN = {"paradas": 800, "líneas con servicio": 35, "viajes": 2000, "patrones": 100, "calles": 1000}
 # Bajada respecto a la versión anterior a partir de la cual se considera un error
 MAX_BAJADA = 0.20
+# Cifras que no se comparan con la versión anterior (solo el mínimo): el número de patrones depende de
+# cuántas variantes de recorrido trae cada semana (el 2026-12-11 bajó de 607 a 329 con todos los viajes).
+SIN_COMPARAR = {"patrones"}
 
 errores, avisos = [], []
 
@@ -203,8 +206,12 @@ def check_schedule(sch, codigos, nrutas):
     return len(services)
 
 
-def check_planner(pl, codigos, nrutas, nservicios):
+def check_planner(pl, codigos, nrutas, nservicios, ntrips):
     shapes = pl.get("shapes", [])
+    # Cada viaje del horario debe estar en algún patrón del calculador
+    en_patrones = sum(len(p[4]) for p in pl.get("patterns", []) if isinstance(p, list) and len(p) == 5)
+    if en_patrones < ntrips * 0.95:
+        error(f"planner: solo {en_patrones} de {ntrips} viajes del horario están en los patrones")
     for i, p in enumerate(shapes):
         check_polyline(p, f"planner.shapes[{i}]")
     for i, pat in enumerate(pl.get("patterns", [])):
@@ -248,7 +255,7 @@ def main():
     codigos = check_stops(d["stops"], d["routes"])
     check_routes(d["routes"], codigos)
     nserv = check_schedule(d["schedule"], codigos, nrutas)
-    check_planner(d["planner"], codigos, nrutas, nserv)
+    check_planner(d["planner"], codigos, nrutas, nserv, len(d["schedule"].get("trips", [])))
     check_addresses(d["addresses"])
 
     ahora = cifras(d)
@@ -257,7 +264,7 @@ def main():
             error(f"solo {ahora.get(k, 0)} {k} (mínimo esperado {minimo}): ¿GTFS incompleto?")
     antes = cifras({n: anterior(n) for n in FILES})
     for k, n in antes.items():
-        if n and k in ahora and ahora[k] < n:
+        if n and k in ahora and k not in SIN_COMPARAR and ahora[k] < n:
             bajada = 1 - ahora[k] / n
             msg = f"{k}: {n} → {ahora[k]} (−{bajada:.0%} respecto al último commit)"
             (error if bajada > MAX_BAJADA else aviso)(msg)
