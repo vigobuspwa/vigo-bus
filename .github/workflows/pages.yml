@@ -12,8 +12,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # 1) Descarga el GTFS de Vitrasa, regenera app/data y, si cambia, guarda el commit.
-  #    Después empaqueta la web.
+  # 1) Comprueba el código, descarga el GTFS de Vitrasa, regenera y comprueba app/data, hace la prueba
+  #    rápida de la app y, si todo va bien y los horarios cambian, guarda el commit. Después empaqueta la web.
   build:
     runs-on: ubuntu-latest
     permissions:
@@ -28,8 +28,8 @@ jobs:
       # la app sigue con la versión anterior. Detalles en docs/07-despliegue-y-pruebas.md.
       - name: Comprobar el código
         run: |
-          npm ci --prefix tools/lint --no-audit --no-fund
-          node tools/lint/check_code.mjs
+          npm ci --prefix tools/checks --no-audit --no-fund
+          node tools/checks/check_code.mjs
           pipx run ruff==0.17.7 check tools/
 
       - name: Actualizar horarios desde datos.vigo.org
@@ -41,13 +41,10 @@ jobs:
           python3 tools/check_data.py
           if git diff --quiet -- app/data; then
             echo "Sin cambios en los horarios."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             changed=false
           else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add app/data
-            git commit -m "Actualizar horarios de Vitrasa ($(date -u +%F))"
-            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
             changed=true
           fi
           # En las ejecuciones programadas solo se publica si hay horarios nuevos.
@@ -56,6 +53,32 @@ jobs:
           else
             echo "publish=false" >> "$GITHUB_OUTPUT"
           fi
+
+      # Abre la app en Chrome sin interfaz, tamaño móvil, y recorre las pantallas principales con los
+      # datos nuevos (sin red: lo externo se sustituye). Si falla, no se guardan los horarios ni se publica.
+      - name: Prueba rápida de la app
+        id: smoke
+        if: steps.data.outputs.publish == 'true'
+        env:
+          SMOKE_OUT: ${{ runner.temp }}/smoke
+        run: node tools/checks/smoke.mjs
+
+      - name: Capturas de la prueba rápida
+        if: failure() && steps.smoke.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: capturas-prueba-rapida
+          path: ${{ runner.temp }}/smoke
+          retention-days: 7
+
+      - name: Guardar los horarios nuevos
+        if: steps.data.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/data
+          git commit -m "Actualizar horarios de Vitrasa ($(date -u +%F))"
+          git push
 
       # Si faltan los festivos de un año (tabla FESTIVOS de build_data.py), abre una incidencia
       # para que llegue un correo. Solo una: si ya hay una abierta con ese título, no hace nada.

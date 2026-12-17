@@ -1,0 +1,12 @@
+{
+  "name": "vigobus-checks",
+  "private": true,
+  "description": "Comprobaciones del código y prueba rápida de la app (no forman parte de la app). Ver docs/07-despliegue-y-pruebas.md",
+  "type": "module",
+  "devDependencies": {
+    "eslint": "^9",
+    "espree": "^10",
+    "globals": "^16",
+    "playwright-core": "^1.66.0"
+  }
+}

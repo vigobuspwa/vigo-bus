@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Revisa el código de la app con ESLint antes de publicar.
- * Uso: npm ci --prefix tools/lint   (una vez)
- *      node tools/lint/check_code.mjs
+ * Uso: npm ci --prefix tools/checks   (una vez)
+ *      node tools/checks/check_code.mjs
  *
  * Los scripts de app/ son clásicos (sin módulos) y comparten las variables globales entre archivos, en el
  * orden de index.html. Para detectar nombres sin definir, cada archivo se revisa sabiendo qué declaran los
